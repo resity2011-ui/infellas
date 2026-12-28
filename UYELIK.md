@@ -18,8 +18,9 @@ Google sağlayıcısı Supabase'de açılınca giriş sayfasında düğme kendil
 
 1. Google Cloud'da bir OAuth istemcisi (Web application) oluştur. Yönlendirme adresi: `https://ksqtptagqccdjbtbypco.supabase.co/auth/v1/callback`.
 2. Client ID ve Client Secret'ı yalnızca Supabase'de Authentication altındaki Google sağlayıcısına gir. Depoya yazma.
-3. Authentication > URL Configuration altında Site URL ve Redirect URL olarak `https://resity2011-ui.github.io/infellas/` adresini ekle.
-4. E-posta doğrulaması kapalıyken **Email** sağlayıcısını kapat. Aksi hâlde biri başkasının adresiyle şifreli hesap açabilir; o kişi sonra Google ile girince aynı hesaba bağlanır ve ilk açan da girebilir. Sağlayıcı kapanınca e-posta formu siteden kalkar. Özel SMTP bağlayıp doğrulamayı açtıktan sonra yeniden açılabilir.
+3. Google Auth Platform > Branding altında ana sayfa olarak `https://resity2011-ui.github.io/infellas/`, gizlilik politikası olarak `https://resity2011-ui.github.io/infellas/privacy.html` adresini gir. Sonra Audience altında uygulamayı yayınla.
+4. Supabase'de Authentication > URL Configuration altında Site URL ve Redirect URL olarak `https://resity2011-ui.github.io/infellas/` adresini ekle.
+5. E-posta doğrulaması kapalıyken **Email** sağlayıcısını kapat. Aksi hâlde biri başkasının adresiyle şifreli hesap açabilir; o kişi sonra Google ile girince aynı hesaba bağlanır ve ilk açan da girebilir. Sağlayıcı kapanınca e-posta formu siteden kalkar. Özel SMTP bağlayıp doğrulamayı açtıktan sonra yeniden açılabilir.
 
 ## Şu an ortak olan ve olmayan veriler
 
