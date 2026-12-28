@@ -59,7 +59,7 @@ with sync_playwright() as play:
 
     # Yönetici olmayan üye ve ziyaretçi: sayfa yok, veritabanı da reddeder.
     member = other.evaluate("S.user")
-    calls = ('db.rpc("admin_stats")', 'db.rpc("admin_members")', 'db.rpc("admin_applications")',
+    calls = ('db.rpc("admin_stats")', 'db.rpc("admin_report")', 'db.rpc("admin_members")', 'db.rpc("admin_applications")',
              'db.rpc("admin_block", { member: arg, block: true })', 'db.rpc("require_admin")',
              'db.from("admins").select()', 'db.from("blocked_members").select()',
              'db.from("admins").insert({ user_id: arg })', 'db.from("blocked_members").delete().eq("user_id", arg)')
@@ -93,6 +93,23 @@ with sync_playwright() as play:
     expect(main[admin].locator(".stat")).to_have_count(6)
     expect(main[admin]).to_contain_text(f"Etkinlik {run}")
     open_tab = lambda name: main[admin].locator(".filters").get_by_role("button", name=name, exact=True).click()
+
+    # Grafikler: günlük sayılar, dönem seçimi ve klavyeyle gezinme.
+    sql(f"update public.projects set created_at = now() - interval '40 days' where id = {kept}")
+    api(admin, "refresh().then(() => { render(); return {} })")
+    expect(main[admin].locator(".plot")).to_have_count(4)
+    figure = main[admin].locator("figure", has_text="Yeni projeler")
+    expect(figure.locator(".slot")).to_have_count(30)
+    recent = lambda days: sql(f"select count(*) from public.projects where (created_at at time zone 'Europe/Istanbul')::date > (now() at time zone 'Europe/Istanbul')::date - {days}")
+    expect(figure.locator("strong")).to_have_text(recent(30))
+    main[admin].get_by_role("button", name="Son 12 hafta", exact=True).click()
+    expect(figure.locator(".slot")).to_have_count(12)
+    expect(figure.locator("strong")).to_have_text(recent(84))
+    assert recent(84) != recent(30)
+    figure.locator(".plot").focus()
+    admin.keyboard.press("ArrowRight")
+    expect(figure.locator(".tip")).to_contain_text(figure.locator(".slot").last.get_attribute("data-n"))
+    print("Grafikler OK")
 
     # Üyeler ve arama; özel yazışmalar panele hiç gelmez.
     open_tab("Üyeler")

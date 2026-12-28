@@ -46,7 +46,7 @@ Yazma işlemlerinde üye başına saatlik sınır vardır. Yeni mesajlar açık 
 
 Panel yalnızca yöneticinin hesabında açılır: Profilim sayfasındaki **Yönetim paneli** düğmesi veya `#admin` adresi. Yetkiyi veritabanı denetler; panelin adresini bilen başka biri hiçbir listeyi göremez ve hiçbir şeyi silemez.
 
-1. `supabase/migrations/20261228030000_admin.sql` dosyasını SQL Editor'de çalıştır.
+1. `supabase/migrations/20261228030000_admin.sql` ve `20261228050000_admin_report.sql` dosyalarını SQL Editor'de sırayla çalıştır.
 2. Yönetici olacak hesapla siteye en az bir kez giriş yap.
 3. SQL Editor'de aşağıdaki satırı kendi giriş e-postanla çalıştır. Adresi depoya yazma. Sonuçta bir satır görünmeli; hiç satır yoksa bu adresle üyelik yoktur.
 
@@ -56,6 +56,8 @@ on conflict (user_id) do update set user_id = excluded.user_id returning user_id
 ```
 
 Yetkiyi geri almak için: `delete from public.admins where user_id = (select id from auth.users where email = lower('E-POSTA'));`
+
+Özet sayfası toplamları ve son 7 gün, 30 gün veya 12 haftadaki yeni kayıtları grafikle gösterir. Silinen kayıtlar sayılmaz, ziyaretçi sayısı tutulmaz.
 
 Yönetici üyeleri (e-postalarıyla), projeleri, yorumları, forumu, etkinlikleri ve başvuruların kimden kime olduğunu görür. Herkese açık içeriği silebilir ve üyeyi engelleyebilir. Engellenen üye okuyabilir ama yazamaz; engel geri alınabilir. Başvuru metinleri, mesajlar ve çalışma alanları panelde yoktur.
 
