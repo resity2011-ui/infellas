@@ -1,7 +1,7 @@
 // Ortak veri katmanı. Yetki kuralları burada değil, supabase/migrations içindeki veritabanı kurallarındadır.
 const db =
   config.url && config.key && location.protocol !== "file:"
-    ? // Google'dan ?code= ile dönülür; adresin # kısmı sayfa yönlendirmesine kalır.
+    ? // Google ve GitHub'dan ?code= ile dönülür; adresin # kısmı sayfa yönlendirmesine kalır.
       supabase.createClient(config.url, config.key, { auth: { flowType: "pkce" } })
     : null;
 const sharedOffset = 1000; // Örnek projelerin sıra numaralarıyla çakışmayan adresler
@@ -55,6 +55,12 @@ const store = {
         applications: mine ? applications.filter((a) => a.project_id === row.id) : [],
       };
     });
+    // GitHub'da adını yazmamış üyeye veritabanı "Infellas" adını verir; yerine kullanıcı adını koy.
+    const login = session?.user.user_metadata.user_name;
+    if (profile?.name === "Infellas" && login) {
+      await store.updateProfile(user, { name: login });
+      profile.name = login;
+    }
     return { user: profile && user, profile, projects };
   },
   async signUp({ name, email, password }) {
@@ -68,13 +74,13 @@ const store = {
   async methods() {
     const response = await fetch(config.url + "/auth/v1/settings", { headers: { apikey: config.key } });
     if (!response.ok) throw new Error(response.status);
-    const { google, email } = (await response.json()).external;
-    return { google, email };
+    const { google, github, email } = (await response.json()).external;
+    return { google, github, email };
   },
-  async google() {
+  async oauth(provider) {
     unwrap(
       await db.auth.signInWithOAuth({
-        provider: "google",
+        provider,
         options: { redirectTo: new URL("./", location.href.split(/[?#]/)[0]).href },
       }),
     );

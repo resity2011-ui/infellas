@@ -45,8 +45,11 @@ const english = new Map(
       "No applications to your startups yet.",
     "Gizlilik politikası": "Privacy policy",
     "Google ile devam et": "Continue with Google",
-    "Google ile giriş tamamlanamadı. Tekrar dene.":
-      "Google sign-in didn’t finish. Try again.",
+    "Önce giriş yaptığın hizmette e-posta adresini doğrula.":
+      "Verify your email address with the service you’re signing in with first.",
+    "GitHub ile devam et": "Continue with GitHub",
+    "Giriş tamamlanamadı. Tekrar dene.":
+      "Sign-in didn’t finish. Try again.",
     Belirtilmedi: "Not specified",
     "Demo ilan":
       "Demo listing",
