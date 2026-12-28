@@ -1438,7 +1438,8 @@ function startScene() {
       const from = [
         "translateX(-28%)",
         "translateX(28%)",
-        "translateY(6px) scale(.91)",
+        // 6px at header size, as a share of the height so it grows with the lockup.
+        "translateY(" + 600 / target.offsetHeight + "%) scale(.91)",
       ][index];
       tween(
         part,
@@ -1461,19 +1462,19 @@ function startScene() {
     controller.signal.addEventListener("abort", () => clearTimeout(assemble));
     const align = () => {
       const box = target.getBoundingClientRect();
-      group.style.left = box.left + "px";
-      group.style.top = box.top + "px";
       const dx = (scene.clientWidth - box.width) / 2 - box.left;
       const dy = (scene.clientHeight - box.height) / 2 - box.top;
       const scale =
         Math.min(scene.clientWidth * 0.52, scene.clientHeight * 0.4, 312) /
         box.width;
+      // Lay the lockup out at its largest size and shrink it into the header:
+      // Safari rasterizes a layer at its layout size, so enlarging it blurs.
+      group.style.width = box.width * scale + "px";
+      group.style.left = box.left - (box.width * (scale - 1)) / 2 + "px";
+      group.style.top = box.top - (box.height * (scale - 1)) / 2 + "px";
       const frames = [
-        {
-          transform:
-            "translate(" + dx + "px," + dy + "px) scale(" + scale + ")",
-        },
-        { transform: "translate(0px,0px) scale(1)" },
+        { transform: "translate(" + dx + "px," + dy + "px) scale(1)" },
+        { transform: "translate(0px,0px) scale(" + 1 / scale + ")" },
       ];
       if (flight) flight.effect.setKeyframes(frames);
       else flight = tween(group, frames, departure, landing - departure);
