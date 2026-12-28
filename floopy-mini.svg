@@ -1,0 +1,79 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="1080" viewBox="0 0 1080 1080">
+  <defs>
+    <linearGradient id="cream" x1=".4" y1=".25" x2=".56" y2="1">
+      <stop stop-color="#fff8e9"/>
+      <stop offset=".48" stop-color="#fdf0d5"/>
+      <stop offset="1" stop-color="#91b8d1"/>
+    </linearGradient>
+    <linearGradient id="heart" x2="0" y2="1">
+      <stop stop-color="#ec5260"/>
+      <stop offset="1" stop-color="#c1121f"/>
+    </linearGradient>
+    <ellipse id="rear-ring" cx="272" cy="293" rx="245" ry="68" transform="rotate(-21 272 293)"
+      fill="none" stroke="#003049" stroke-width="24"/>
+    <path id="front-ring" d="M43.27 380.8 A245 68 -21 0 0 500.73 205.2"
+      fill="none" stroke="#003049" stroke-width="24" stroke-linecap="round"/>
+    <path id="shell" d="M158 165 C218 165 207 86 288 86 C355 86 363 147 390 203
+      C425 250 466 244 480 307 C501 405 413 425 348 402 C271 378 255 492 174 473
+      C95 455 139 372 72 315 C-7 250 29 161 98 164 C125 164 136 165 158 165Z" fill="url(#cream)"/>
+    <path id="happy-eyes" d="M-80 4 Q-62 -24 -44 4 M44 4 Q62 -24 80 4"
+      fill="none" stroke="#003049" stroke-width="15" stroke-linecap="round"/>
+  </defs>
+  <g>
+    <use href="#rear-ring"/>
+    <path d="M158 165 C218 165 207 86 288 86 C355 86 363 147 390 203
+      C425 250 466 244 480 307 C501 405 413 425 348 402 C271 378 255 492 174 473
+      C95 455 139 372 72 263 C-7 155 29 66 98 69 C125 69 136 165 158 165Z" fill="url(#cream)"/>
+    <g transform="translate(270 237) rotate(-10)" fill="#003049">
+      <path d="M-80 8 Q-66 -6 -48 0" fill="none" stroke="#003049" stroke-width="15" stroke-linecap="round"/>
+      <ellipse cx="62" rx="16" ry="22"/>
+      <path d="M-25 15 Q0 24 25 15 Q16 52 0 52 Q-16 52 -25 15Z"/>
+      <path d="M-13 40 Q0 31 13 40 Q0 56 -13 40Z" fill="#ef8aa0"/>
+    </g>
+    <use href="#front-ring"/>
+  </g>
+  <g transform="translate(540)">
+    <use href="#rear-ring"/>
+    <use href="#shell"/>
+    <g transform="translate(270 214) rotate(-10)" fill="#003049">
+      <use href="#happy-eyes"/>
+      <path d="M-15 18 Q0 31 15 18" fill="none" stroke="#003049" stroke-width="12" stroke-linecap="round"/>
+      <ellipse cx="-86" cy="25" rx="15" ry="8" fill="#f0a6a5"/>
+      <ellipse cx="86" cy="25" rx="15" ry="8" fill="#f0a6a5"/>
+    </g>
+    <path d="M270 418 C250 400 170 354 179 310 C187 267 240 263 270 302
+      C300 263 353 267 361 310 C370 354 290 400 270 418Z" fill="url(#heart)" stroke="#780000" stroke-width="5"/>
+    <g fill="url(#cream)">
+      <ellipse cx="187" cy="342" rx="37" ry="27" transform="rotate(29 187 342)"/>
+      <ellipse cx="353" cy="342" rx="37" ry="27" transform="rotate(-29 353 342)"/>
+    </g>
+    <use href="#front-ring"/>
+  </g>
+  <g transform="translate(0 540)">
+    <use href="#rear-ring"/>
+    <use href="#shell"/>
+    <g transform="translate(263 225) rotate(-10)" fill="#003049">
+      <ellipse cx="-53" rx="16" ry="22"/>
+      <ellipse cx="63" rx="16" ry="22"/>
+      <ellipse cx="9" cy="35" rx="13" ry="11"/>
+    </g>
+    <use href="#front-ring"/>
+    <path d="M434 360l47 52" stroke="#003049" stroke-width="34" stroke-linecap="round"/>
+    <path d="M434 360l47 52" stroke="#669bbc" stroke-width="15" stroke-linecap="round"/>
+    <circle cx="394" cy="317" r="62" fill="#dbeaf4" fill-opacity=".9" stroke="#003049" stroke-width="17"/>
+    <path d="M365 311 Q370 290 391 287" fill="none" stroke="#fffbec" stroke-width="11" stroke-linecap="round"/>
+    <ellipse cx="460" cy="391" rx="29" ry="20" transform="rotate(-37 460 391)" fill="url(#cream)"/>
+  </g>
+  <g transform="translate(540 540)">
+    <use href="#rear-ring"/>
+    <path d="M158 165 C218 165 207 86 288 86 C355 86 363 147 390 163
+      C418 152 468 153 480 222 C503 365 413 425 348 402 C271 378 255 492 174 473
+      C95 455 139 372 72 269 C-7 165 29 75 98 78 C125 78 136 165 158 165Z" fill="url(#cream)"/>
+    <g transform="translate(270 233) rotate(-4)" fill="#003049">
+      <use href="#happy-eyes"/>
+      <path d="M-35 15 Q0 26 35 15 Q27 70 0 70 Q-27 70 -35 15Z"/>
+      <path d="M-20 55 Q0 42 20 55 Q0 74 -20 55Z" fill="#ef8aa0"/>
+    </g>
+    <use href="#front-ring"/>
+  </g>
+</svg>

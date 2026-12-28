@@ -1,0 +1,201 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Infellas · Founder community</title>
+    <meta
+      name="description"
+      content="Discover startups, build your team and explore competitions and incubators on Infellas. Founder community demo."
+    />
+    <meta name="theme-color" content="#003049" />
+    <link rel="icon" type="image/png" href="favicon.png" />
+    <link rel="preload" href="infellas.png" as="image" />
+    <link rel="preload" href="floopy-rest.svg" as="image" />
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <a href="#main" class="skip" onclick="event.preventDefault();main.focus()"
+      >Skip to content</a
+    >
+    <header>
+      <div class="wrap row">
+        <a href="#home" class="logo"
+          ><img src="infellas.png" alt="Infellas home"
+        /></a>
+        <nav id="nav" aria-label="Main navigation">
+          <a href="#home">Discover</a><a href="#projects">Startups</a
+          ><a href="#team">Find a team</a><a href="#offers">Opportunities</a
+          ><a href="#forum">Community</a>
+        </nav>
+        <div class="row" id="account"></div>
+        <div class="language" role="group" aria-label="Choose language" hidden>
+          <button
+            type="button"
+            data-lang="en"
+            aria-label="English"
+            aria-pressed="true"
+          >
+            EN
+          </button>
+          <button
+            type="button"
+            data-lang="tr"
+            aria-label="Turkish"
+            aria-pressed="false"
+          >
+            TR
+          </button>
+        </div>
+        <noscript
+          ><div class="language">
+            <b aria-current="true">EN</b><a href="tr.html" lang="tr">TR</a>
+          </div></noscript
+        >
+        <button
+          id="menuButton"
+          class="mobile"
+          aria-controls="nav"
+          aria-expanded="false"
+          aria-label="Open menu"
+          onclick="setMenu(!nav.classList.contains('open'))"
+        >
+          <i data-lucide="menu"></i>
+        </button>
+      </div>
+    </header>
+    <main id="main" tabindex="-1">
+      <div id="home" class="hero">
+        <div class="wrap intro">
+          <div class="pitch">
+            <span class="pill">Founder community</span>
+            <h1>
+              <span>Launch your startup.</span
+              ><span>Build <em>your team.</em></span>
+            </h1>
+            <p>
+              Share your startup on Infellas, meet teammates and discover
+              competitions, funding and events to help you grow.
+            </p>
+            <div class="flex">
+              <a class="btn primary" href="#projects">Explore startups</a
+              ><a class="btn" href="#team">Find a team</a>
+            </div>
+          </div>
+          <div class="art">
+            <img
+              src="floopy-rest.svg"
+              width="540"
+              height="540"
+              alt="Infellas mascot with a navy ring"
+            />
+          </div>
+        </div>
+      </div>
+      <div class="wrap landing">
+        <p class="notice">
+          Demo preview · Enable JavaScript to use forms, filters and saved
+          items.
+        </p>
+        <section id="projects">
+          <h2>Featured startups</h2>
+          <div class="grid">
+            <article class="card">
+              <div class="crop">
+                <img class="cover" alt="AgroSense startup cover" src="0.jpg" />
+              </div>
+              <div class="pad stack">
+                <small>Agriculture</small>
+                <h3>AgroSense</h3>
+                <p>Plan irrigation based on soil moisture.</p>
+              </div>
+            </article>
+            <article class="card">
+              <div class="crop">
+                <img class="cover" alt="DersMate startup cover" src="1.jpg" />
+              </div>
+              <div class="pad stack">
+                <small>Education</small>
+                <h3>DersMate</h3>
+                <p>Form a study group with students who share your goals.</p>
+              </div>
+            </article>
+            <article class="card">
+              <div class="crop">
+                <img class="cover" alt="Nabız startup cover" src="2.jpg" />
+              </div>
+              <div class="pad stack">
+                <small>Health</small>
+                <h3>Nabız</h3>
+                <p>Track heart health data in one place.</p>
+              </div>
+            </article>
+          </div>
+        </section>
+        <section id="team">
+          <h2>Find a team</h2>
+          <div class="stack">
+            <details class="panel">
+              <summary>AgroSense · IoT developer</summary>
+              Python · Remote
+            </details>
+            <details class="panel">
+              <summary>DersMate · Co-founder</summary>
+              Marketing · Remote
+            </details>
+            <details class="panel">
+              <summary>Nabız · Product designer</summary>
+              Figma · Remote
+            </details>
+          </div>
+        </section>
+        <section id="offers">
+          <h2>Opportunities</h2>
+          <p>Check official sources for current application requirements.</p>
+          <div class="flex">
+            <a class="btn" href="https://www.teknofest.org/tr/">TEKNOFEST</a
+            ><a class="btn" href="https://tubitak.gov.tr/">TÜBİTAK</a>
+          </div>
+        </section>
+        <section id="forum" class="night">
+          <h2>Community</h2>
+          <details>
+            <summary>How did you find your first users?</summary>
+            We’re looking for our first 20 pilot users.
+          </details>
+          <details>
+            <summary>Which prototyping tools do you recommend?</summary>
+            I want to build an interactive flow.
+          </details>
+          <a class="link" href="#home">Back to top</a>
+        </section>
+      </div>
+    </main>
+    <footer>
+      <div class="wrap foot">
+        <div>
+          <b>Infellas</b>
+          <p>Founder community · Web demo</p>
+        </div>
+        <div>
+          <b>Discover</b><a href="#projects">Startups</a
+          ><a href="#team">Find a team</a><a href="#offers">Opportunities</a>
+        </div>
+        <div>
+          <b>Community</b><a href="#forum">Forum</a><a href="#events">Events</a
+          ><a href="#profile">My profile</a>
+        </div>
+        <div>
+          <b>Tools</b><a href="#work">Workspace</a><a href="#ai">AI assistant</a
+          ><a href="#alerts">Notifications</a>
+        </div>
+      </div>
+    </footer>
+    <dialog id="modal" aria-labelledby="dialogTitle"></dialog>
+    <div id="toast" role="status"></div>
+    <script src="lucide.js"></script>
+    <script src="locale.js"></script>
+    <script src="floopy.js"></script>
+    <script src="app.js"></script>
+  </body>
+</html>

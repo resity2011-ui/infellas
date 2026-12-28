@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 540 540" style="display:block;width:100%;height:auto;overflow:visible" aria-hidden="true">
+  <defs>
+    <linearGradient id="cream" x1=".4" y1=".25" x2=".56" y2="1">
+      <stop stop-color="#fff8e9"/><stop offset=".48" stop-color="#fdf0d5"/><stop offset="1" stop-color="#91b8d1"/>
+    </linearGradient>
+    <linearGradient id="berry" x2="0" y2="1"><stop stop-color="#ec5260"/><stop offset="1" stop-color="#c1121f"/></linearGradient>
+  </defs>
+  <g id="flight" transform="translate(270 270) rotate(360) scale(1 1) translate(-270 -270)">
+    <ellipse cx="272" cy="293" rx="245" ry="68" transform="rotate(-21 272 293)" fill="none" stroke="#003049" stroke-width="23"/>
+    <path id="shell" d="M158 165 C218 165 207 86 288 86 C355 86 363 147 390 203
+      C425 250 466 244 480 307
+      C501 405 413 425 348 402 C271 378 255 492 174 473
+      C95 455 139 372 72 315 C-7 250 29 161 98 164
+      C125 164 136 165 158 165Z" fill="url(#cream)"/>
+    <g id="expression" transform="translate(270 237) rotate(-10)" stroke="#003049" stroke-width="15" stroke-linecap="round" fill="none">
+      <path id="leftEye" d="M-80 4 Q-62 -26 -44 4" opacity="0"/><path id="rightEye" d="M44 4 Q62 -26 80 4" opacity="0"/>
+      <g stroke="none" fill="#003049">
+        <g id="irisL" transform="translate(-62 0) scale(1 1)"><ellipse rx="16" ry="22"/></g>
+        <g id="irisR" transform="translate(62 0) scale(1 1)"><ellipse rx="16" ry="22"/></g>
+      </g>
+      <g id="blush" opacity="0" stroke="none" fill="#ef8795">
+        <ellipse cx="-84" cy="23" rx="17" ry="8"/><ellipse cx="84" cy="23" rx="17" ry="8"/>
+      </g>
+      <path id="mouth" d="M-17 12 Q0 26 17 12 Q0 26 -17 12Z" stroke-linejoin="round" fill="#003049"/>
+      <path id="tongue" d="M-18 0 Q0 -15 18 0 Q0 17 -18 0" transform="translate(0 18) scale(0)" stroke="none" fill="#ff91aa"/>
+    </g>
+    <g id="hug" transform="translate(270 345) scale(0)">
+      <path d="M0 76 C-18 59 -112 8 -80 -45 Q-49 -87 0 -39 Q49 -87 80 -45 C112 8 18 59 0 76" fill="url(#berry)" stroke="#780000" stroke-width="5"/>
+      <path d="M-62 -23 Q-59 -36 -47 -37" fill="none" stroke="white" stroke-width="9" stroke-linecap="round"/>
+    </g>
+    <g fill="url(#cream)"><ellipse id="pawL" transform="translate(129 306) rotate(32) scale(0)" rx="46" ry="35"/><ellipse id="pawR" transform="translate(411 306) rotate(-32) scale(0)" rx="46" ry="35"/></g>
+    <path d="M43.27 380.8 A245 68 -21 0 0 500.73 205.2" fill="none" stroke="#003049" stroke-width="23" stroke-linecap="round"/>
+  </g>
+  <g fill="#003049" font-family="Manrope, sans-serif" font-weight="800">
+    <text id="nap0" opacity="0">z</text><text id="nap1" opacity="0">z</text><text id="nap2" opacity="0">Z</text>
+  </g></svg>
