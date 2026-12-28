@@ -58,15 +58,13 @@ python layout-test.py
 
 Başarılı test sonunda `OK` yazar. Bazı testler klasöre ekran görüntüsü kaydeder, bunlar `.gitignore` içindedir.
 
-28 Aralık 2026'da Linux'ta Edge 159 ile alınan sonuçlar:
-
-| Test | Kapsam | Sonuç |
-| --- | --- | --- |
-| `brand-test.py` | Logo ve dil geçişi | Geçti |
-| `layout-test.py` | Ana sayfanın farklı genişliklerdeki yerleşimi | Geçti |
-| `floopy-test.py` | Floopy önerileri ve yakın arama sonuçları | Geçti, ancak zamanlamaya duyarlı olduğu için bazen kalabilir |
-| `check.py` | Sayfalar, formlar, filtreler ve temalar | Kaldı: artık sayfada olmayan `.art img` öğesini arıyor |
-| `languages.py` | Çeviriler ve maskot etkileşimi | Kaldı: dokunma testi, dokunuş bittikten sonra `.lift` sınıfını arıyor |
+| Test | Kapsam |
+| --- | --- |
+| `brand-test.py` | Logo ve dil geçişi |
+| `check.py` | Sayfalar, formlar, filtreler ve temalar |
+| `floopy-test.py` | Floopy önerileri ve yakın arama sonuçları |
+| `languages.py` | Çeviriler ve maskot etkileşimi |
+| `layout-test.py` | Ana sayfanın farklı genişliklerdeki yerleşimi |
 
 ## Yayınlama
 
