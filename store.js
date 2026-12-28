@@ -1,6 +1,6 @@
 // Ortak veri katmanı. Yetki kuralları burada değil, supabase/migrations içindeki veritabanı kurallarındadır.
 const db =
-  config.url && config.key
+  config.url && config.key && location.protocol !== "file:"
     ? supabase.createClient(config.url, config.key)
     : null;
 const sharedOffset = 1000; // Örnek projelerin sıra numaralarıyla çakışmayan adresler

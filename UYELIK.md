@@ -2,7 +2,7 @@
 
 Site statiktir; üyelik, ortak projeler ve başvurular Supabase üzerinde durur.
 
-`config.js` boşken site eskisi gibi yalnızca tarayıcıda çalışan bir demodur.
+`config.js` boşken veya `index.html` doğrudan dosyadan açılınca site yalnızca tarayıcıda çalışan bir demodur. Yerel sunucuyla (`http://localhost`) açılan site ise canlı veritabanını kullanır.
 
 ## Üyeliği açmak
 
