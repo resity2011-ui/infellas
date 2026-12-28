@@ -510,6 +510,29 @@ const english = new Map(
     Türkçe: "Turkish",
     "Dil tercihi yalnızca bu oturumda geçerli.":
       "Language saved for this session only.",
+    "Yönetim paneli": "Admin panel",
+    Özet: "Overview",
+    Üyeler: "Members",
+    Yorumlar: "Comments",
+    Başvurular: "Applications",
+    "Son eklenenler": "Latest activity",
+    "Henüz içerik yok.": "Nothing here yet.",
+    "Kayıt bulunamadı.": "No matching records.",
+    "Listede ara": "Search this list",
+    "Sayfada aç": "Open on the site",
+    Katılım: "Joined",
+    Yönetici: "Admin",
+    Engelli: "Blocked",
+    Engelle: "Block",
+    "Engeli kaldır": "Unblock",
+    "Üye engellendi": "Member blocked",
+    "Engel kaldırıldı": "Member unblocked",
+    "Engellenen üye siteyi okuyabilir ama yeni bir şey yazamaz. Eski içeriği kalır, onu ayrıca silebilirsin.":
+      "A blocked member can read the site but can’t post anything new. Their existing content stays; you can delete it separately.",
+    "Proje silinince başvuruları, mesajları, yorumları ve çalışma alanı da kalıcı olarak silinir.":
+      "Deleting a startup permanently deletes its applications, messages, comments and workspace too.",
+    "Başvuru metni ve mesajlar yalnızca başvuran ile proje sahibine açıktır, burada gösterilmez.":
+      "Application text and messages are only open to the applicant and the startup’s owner, so they aren’t shown here.",
   }),
 );
 const originalLabels = new Map([...english].map(([k, v]) => [v, k]));
@@ -548,6 +571,12 @@ function translate(s) {
         v +
         (v === "1" ? " vote" : " votes"),
     ],
+    [/^Bu hafta (\d+) yeni$/, (n) => n + " new this week"],
+    [/^Bu hafta (\d+) yeni · (\d+) engelli$/, (n, b) => n + " new this week · " + b + " blocked"],
+    [/^(\d+) incelemede$/, (n) => n + " pending"],
+    [/^(\d+) konu · (\d+) yanıt$/, (n, a) => n + (n === "1" ? " topic" : " topics") + " · " + a + (a === "1" ? " reply" : " replies")],
+    [/^(\d+) yaklaşan$/, (n) => n + " upcoming"],
+    [/^(\d+) proje$/, (n) => n + (n === "1" ? " startup" : " startups")],
     [/^(\d+) katılımcı$/, (n) => n + (n === "1" ? " attendee" : " attendees")],
     [/^(\d+) yanıt$/, (n) => n + (n === "1" ? " reply" : " replies")],
     [/^İlerleme · %(\d+)$/, (n) => "Progress · " + n + "%"],

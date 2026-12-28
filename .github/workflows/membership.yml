@@ -21,3 +21,4 @@ jobs:
           export SUPABASE_KEY="$PUBLISHABLE_KEY"
           python membership-test.py
           python community-test.py
+          python admin-test.py

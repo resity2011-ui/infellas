@@ -1782,3 +1782,33 @@ footer {
   flex: none;
   white-space: nowrap;
 }
+/* Yönetim paneli */
+.stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr));
+  gap: 12px;
+}
+.stat {
+  gap: 4px;
+  text-align: left;
+  justify-items: start;
+  cursor: pointer;
+}
+.stat strong {
+  font-size: 32px;
+  line-height: 1.1;
+}
+.member .who {
+  gap: 2px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.member .avatar {
+  width: 42px;
+  height: 42px;
+  flex: none;
+}
+.member .end {
+  justify-content: flex-end;
+  flex: none;
+}

@@ -93,6 +93,7 @@ Pages açıldıktan sonra `main` dalına gelen her değişiklik otomatik yayınl
 | `tr.html` | JavaScript kapalıyken gösterilen Türkçe sayfa |
 | `app.js` | Sayfalar, örnek veriler ve etkileşimler |
 | `config.js`, `store.js` | Supabase bağlantısı ve ortak veri |
+| `live.js`, `admin.js` | Ortak verili sayfalar ve yönetim paneli |
 | `supabase/` | Veritabanı şeması ve erişim kuralları |
 | `locale.js` | Türkçe ve İngilizce geçişi |
 | `floopy.js` | Maskot Floopy |
