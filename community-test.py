@@ -175,10 +175,10 @@ with sync_playwright() as play:
 
     # Forum: konu, yanıt, oy ve çözüldü.
     go(guest, "forum")
-    guest.get_by_text("Konu aç").click()
+    guest.get_by_role("button", name="Konu aç").click()
     guest.wait_for_url("**/giris/")
     go(other, "forum")
-    other.get_by_text("Konu aç").click()
+    other.get_by_role("button", name="Konu aç").click()
     send(other, "Konuyu yayımla", name=f"Soru {run}", desc="Nasıl başladınız?", tags="mvp")
     other.wait_for_url(re.compile(r"/forum/\d+/$"))
     topic = int(other.url.split("/")[-2])
@@ -206,7 +206,7 @@ with sync_playwright() as play:
 
     # Etkinlik ekleme ve katılma.
     go(owner, "events")
-    owner.get_by_text("Etkinlik ekle").click()
+    owner.get_by_role("button", name="Etkinlik ekle").click()
     send(owner, "Etkinliği yayımla", name=f"Buluşma {run}", desc="Tanışalım", day=day, place="Ankara")
     card = lambda page: main[page].locator(".card", has_text=f"Buluşma {run}")
     expect(card(owner)).to_contain_text("0 katılımcı")
