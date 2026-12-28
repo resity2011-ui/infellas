@@ -158,7 +158,57 @@ with sync_playwright() as play:
     go(member, "projects")
     go(member, f"job/{number}")
     expect(member.locator("main")).to_contain_text("Kabul edildi · React ile katkı sunarım")
-    print("Sahip kabulü OK")
+    # Bağlantılar iki tarafa da yalnızca kabulden sonra görünür.
+    expect(card).to_contain_text("Bu üye henüz GitHub veya LinkedIn bağlantısı eklemedi.")
+    for page, name in ((owner, "ayse"), (member, "burak")):
+        api(page, 'db.from("profiles").update({ github: "https://github.com/" + arg, bio: arg + " biyografi" }).eq("id", S.user)', name)
+        page.reload()
+    expect(member.locator("main a", has_text="GitHub")).to_have_attribute("href", "https://github.com/ayse")
+    expect(member.locator("main")).to_contain_text("ayse biyografi")
+    go(owner, f"job/{number}")
+    expect(owner.locator("main a", has_text="GitHub")).to_have_attribute("href", "https://github.com/burak")
+    assert api(owner, 'db.from("applications").update({ status: "rejected" }).eq("project_id", arg).select("status")', project)["data"]
+    owner.reload()
+    member.reload()
+    for page in (owner, member):
+        expect(page.locator("main")).to_contain_text("Reddedildi")
+        assert page.locator("main a", has_text="GitHub").count() == 0
+    api(owner, accept, project)
+    member.reload()
+    print("Sahip kabulü ve iletişim OK")
+
+    # Olmayan bağlantı başka bir projeyi açmaz.
+    for hash in ("project/99999999", "job/99999999", "project/6", "project/abc", "topic/99", "record/99"):
+        go(guest, hash)
+        expect(guest.locator("main h2")).to_have_text("Sayfa bulunamadı")
+
+    # Bir üye tek istekle bile en fazla 10 proje açabilir.
+    bulk = '''db.from("projects").insert(Array.from({ length: arg }, (_, i) =>
+      ({ name: "Toplu " + i, desc: "x", cat: "Tarım", stage: "Fikir", mode: "Uzaktan" })))'''
+    assert api(guest, bulk, 11)["code"] == "PT429"
+    assert api(guest, bulk, 10)["code"] is None
+    go(guest, "create")
+    guest.fill("[name=name]", "On birinci")
+    guest.fill("[name=desc]", "x")
+    guest.click("form button.primary")
+    expect(guest.locator("form .error")).to_have_text("En fazla 10 proje açabilirsin.")
+    print("Bulunamadı sayfası ve proje sınırı OK")
+
+    # Tarayıcıdaki notlar hesaba göre ayrılır; eski ortak kayıt son oturumun hesabına taşınır.
+    note = member.locator("form", has_text="Yeni not")
+    go(member, "work")
+    note.locator("[name=text]").fill("Burak'ın notu")
+    note.locator("button").click()
+    expect(member.locator("main")).to_contain_text("Burak'ın notu")
+    member.evaluate("""() => {
+      localStorage.setItem("infellas-shared-v1", localStorage.getItem(storageKey));
+      localStorage.removeItem(storageKey);
+      localStorage.removeItem("infellas-account");
+    }""")
+    member.reload()
+    expect(member.locator("main")).to_contain_text("Burak'ın notu")
+    assert member.evaluate("localStorage.getItem('infellas-shared-v1')") is None
+    go(member, f"job/{number}")
 
     # Oturum yenilemede korunur; çıkış ve yeniden giriş çalışır.
     member.reload()
@@ -166,6 +216,9 @@ with sync_playwright() as play:
     go(member, "profile")
     member.get_by_text("Çıkış yap").click()
     member.wait_for_url("**#home")
+    go(member, "work")
+    expect(member.locator("main h2")).to_have_text("Ekip çalışma alanı")
+    assert "Burak'ın notu" not in member.inner_text("main")
     go(member, "login")
     member.fill("[name=email]", f"burak-{run}@example.com")
     member.fill("[name=password]", "yanlis-sifre")
@@ -178,14 +231,34 @@ with sync_playwright() as play:
     member.get_by_text("Profili düzenle").click()
     for key in ("bio", "skill", "area", "exp", "hours"):
         member.fill(f"dialog [name={key}]", f"{key} bilgisi")
+    # Kayıt başarısız olursa pencere açık kalır ve yazılanlar korunur.
+    member.route("**/rest/v1/profiles?id=*", lambda r: r.abort() if r.request.method == "PATCH" else r.continue_())
+    member.locator("dialog button.primary").click()
+    expect(member.locator("dialog .error")).to_contain_text("İşlem tamamlanamadı")
+    assert member.input_value("dialog [name=bio]") == "bio bilgisi"
+    member.unroute("**/rest/v1/profiles?id=*")
     member.locator("dialog button.primary").click()
     expect(member.locator("main")).to_contain_text("bio bilgisi")
+    expect(member.locator("dialog")).to_be_hidden()
+    go(member, "work")
+    expect(member.locator("main")).to_contain_text("Burak'ın notu")
 
     go(member, f"job/{number}")
     member.get_by_text("Başvuruyu geri çek").click()
     expect(member.locator("main form")).to_be_visible()
     assert api(owner, 'db.from("applications").select().eq("project_id", arg)', project)["data"] == []
-    print("Oturum, profil ve geri çekme OK")
+    print("Oturum, profil, yerel veri ve geri çekme OK")
+
+    # İlk dil tarayıcıdan gelir; Supabase yavaşken ana sayfa beklemeden açılır.
+    slow = browser.new_context(locale="tr-TR", reduced_motion="reduce").new_page()
+    slow.on("pageerror", lambda e: errors.append(str(e)))
+    slow.route("**/config.js", lambda r: r.fulfill(content_type="text/javascript", body=CONFIG))
+    slow.route("**/rest/v1/**", lambda r: None)
+    slow.goto(site)
+    expect(slow.locator("h1")).to_contain_text("Fikrini projeye", timeout=2000)
+    go(slow, f"project/{number}")
+    expect(slow.locator("main")).to_contain_text("Yükleniyor…", timeout=2000)
+    print("Açılış OK")
 
     assert not errors, errors
     browser.close()

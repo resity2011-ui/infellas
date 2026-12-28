@@ -104,7 +104,21 @@ if (db) {
   for (const key of profileKeys) defaults.profile[key] = "";
   defaults.alerts = [];
 }
-const storageKey = db ? "infellas-shared-v1" : "infounder-v1";
+// Üyelik açıkken her hesabın tarayıcıdaki verisi ayrı durur; çıkışta ziyaretçininki açılır.
+const accountKey = "infellas-account";
+const keyFor = (user) => (db ? "infellas-shared-v1:" + (user || "guest") : "infounder-v1");
+let storageKey = keyFor();
+try {
+  // Hesap ayrımından önceki veriyi son oturumun hesabına taşı.
+  const old = db && localStorage.getItem("infellas-shared-v1");
+  if (old) {
+    const user = JSON.parse(old)?.user;
+    localStorage.setItem(keyFor(user), old);
+    if (user) localStorage.setItem(accountKey, user);
+    localStorage.removeItem("infellas-shared-v1");
+  }
+  if (db) storageKey = keyFor(localStorage.getItem(accountKey));
+} catch {}
 const stages = ["Fikir", "Prototip", "MVP", "Yayında"];
 // Depolama biçimi geçersizse mevcut kayıtları açılışta değiştirmeden örneklerle başla.
 function restore() {
@@ -151,17 +165,29 @@ function restore() {
           v === d.profile,
       )
     )
-      return defaults;
+      return structuredClone(defaults);
     if (d.answer && d.projects[2] && !d.projects[2].decision) {
       d.projects[2].decision = String(d.answer);
       delete d.answer;
     }
     return d;
   } catch {
-    return defaults;
+    return structuredClone(defaults);
   }
 }
 const S = restore();
+function switchAccount(user) {
+  const key = keyFor(user);
+  if (key === storageKey) return;
+  storageKey = key;
+  try {
+    if (user) localStorage.setItem(accountKey, user);
+    else localStorage.removeItem(accountKey);
+  } catch {}
+  const next = restore();
+  for (const k of Object.keys(S)) if (k !== "profile") delete S[k];
+  Object.assign(S, { ...next, profile: me });
+}
 function setMenu(open) {
   if (open) nav.classList.add("interactive");
   nav.classList.toggle("open", open);
@@ -206,7 +232,7 @@ const P = db ? [...S.projects] : S.projects,
   };
 const keyOf = (q) => (q.id ? sharedOffset + q.id : P.indexOf(q));
 const byKey = (n) =>
-  n > sharedOffset ? P.find((q) => q.id === n - sharedOffset) : P[n];
+  n > sharedOffset ? P.find((q) => q.id === n - sharedOffset) : S.projects[n];
 const listed = () =>
   db ? [...P.filter((q) => q.id), ...P.filter((q) => !q.id)] : P;
 let pendingSearch,
@@ -600,19 +626,26 @@ function submitData(f, fn) {
       return;
     }
   }
-  const inPage = !modal.contains(f);
-  modal.close();
+  const inDialog = modal.contains(f);
   const pending = fn(d);
-  if (pending) attempt(pending, f.querySelector("button.primary"), inPage && f.querySelector(".error"));
+  // Sunucuya yazan pencere, kayıt başarılı olunca kapanır; hatada yazılanlar kalır.
+  if (pending) attempt(pending, f.querySelector("button.primary"), f.querySelector(".error"), inDialog);
+  else if (inDialog) closeForm();
+}
+function closeForm() {
+  modal.close();
+  if (!main.contains(document.activeElement))
+    [...main.querySelectorAll("button")].find((b) => b.getAttribute("onclick") === opener)?.focus({ preventScroll: true });
 }
 // Sunucu yanıtını beklerken düğmeyi kilitle; hatayı formda ya da bildirimde göster.
-async function attempt(pending, button, message) {
+async function attempt(pending, button, message, inDialog) {
   if (button) button.disabled = true;
   if (message) message.textContent = "";
   try {
     await pending;
+    if (inDialog && message.isConnected) closeForm();
   } catch (e) {
-    if (message?.isConnected) {
+    if (message?.isConnected && (!inDialog || modal.open)) {
       message.textContent = e.message;
       localize(message);
     } else tell(e.message);
@@ -620,7 +653,9 @@ async function attempt(pending, button, message) {
     if (button) button.disabled = false;
   }
 }
+let opener;
 function pop(t, c) {
+  opener = document.activeElement?.getAttribute("onclick");
   modal.innerHTML = head(t, btn(icon("x"), "modal.close()", "plain")) + c;
   modal.querySelector("h2").id = "dialogTitle";
   modal.querySelector("button").setAttribute("aria-label", "Kapat");
@@ -647,9 +682,9 @@ function auth(join) {
       ? field("email", "E-posta", "", "email") +
         field("password", "Şifre (en az 8 karakter)", "", "password")
       : field("email", "Örnek e-posta", "deniz@example.com", "email"));
-  return `<div class="panel stack" style="max-width:510px;margin:auto">${head(join ? "Ücretsiz katıl" : "Giriş yap")}<p>${intro}</p>${methods.email ? form(fields, join ? "Katıl" : "Giriş yap", "login") : ""}${oauthButtons()}${db ? link(join ? "login" : "join", join ? "Hesabın var mı? Giriş yap" : "Hesabın yok mu? Ücretsiz katıl", "link") + '<a class="link" href="privacy.html">Gizlilik politikası</a>' : ""}</div>`;
+  return `<div class="panel stack" style="max-width:510px;margin:auto">${head(join ? "Ücretsiz katıl" : "Giriş yap")}<p>${intro}</p>${methods.email ? form(fields, join ? "Katıl" : "Giriş yap", "login") : ""}${oauthButtons() || (methods.email ? "" : "<p>Giriş yöntemleri yüklenemedi. Bağlantını kontrol edip sayfayı yenile.</p>")}${db ? link(join ? "login" : "join", join ? "Hesabın var mı? Giriş yap" : "Hesabın yok mu? Ücretsiz katıl", "link") + '<a class="link" href="privacy.html">Gizlilik politikası</a>' : ""}</div>`;
 }
-let methods = { google: false, github: false, email: true };
+let methods = { google: false, github: false, email: !db };
 const oauth = {
   google: {
     name: "Google",
@@ -913,7 +948,7 @@ function incoming() {
   if (db) {
     if (!S.user) return auth(false);
     const cards = P.flatMap(applicationCards);
-    return cards.length ? grid(cards) : empty("Projelerine henüz başvuru gelmedi.");
+    return cards.length ? reachable() + grid(cards) : empty("Projelerine henüz başvuru gelmedi.");
   }
   const cards = P.flatMap((q, i) => {
     if (!q.role || (!q.mine && !q.status && i !== 2)) return [];
@@ -929,10 +964,31 @@ function incoming() {
     grid(cards)
   );
 }
+// Başvuruda karşı tarafın profili. Bağlantılar iletişim için yalnızca kabulden sonra gösterilir.
+function contact(q, links) {
+  const rows = [
+    ["Biyografi", q.bio],
+    ["Beceriler", q.skill],
+    ["Alanlar", q.area],
+    ["Deneyim", q.exp],
+    ["Haftalık uygunluk", q.hours],
+  ].filter(([, v]) => v);
+  const urls = ext(q.github, "GitHub") + ext(q.linkedin, "LinkedIn");
+  return (
+    (rows.length ? `<p>${rows.map(([k, v]) => `<span>${k}</span> · ${literal(v)}`).join("<br>")}</p>` : "") +
+    (links
+      ? `<h3>İletişim</h3>${urls ? `<div class="flex">${urls}</div>` : "<p>Bu üye henüz GitHub veya LinkedIn bağlantısı eklemedi.</p>"}`
+      : "")
+  );
+}
+const reachable = () =>
+  me.github || me.linkedin
+    ? ""
+    : `<p class="notice">Kabulden sonra sana ulaşılabilmesi için profiline GitHub veya LinkedIn ekle. ${link("profile", "Profilimi aç", "link")}</p>`;
 function applicationCards(q) {
   return (q.applications || []).map(
     (a) =>
-      `<div class="panel stack"><small><span translate="no">${esc(q.name)}</span> · ${literal(q.role)}</small><h3>${literal(a.applicant.name)}</h3>${a.applicant.skill ? `<small>${literal(a.applicant.skill)}</small>` : ""}<p>${literal(a.text)}</p><div class="flex">${decisions[a.status] ? '<span class="tag">' + decisions[a.status] + "</span>" : btn("Kabul et", `answer(this,${a.id},true)`, "primary") + btn("Reddet", `answer(this,${a.id},false)`)}</div></div>`,
+      `<div class="panel stack"><small><span translate="no">${esc(q.name)}</span> · ${literal(q.role)}</small><h3>${literal(a.applicant.name)}</h3><p>${literal(a.text)}</p>${contact(a.applicant, a.status === "accepted")}<div class="flex">${decisions[a.status] ? '<span class="tag">' + decisions[a.status] + "</span>" : btn("Kabul et", `answer(this,${a.id},true)`, "primary") + btn("Reddet", `answer(this,${a.id},false)`)}</div></div>`,
   );
 }
 function answer(button, application, yes) {
@@ -950,16 +1006,16 @@ function decide(i, yes) {
   save(P[i].decision);
 }
 function jobDetail() {
-  return `<div class="panel stack">${head(content(p, "role"), link("project/" + id, literal(p.name), "link"))}<p>${content(p, "desc")}</p><b>${esc(p.skill || "Genel başvuru")} · ${esc(p.mode || "Uzaktan")}</b>${applicationPanel()}${db ? "" : teamChat()}</div>`;
+  return `<div class="panel stack">${head(content(p, "role"), link("project/" + id, literal(p.name), "link"))}<p>${content(p, "desc")}</p><b>${p.skill ? content(p, "skill") : "Genel başvuru"} · ${esc(p.mode || "Uzaktan")}</b>${applicationPanel()}${db ? "" : teamChat()}</div>`;
 }
 function applicationPanel() {
   if (db && !p.id) return '<p class="notice">Demo ilan · Başvuru alınmıyor.</p>';
   if (db && p.mine)
-    return "<h3>Gelen başvurular</h3>" + (applicationCards(p).join("") || empty("Projelerine henüz başvuru gelmedi."));
+    return "<h3>Gelen başvurular</h3>" + (applicationCards(p).length ? reachable() + applicationCards(p).join("") : empty("Projelerine henüz başvuru gelmedi."));
   if (db && !S.user) return link("login", "Başvurmak için giriş yap", "btn primary");
   if (p.status)
-    return "<p>Başvuru · " + esc(p.decision || "İncelemede") + " · " + literal(p.status) + "</p>" + btn("Başvuruyu geri çek", db ? "withdraw(this)" : "applyJob({text:''})");
-  return p.role || !db ? form(field("text", "Ekibe nasıl katkı sağlarsın?", "", "area"), "Başvuru gönder", "applyJob") : "";
+    return "<p>Başvuru · " + esc(p.decision || "İncelemede") + " · " + literal(p.status) + "</p>" + (p.contact ? `<h3>${literal(p.contact.name)}</h3>` + contact(p.contact, true) : "") + (db && p.decision !== "Reddedildi" ? reachable() : "") + btn("Başvuruyu geri çek", db ? "withdraw(this)" : "applyJob({text:''})");
+  return p.role || !db ? (db ? reachable() : "") + form(field("text", "Ekibe nasıl katkı sağlarsın?", "", "area"), "Başvuru gönder", "applyJob") : "";
 }
 function teamChat() {
   return `<h3>Ekip mesajları</h3><small>Demo sohbet · Mesajlar yalnızca bu tarayıcıda görünür.</small>${lines(p.chat || ["Merhaba! Proje hakkında ne öğrenmek istersin?"], !!p.chat)}${form(field("text", "Mesajın"), "Gönder", "d=>addEntry('chat',d.text)")}`;
@@ -1262,6 +1318,16 @@ const routes = {
   ai,
   join: () => auth(true),
   login: () => auth(false),
+  missing: () =>
+    head("Sayfa bulunamadı") +
+    `<div class="panel stack"><p>Bu bağlantı hatalı olabilir veya içerik kaldırılmış olabilir.</p><div class="flex">${link("projects", "Projeleri keşfet", "btn primary")}</div></div>`,
+};
+// Adresteki numara bir içeriğe karşılık geliyor mu?
+const found = {
+  project: byKey,
+  job: byKey,
+  topic: (n) => S.topics[n],
+  record: (n) => records[n],
 };
 let initialCategory;
 const intros = {
@@ -1493,6 +1559,7 @@ function updateTitle() {
       ai: "Yapay zekâ asistanı",
       join: "Ücretsiz katıl",
       login: "Giriş yap",
+      missing: "Sayfa bulunamadı",
     }[page] ||
     "Keşfet";
   const literal =
@@ -1501,6 +1568,9 @@ function updateTitle() {
     (page === "topic" && id >= 2);
   document.title = (literal ? key : translate(key)) + " · Infellas";
 }
+// Ortak veri ve oturum gelene kadar ana sayfa örneklerle, diğer sayfalar bekleme yazısıyla açılır.
+let ready = !db;
+const loading = '<p role="status">Yükleniyor…</p>';
 function render() {
   const active = document.activeElement;
   const selector = active?.getAttribute("onclick");
@@ -1524,7 +1594,7 @@ function render() {
       link("join", "Ücretsiz katıl", "btn primary");
 
   const membersOnly = db && !S.user && ["create", "profile"].includes(page);
-  const html = membersOnly ? auth(false) : routes[page]();
+  const html = !ready && page !== "home" ? loading : membersOnly ? auth(false) : routes[page]();
   const local = !db || ["forum", "topic", "work", "alerts", "ai", "offers", "events", "record"].includes(page) || (page === "project" && !p.id);
   updateTitle();
   main.dataset.page = page;
@@ -1536,7 +1606,7 @@ function render() {
   if (title) {
     title.setAttribute("role", "heading");
     title.setAttribute("aria-level", "1");
-    if (intros[page] && !membersOnly)
+    if (ready && intros[page] && !membersOnly)
       title.parentElement.insertAdjacentHTML(
         "afterend",
         `<p class="lede">${intros[page]}</p>`,
@@ -1578,13 +1648,12 @@ function route() {
   setMenu(false);
   let [r, n] = location.hash.slice(1).split("/");
   page = Object.hasOwn(routes, r) ? r : "home";
+  if (found[page] && (!/^\d+$/.test(n) || !found[page](Number(n)))) page = "missing";
   id = Number(n) || 0;
   if (
     !Number.isInteger(id) ||
     id < 0 ||
-    (["topic", "record"].includes(page)
-      ? id >= { topic: S.topics, record: records }[page].length
-      : !byKey(id))
+    (!["topic", "record"].includes(page) && !byKey(id))
   )
     id = 0;
   p = byKey(id) || P[0];
@@ -1617,9 +1686,10 @@ function applyShared(data) {
   const next = JSON.stringify(data);
   if (next === snapshot) return false;
   snapshot = next;
+  switchAccount(data.user);
   S.user = data.user || false;
   for (const key of profileKeys) me[key] = data.profile?.[key] || "";
-  P.splice(S.projects.length, Infinity, ...data.projects);
+  P.splice(0, Infinity, ...S.projects, ...data.projects);
   // Adresteki proje bu yenilemeyle gelmiş olabilir.
   const wanted = Number(location.hash.split("/")[1]);
   if (wanted > sharedOffset && byKey(wanted)) id = wanted;
@@ -1638,7 +1708,9 @@ async function sync() {
   try {
     if ((await refresh()) && page && !editing()) {
       keepSearch();
-      render();
+      // Az önce bulunamayan içerik bu yenilemeyle gelmiş olabilir.
+      if (ready && page === "missing") route();
+      else render();
     }
   } catch {
     tell("Ortak verilere ulaşılamadı. Bağlantını kontrol et.");
@@ -1653,9 +1725,14 @@ if (db) {
     (open) => (methods = open),
     () => {},
   );
+  if (returned) {
+    main.innerHTML = `<section class="wrap">${loading}</section>`;
+    localize(main);
+  } else route();
   Promise.race([Promise.all([sync(), providers]), wait]).then(() => {
+    ready = true;
     if (returned) finishOauth(query.get("error_code"));
-    route();
+    if (page !== "home") route();
     window.addEventListener("hashchange", sync);
     document.addEventListener("visibilitychange", () => {
       if (!document.hidden) sync();
