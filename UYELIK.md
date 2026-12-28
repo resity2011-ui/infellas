@@ -42,6 +42,23 @@ Google sağlayıcısı Supabase'de açılınca giriş sayfasında düğme kendil
 
 Yazma işlemlerinde üye başına saatlik sınır vardır. Yeni mesajlar açık sayfada yaklaşık yarım dakikada bir gelir.
 
+## Yönetim paneli
+
+Panel yalnızca yöneticinin hesabında açılır: Profilim sayfasındaki **Yönetim paneli** düğmesi veya `#admin` adresi. Yetkiyi veritabanı denetler; panelin adresini bilen başka biri hiçbir listeyi göremez ve hiçbir şeyi silemez.
+
+1. `supabase/migrations/20261228030000_admin.sql` dosyasını SQL Editor'de çalıştır.
+2. Yönetici olacak hesapla siteye en az bir kez giriş yap.
+3. SQL Editor'de aşağıdaki satırı kendi giriş e-postanla çalıştır. Adresi depoya yazma. Sonuçta bir satır görünmeli; hiç satır yoksa bu adresle üyelik yoktur.
+
+```sql
+insert into public.admins select id from auth.users where email = lower('GİRİŞ E-POSTAN')
+on conflict (user_id) do update set user_id = excluded.user_id returning user_id;
+```
+
+Yetkiyi geri almak için: `delete from public.admins where user_id = (select id from auth.users where email = lower('E-POSTA'));`
+
+Yönetici üyeleri (e-postalarıyla), projeleri, yorumları, forumu, etkinlikleri ve başvuruların kimden kime olduğunu görür. Herkese açık içeriği silebilir ve üyeyi engelleyebilir. Engellenen üye okuyabilir ama yazamaz; engel geri alınabilir. Başvuru metinleri, mesajlar ve çalışma alanları panelde yoktur.
+
 Şifre sıfırlama ve hesap silme düğmesi henüz yok.
 
 ## Üyelik testi
@@ -52,4 +69,5 @@ Docker, [Supabase CLI](https://supabase.com/docs/guides/local-development) ve Py
 supabase start
 SUPABASE_KEY=<PUBLISHABLE_KEY> python membership-test.py
 SUPABASE_KEY=<PUBLISHABLE_KEY> python community-test.py
+SUPABASE_KEY=<PUBLISHABLE_KEY> python admin-test.py
 ```

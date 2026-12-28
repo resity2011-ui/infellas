@@ -1,6 +1,6 @@
 // Üyelik açıkken kullanılan sayfalar: veriler Supabase'den gelir, örnek içerik gösterilmez.
 // Demo (dosyadan açılan site) app.js içindeki sayfaları kullanır.
-const shared = { topics: [], events: [], notifications: [], marks: [], offers: [], detail: {} };
+const shared = { topics: [], events: [], notifications: [], marks: [], offers: [], admin: false, detail: {} };
 const realOffers = [0, 1, 6, 7]; // Resmî sitesi olan kurumlar; diğer kayıtlar örnektir.
 const markKinds = { star: "save", follow: "follow", like: "like" };
 const today = (date = new Date()) => date.toLocaleDateString("sv-SE");

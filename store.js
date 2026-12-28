@@ -31,14 +31,27 @@ function unwrap({ data, error }) {
 const optional = (result) =>
   ["PGRST205", "42P01"].includes(result.error?.code) ? [] : unwrap(result);
 const withAuthor = "*, author:profiles(name, img)";
+// Yönetici mi? Hesap başına bir kez sorulur. Yetkiyi yine her istekte veritabanı denetler.
+let adminCheck = {};
 const store = {
+  async isAdmin(user) {
+    if (adminCheck.user === user) return adminCheck.admin;
+    const { data, error } = await db.rpc("is_admin");
+    // PGRST202: yönetim SQL'i henüz çalıştırılmadı.
+    if (error && error.code !== "PGRST202") return false;
+    adminCheck = { user, admin: !!data };
+    return adminCheck.admin;
+  },
+  async block(member, block) {
+    unwrap(await db.rpc("admin_block", { member, block }));
+  },
   // view: açık sayfa ve içeriğinin numarası; yalnızca o sayfanın yorum, mesaj ve kayıtları okunur.
   async load(view) {
     const { session } = unwrap(await db.auth.getSession());
     const user = session?.user.id;
     const mine = (table, columns) =>
       user ? db.from(table).select(columns).then(optional) : [];
-    const [rows, applications, profile, topics, events, notifications, marks, offers, going] = await Promise.all([
+    const [rows, applications, profile, topics, events, notifications, marks, offers, going, admin] = await Promise.all([
       db
         .from("projects")
         .select("*, owner:profiles(name, img)")
@@ -78,6 +91,7 @@ const store = {
       mine("marks", "project_id, kind"),
       mine("saved_offers", "offer"),
       mine("event_members", "event_id"),
+      user ? store.isAdmin(user) : false,
     ]);
     const projects = rows.map((row) => {
       const mine = row.owner_id === user;
@@ -108,10 +122,11 @@ const store = {
       notifications,
       marks,
       offers,
-      detail: { view, ...(await store.detail(view, user, projects)) },
+      admin,
+      detail: { view, ...(await store.detail(view, user, projects, admin)) },
     };
   },
-  async detail({ page, id }, user, projects) {
+  async detail({ page, id }, user, projects, admin) {
     // En yeni 200 kaydı eskiden yeniye sırala.
     const latest = async (table, filter) =>
       (
@@ -130,6 +145,20 @@ const store = {
       return {
         messages: await latest("messages", (q) => q.eq("project_id", id).not("application_id", "is", null)),
       };
+    if (page === "admin" && admin) {
+      const recent = (table, more = "") =>
+        db.from(table).select(withAuthor + more).order("id", { ascending: false }).limit(200).then(unwrap);
+      const [stats, members, requests, posts, topics, answers, events] = await Promise.all([
+        db.rpc("admin_stats").then(unwrap),
+        db.rpc("admin_members").then(unwrap),
+        db.rpc("admin_applications").then(unwrap),
+        recent("posts", ", project:projects(name)"),
+        recent("topics"),
+        recent("answers", ", topic:topics(name)"),
+        recent("events"),
+      ]);
+      return { stats, members, requests, posts, topics, answers, events };
+    }
     if (page === "work" && user) {
       const team = projects.filter((q) => q.mine || q.decision === decisions.accepted);
       const project = (team.find((q) => q.id === id) || team[0])?.id;

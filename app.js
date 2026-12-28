@@ -1135,7 +1135,7 @@ function profile() {
   if (filter === "Tümü") filter = "Projelerim";
   return (
     head("Profilim", btn("Profili düzenle", "edit()")) +
-    `<div class="panel stack"><img class="avatar" alt="Profil fotoğrafı" src="${esc(me.img || "floopy-rest.svg")}"><h3 translate="no">${esc(me.name)}</h3><p>${me.bio === originalProfile.bio ? esc(me.bio) : literal(me.bio)}</p>Deneyim · ${told("exp")}<p>Alanlar · ${told("area")}<br>Beceriler · ${me.skill ? literal(me.skill) : "Belirtilmedi"}<br>Haftalık uygunluk · ${told("hours")}</p><div class="flex">${ext(me.github, "GitHub")}${ext(me.linkedin, "LinkedIn")}${link("alerts", "Bildirimler")}${link("work", "Çalışma alanı")}${S.user ? btn("Çıkış yap", "logout()") : ""}</div></div>` +
+    `<div class="panel stack"><img class="avatar" alt="Profil fotoğrafı" src="${esc(me.img || "floopy-rest.svg")}"><h3 translate="no">${esc(me.name)}</h3><p>${me.bio === originalProfile.bio ? esc(me.bio) : literal(me.bio)}</p>Deneyim · ${told("exp")}<p>Alanlar · ${told("area")}<br>Beceriler · ${me.skill ? literal(me.skill) : "Belirtilmedi"}<br>Haftalık uygunluk · ${told("hours")}</p><div class="flex">${ext(me.github, "GitHub")}${ext(me.linkedin, "LinkedIn")}${link("alerts", "Bildirimler")}${link("work", "Çalışma alanı")}${shared.admin ? link("admin", "Yönetim paneli") : ""}${S.user ? btn("Çıkış yap", "logout()") : ""}</div></div>` +
     themePicker() +
     tabs(["Projelerim", "Kaydettiklerim", "Takip ettiklerim"]) +
     grid(
@@ -1566,6 +1566,7 @@ function updateTitle() {
       create: "Proje oluştur",
       events: "Etkinlikler",
       alerts: "Bildirimler",
+      admin: "Yönetim paneli",
       join: "Ücretsiz katıl",
       login: "Giriş yap",
       missing: "Sayfa bulunamadı",
@@ -1602,7 +1603,7 @@ function render() {
     : link("login", "Giriş yap", "btn plain") +
       link("join", "Ücretsiz katıl", "btn primary");
 
-  const membersOnly = db && !S.user && ["create", "profile", "work", "alerts"].includes(page);
+  const membersOnly = db && !S.user && ["create", "profile", "work", "alerts", "admin"].includes(page);
   const html = !ready && page !== "home" ? loading : membersOnly ? auth(false) : routes[page]();
   updateTitle();
   main.dataset.page = page;
@@ -1746,6 +1747,8 @@ if (db) {
     ready = true;
     if (returned) finishOauth(query.get("error_code"));
     if (page !== "home") route();
+    // Açılış sırasında veya giriş dönüşünde sayfa değiştiyse onun verisini de oku.
+    if (!loaded()) sync();
     window.addEventListener("hashchange", sync);
     document.addEventListener("visibilitychange", () => {
       if (!document.hidden) sync();
