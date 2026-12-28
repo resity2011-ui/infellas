@@ -1,7 +1,8 @@
 // Ortak veri katmanı. Yetki kuralları burada değil, supabase/migrations içindeki veritabanı kurallarındadır.
 const db =
   config.url && config.key && location.protocol !== "file:"
-    ? supabase.createClient(config.url, config.key)
+    ? // Google'dan ?code= ile dönülür; adresin # kısmı sayfa yönlendirmesine kalır.
+      supabase.createClient(config.url, config.key, { auth: { flowType: "pkce" } })
     : null;
 const sharedOffset = 1000; // Örnek projelerin sıra numaralarıyla çakışmayan adresler
 const profileKeys = ["name", "bio", "skill", "area", "hours", "exp", "github", "linkedin", "img"];
@@ -62,6 +63,21 @@ const store = {
   },
   async signIn({ email, password }) {
     unwrap(await db.auth.signInWithPassword({ email, password }));
+  },
+  // Supabase'de açık olan giriş yöntemleri; kapalı olanlar sayfada gösterilmez.
+  async methods() {
+    const response = await fetch(config.url + "/auth/v1/settings", { headers: { apikey: config.key } });
+    if (!response.ok) throw new Error(response.status);
+    const { google, email } = (await response.json()).external;
+    return { google, email };
+  },
+  async google() {
+    unwrap(
+      await db.auth.signInWithOAuth({
+        provider: "google",
+        options: { redirectTo: new URL("./", location.href.split(/[?#]/)[0]).href },
+      }),
+    );
   },
   async signOut() {
     unwrap(await db.auth.signOut({ scope: "local" }));

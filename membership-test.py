@@ -8,6 +8,7 @@ import uuid
 from functools import partial
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
+from urllib.parse import parse_qs, urlparse
 
 from playwright.sync_api import expect, sync_playwright
 
@@ -63,6 +64,26 @@ with sync_playwright() as play:
     browser = launch(play)
     owner, member, guest = (visitor(browser) for _ in range(3))
     title = f"Ortak {run}"
+
+    # Google düğmesi yalnızca sağlayıcı açıkken görünür; e-posta girişi kapatılabilir.
+    go(guest, "login")
+    expect(guest.locator("[name=password]")).to_be_visible()
+    assert guest.get_by_text("Google ile devam et").count() == 0
+    guest.route("**/auth/v1/settings", lambda r: r.fulfill(json={"external": {"google": True, "email": False}}))
+    guest.route("**/auth/v1/authorize**", lambda r: r.fulfill(body="Google"))
+    guest.reload()
+    expect(guest.get_by_text("Google ile devam et")).to_be_visible()
+    assert guest.locator("[name=password]").count() == 0
+    guest.get_by_text("Google ile devam et").click()
+    guest.wait_for_url("**/auth/v1/authorize**")
+    query = parse_qs(urlparse(guest.url).query)
+    assert query["provider"] == ["google"] and query["code_challenge"]
+    assert query["redirect_to"] == [site.replace("index.html", "")]
+    # Google'dan vazgeçen kullanıcı giriş sayfasına döner.
+    guest.unroute("**/auth/v1/settings")
+    guest.goto(site + "?error=access_denied")
+    guest.wait_for_url("**/index.html#login")
+    expect(guest.locator("#toast")).to_have_text("Google ile giriş tamamlanamadı. Tekrar dene.")
 
     # Üye olmadan proje açılamaz.
     go(guest, "create")

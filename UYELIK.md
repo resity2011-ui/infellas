@@ -12,6 +12,15 @@ Site statiktir; üyelik, ortak projeler ve başvurular Supabase üzerinde durur.
 4. Proje adresini ve **publishable** anahtarı `config.js` içine yaz. Bu anahtar herkese açık olabilir; `secret` veya `service_role` anahtarını asla ekleme.
 5. Siteyi [README](README.md#yayınlama) içindeki adımlarla yayınla.
 
+## Google ile giriş
+
+Google sağlayıcısı Supabase'de açılınca giriş sayfasında düğme kendiliğinden görünür. Sitede değişiklik gerekmez.
+
+1. Google Cloud'da bir OAuth istemcisi (Web application) oluştur. Yönlendirme adresi: `https://ksqtptagqccdjbtbypco.supabase.co/auth/v1/callback`.
+2. Client ID ve Client Secret'ı yalnızca Supabase'de Authentication altındaki Google sağlayıcısına gir. Depoya yazma.
+3. Authentication > URL Configuration altında Site URL ve Redirect URL olarak `https://resity2011-ui.github.io/infellas/` adresini ekle.
+4. E-posta doğrulaması kapalıyken **Email** sağlayıcısını kapat. Aksi hâlde biri başkasının adresiyle şifreli hesap açabilir; o kişi sonra Google ile girince aynı hesaba bağlanır ve ilk açan da girebilir. Sağlayıcı kapanınca e-posta formu siteden kalkar. Özel SMTP bağlayıp doğrulamayı açtıktan sonra yeniden açılabilir.
+
 ## Şu an ortak olan ve olmayan veriler
 
 Profiller, projeler ve başvurular ortaktır. Forum, bildirimler, çalışma alanı, kaydedilenler ve takip listesi hâlâ yalnızca kullanıcının tarayıcısındadır. Şifre sıfırlama, proje düzenleme ve silme henüz yok.
