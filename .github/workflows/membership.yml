@@ -18,4 +18,6 @@ jobs:
       - run: npx -y supabase@3.8.0 start -x realtime,storage-api,imgproxy,mailpit,postgres-meta,studio,edge-runtime,logflare,vector,supavisor
       - run: |
           eval "$(npx -y supabase@3.8.0 status -o env | grep '^PUBLISHABLE_KEY=')"
-          SUPABASE_KEY="$PUBLISHABLE_KEY" python membership-test.py
+          export SUPABASE_KEY="$PUBLISHABLE_KEY"
+          python membership-test.py
+          python community-test.py

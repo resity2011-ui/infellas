@@ -52,6 +52,56 @@ const english = new Map(
       "Sign-in didn’t finish. Try again.",
     Belirtilmedi: "Not specified",
     "Yükleniyor…": "Loading…",
+    "Devam etmek için giriş yap.": "Log in to continue.",
+    "Sil": "Delete",
+    "Silmek için tekrar bas": "Press again to delete",
+    "Silindi": "Deleted",
+    "Yeni projeler": "New startups",
+    "Henüz proje yok. İlk projeyi sen paylaş.": "No startups yet. Share the first one.",
+    "Henüz açık pozisyon yok.": "No open roles yet.",
+    "Henüz güncelleme yok.": "No updates yet.",
+    "Henüz yorum yok.": "No comments yet.",
+    "Henüz mesaj yok.": "No messages yet.",
+    "Henüz yanıt yok.": "No replies yet.",
+    "Henüz görev yok.": "No tasks yet.",
+    "Henüz not yok.": "No notes yet.",
+    "Henüz dosya yok.": "No files yet.",
+    "Takvim boş.": "The calendar is empty.",
+    "Yorum yapmak için giriş yap": "Log in to comment",
+    "Yanıtlamak için giriş yap": "Log in to reply",
+    "Başvurular ve mesajlar": "Applications and messages",
+    "Projeyi düzenle": "Edit startup",
+    "Projeyi sil": "Delete startup",
+    "Yalnızca kendi projeni düzenleyebilirsin.": "You can only edit your own startup.",
+    "Başvurular, mesajlar, yorumlar ve çalışma alanı da kalıcı olarak silinir.": "Its applications, messages, comments and workspace are also deleted permanently.",
+    "Proje silindi": "Startup deleted",
+    "Proje güncellendi": "Startup updated",
+    "Gönderildi": "Sent",
+    "Konu silindi": "Topic deleted",
+    "Henüz konu açılmadı. İlk soruyu sen sor.": "No topics yet. Ask the first question.",
+    "Başvurun kabul edildi.": "Your application was accepted.",
+    "Başvurun reddedildi.": "Your application was declined.",
+    "Yeni mesajın var.": "You have a new message.",
+    "Ekibinden yeni mesaj var.": "Your team sent a new message.",
+    "Projene yorum yapıldı.": "Someone commented on your startup.",
+    "Takip ettiğin projede güncelleme var.": "A startup you follow posted an update.",
+    "Konuna yanıt geldi.": "Your topic has a new reply.",
+    "Yeni": "New",
+    "Çalışma alanı bir projeyle açılır. Proje oluştur veya bir ekibe katıl.": "A workspace comes with a startup. Create one or join a team.",
+    "Etkinlik ekle": "Add an event",
+    "Etkinlik adı": "Event name",
+    "Yer veya çevrim içi": "Location or online",
+    "Bağlantı (isteğe bağlı)": "Link (optional)",
+    "Etkinlik eklendi": "Event added",
+    "Etkinlik silindi": "Event deleted",
+    "Etkinlik sayfası": "Event page",
+    "Etkinliğe katıl": "Join event",
+    "Katılımın iptal edildi": "You left the event",
+    "Etkinlik takvimine eklendi": "Added to your workspace calendar",
+    "Yaklaşan etkinlik yok. İlk etkinliği sen ekle.": "No upcoming events. Add the first one.",
+    "Öneriler için önce bir proje gerekir.": "Suggestions need a startup first.",
+    "Bu kayıt artık yok veya değiştirme yetkin yok.": "This item no longer exists, or you can’t change it.",
+    "Bu kayıt artık yok veya silme yetkin yok.": "This item no longer exists, or you can’t delete it.",
     "Sayfa bulunamadı": "Page not found",
     "Bu bağlantı hatalı olabilir veya içerik kaldırılmış olabilir.":
       "The link may be wrong, or the content may have been removed.",
@@ -61,9 +111,6 @@ const english = new Map(
     İletişim: "Contact",
     "Bu üye henüz GitHub veya LinkedIn bağlantısı eklemedi.":
       "This member hasn’t added a GitHub or LinkedIn link yet.",
-    "Kabulden sonra sana ulaşılabilmesi için profiline GitHub veya LinkedIn ekle.":
-      "Add GitHub or LinkedIn to your profile so you can be reached once an application is accepted.",
-    "Profilimi aç": "Open my profile",
     "Demo ilan":
       "Demo listing",
     "Başvuru alınmıyor.":
@@ -476,15 +523,14 @@ document.documentElement.lang = language;
 const trKey = (s) => originalLabels.get(s) || s;
 const enKey = (s) => english.get(s) || s;
 function translate(s) {
-  const date = s.match(/^(\d{4}-\d{2}-\d{2}) · (.*)$/s);
+  const date = s.match(/^(\d{4}-\d{2}-\d{2})(?: · (.*))?$/s);
   if (date && !isNaN(Date.parse(date[1])))
     return (
       new Intl.DateTimeFormat(language, {
         dateStyle: "medium",
         timeZone: "UTC",
       }).format(new Date(date[1])) +
-      " · " +
-      date[2]
+      (date[2] ? " · " + date[2] : "")
     );
   if (language === "tr") return s;
   if (english.has(s)) return english.get(s);
@@ -502,6 +548,8 @@ function translate(s) {
         v +
         (v === "1" ? " vote" : " votes"),
     ],
+    [/^(\d+) katılımcı$/, (n) => n + (n === "1" ? " attendee" : " attendees")],
+    [/^(\d+) yanıt$/, (n) => n + (n === "1" ? " reply" : " replies")],
     [/^İlerleme · %(\d+)$/, (n) => "Progress · " + n + "%"],
     [/^Haftada (.+)$/, (v) => enKey(v) + " per week"],
     [/^(.+) proje kapağı$/, (v) => v + " startup cover"],
