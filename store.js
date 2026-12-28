@@ -148,8 +148,10 @@ const store = {
     if (page === "admin" && admin) {
       const recent = (table, more = "") =>
         db.from(table).select(withAuthor + more).order("id", { ascending: false }).limit(200).then(unwrap);
-      const [stats, members, requests, posts, topics, answers, events] = await Promise.all([
+      const [stats, report, members, requests, posts, topics, answers, events] = await Promise.all([
         db.rpc("admin_stats").then(unwrap),
+        // Grafiklerin SQL'i henüz çalıştırılmadıysa panelin geri kalanı yine açılsın.
+        db.rpc("admin_report").then((r) => (r.error?.code === "PGRST202" ? null : unwrap(r))),
         db.rpc("admin_members").then(unwrap),
         db.rpc("admin_applications").then(unwrap),
         recent("posts", ", project:projects(name)"),
@@ -157,7 +159,7 @@ const store = {
         recent("answers", ", topic:topics(name)"),
         recent("events"),
       ]);
-      return { stats, members, requests, posts, topics, answers, events };
+      return { stats, report, members, requests, posts, topics, answers, events };
     }
     if (page === "work" && user) {
       const team = projects.filter((q) => q.mine || q.decision === decisions.accepted);

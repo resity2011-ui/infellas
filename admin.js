@@ -46,12 +46,111 @@ const memberRow = (m) =>
 const applicationRow = (a) =>
   `<div class="panel stack"><div class="row author">${portrait(a.img)} ${memberLink(a.applicant_id, a.applicant)}<span class="tag">${adminStatus[a.status]}</span><small class="end">${when(a.created_at)}</small></div>${link("project/" + (sharedOffset + a.project_id), literal(a.project), "link")}</div>`;
 
+// Özet: seçilen dönemdeki yeni kayıtlar ve önceki eşit dönemle karşılaştırma.
+const adminRanges = {
+  "Son 7 gün": { days: 7, step: 1 },
+  "Son 30 gün": { days: 30, step: 1 },
+  "Son 12 hafta": { days: 84, step: 7 },
+};
+let adminRange = "Son 30 gün";
+const setRange = (range) => {
+  adminRange = range;
+  render();
+};
+const adminCharts = [
+  ["Yeni üyeler", ["members"]],
+  ["Yeni projeler", ["projects"]],
+  ["Yeni başvurular", ["applications"]],
+  ["Topluluk paylaşımları", ["posts", "forum", "events"], "Yorumlar, proje günlüğü, forum ve etkinlikler"],
+];
+const total = (rows, kinds) => rows.reduce((sum, row) => sum + kinds.reduce((n, kind) => n + (row.counts[kind] || 0), 0), 0);
+function period(kinds) {
+  const { days, step } = adminRanges[adminRange];
+  const daily = shared.detail.report.daily;
+  const rows = daily.slice(-days);
+  const buckets = [];
+  for (let i = 0; i < days; i += step) {
+    const part = rows.slice(i, i + step);
+    buckets.push({ from: part[0].day, to: part.at(-1).day, n: total(part, kinds) });
+  }
+  return { buckets, now: total(rows, kinds), before: total(daily.slice(-2 * days, -days), kinds) };
+}
+// Ekseni yuvarlak ve çift bir sayıda bitir; ortadaki çizgi de tam sayı olsun.
+function axisTop(max) {
+  for (let unit = 1; ; unit *= 10)
+    for (const m of [2, 4, 6, 8, 10]) if (m * unit >= max) return m * unit;
+}
+const span = (b) => when(b.from) + (b.to === b.from ? "" : " – " + when(b.to));
+function chart([title, kinds, note]) {
+  const { buckets, now, before } = period(kinds);
+  const top = axisTop(Math.max(...buckets.map((b) => b.n)));
+  const weekly = adminRanges[adminRange].step > 1;
+  return `<figure class="panel stack chart"><figcaption class="stack"><h3>${title}</h3><span><strong>${now}</strong> <small>Önceki dönem ${before}</small></span>${note ? `<small>${note}</small>` : ""}</figcaption>
+ <div class="plot" tabindex="0" role="group" aria-label="${title}" aria-describedby="chartHelp"><span class="scale" aria-hidden="true"><i>${top}</i><i>${top / 2}</i><i>0</i></span><div class="bars">${buckets
+   .map((b) => `<span class="slot" data-n="${b.n}" data-from="${b.from}" data-to="${b.to}"><i style="height:${(b.n * 100) / top}%"></i></span>`)
+   .join("")}</div><div class="tip" role="status" hidden></div>${now ? "" : '<p class="none">Bu dönemde kayıt yok.</p>'}</div>
+ <div class="row ends" aria-hidden="true"><small>${when(buckets[0].from)}</small><small class="end">${when(buckets.at(-1).to)}</small></div>
+ <details><summary>Tablo olarak göster</summary><table><thead><tr><th>${weekly ? "Hafta" : "Gün"}</th><th>Sayı</th></tr></thead><tbody>${buckets
+   .map((b) => `<tr><td>${span(b)}</td><td>${b.n}</td></tr>`)
+   .reverse()
+   .join("")}</tbody></table></details></figure>`;
+}
+function breakdown(title, rows) {
+  const top = Math.max(1, ...rows.map(([, n]) => n));
+  return `<div class="panel stack"><h3>${title}</h3><dl class="shares">${rows
+    .map(([label, n]) => `<dt>${label}</dt><dd><i style="width:${(n * 100) / top}%"></i><b>${n}</b></dd>`)
+    .join("")}</dl></div>`;
+}
+const tally = (names, key) =>
+  names.map((name) => [name, P.filter((q) => q[key] === name).length]).sort((a, b) => b[1] - a[1]);
+
+// Grafikte fareyle, dokunarak veya ok tuşlarıyla gezinirken o günün sayısını göster.
+function pointAt(plot, slot) {
+  const tip = plot.querySelector(".tip");
+  plot.querySelector(".slot.on")?.classList.remove("on");
+  tip.hidden = !slot;
+  if (!slot) return;
+  slot.classList.add("on");
+  const { n, from, to } = slot.dataset;
+  tip.innerHTML = `<b>${n}</b> ${span({ from, to })}`;
+  localize(tip);
+  const box = plot.getBoundingClientRect();
+  const { left, width } = slot.getBoundingClientRect();
+  const half = tip.offsetWidth / 2;
+  tip.style.left = Math.max(half, Math.min(box.width - half, left + width / 2 - box.left)) + "px";
+}
+const plotOf = (e) => e.target.closest?.(".plot");
+for (const type of ["pointermove", "pointerdown"])
+  main.addEventListener(type, (e) => {
+    const plot = plotOf(e);
+    const slot = e.target.closest(".slot");
+    if (plot && slot && !slot.classList.contains("on")) pointAt(plot, slot);
+  });
+main.addEventListener("pointerout", (e) => {
+  const plot = plotOf(e);
+  if (plot && !plot.contains(e.relatedTarget)) pointAt(plot);
+});
+main.addEventListener("focusout", (e) => plotOf(e) && pointAt(plotOf(e)));
+main.addEventListener("keydown", (e) => {
+  const plot = plotOf(e);
+  if (!plot || !["ArrowLeft", "ArrowRight", "Escape"].includes(e.key)) return;
+  e.preventDefault();
+  const slots = [...plot.querySelectorAll(".slot")];
+  const at = slots.findIndex((s) => s.classList.contains("on"));
+  const next = at < 0 ? slots.length - 1 : at + (e.key === "ArrowLeft" ? -1 : 1);
+  pointAt(plot, e.key === "Escape" ? null : slots[Math.max(0, Math.min(slots.length - 1, next))]);
+});
+
 function adminOverview() {
-  const s = shared.detail.stats;
-  const tile = (tab, count, note) =>
-    `<button class="panel stack stat" onclick="openTab('${tab}')"><span>${tab}</span><strong>${count}</strong><small>${note}</small></button>`;
+  const { stats: s, report } = shared.detail;
+  const tile = (tab, count, kinds, note = "") =>
+    `<button class="panel stack stat" onclick="openTab('${tab}')"><span>${tab}</span><strong>${count}</strong>${report ? `<small>${adminRange} · +${period(kinds).now}</small>` : ""}${note ? `<small>${note}</small>` : ""}</button>`;
   const recent = collect(Object.keys(adminItems)).slice(0, 10);
-  return `<div class="stats">${tile("Üyeler", s.members, `Bu hafta ${s.new_members} yeni · ${s.blocked} engelli`)}${tile("Projeler", s.projects, `Bu hafta ${s.new_projects} yeni`)}${tile("Başvurular", s.applications, `${s.pending} incelemede`)}${tile("Yorumlar", s.posts, `Bu hafta ${s.new_posts} yeni`)}${tile("Forum", s.topics + s.answers, `${s.topics} konu · ${s.answers} yanıt`)}${tile("Etkinlikler", s.events, `${s.coming_events} yaklaşan`)}</div>
+  const statuses = Object.entries(adminStatus).map(([key, label]) => [label, report?.statuses[key] || 0]);
+  return `${report ? `<div class="flex ranges" role="group" aria-label="Dönem">${Object.keys(adminRanges).map((x) => `<button aria-pressed="${x === adminRange}" onclick="setRange('${x}')">${x}</button>`).join("")}</div>` : '<p class="notice">Grafikler için veritabanı güncellemesi bekleniyor.</p>'}
+ <div class="stats">${tile("Üyeler", s.members, ["members"], `${s.blocked} engelli`)}${tile("Projeler", s.projects, ["projects"])}${tile("Başvurular", s.applications, ["applications"], `${s.pending} incelemede`)}${tile("Yorumlar", s.posts, ["posts"])}${tile("Forum", s.topics + s.answers, ["forum"], `${s.topics} konu · ${s.answers} yanıt`)}${tile("Etkinlikler", s.events, ["events"], `${s.coming_events} yaklaşan`)}</div>
+ ${report ? `<p class="sr" id="chartHelp">Günler arasında gezinmek için sol ve sağ ok tuşlarını kullan.</p><div class="charts">${adminCharts.map(chart).join("")}</div>
+ <div class="charts three">${breakdown("Proje alanları", tally(categories, "cat"))}${breakdown("Proje aşamaları", tally(stages, "stage"))}${breakdown("Başvuru sonuçları", statuses)}</div>` : ""}
  <h3>Son eklenenler</h3>${recent.map(itemRow).join("") || empty("Henüz içerik yok.")}`;
 }
 function adminList() {
