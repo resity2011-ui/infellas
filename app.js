@@ -99,11 +99,17 @@ const defaults = {
   files: [],
   dates: [],
 };
+// Üyelik açıkken demo hesabı ve örnek bildirimler gösterilmez.
+if (db) {
+  for (const key of profileKeys) defaults.profile[key] = "";
+  defaults.alerts = [];
+}
+const storageKey = db ? "infellas-shared-v1" : "infounder-v1";
 const stages = ["Fikir", "Prototip", "MVP", "Yayında"];
 // Depolama biçimi geçersizse mevcut kayıtları açılışta değiştirmeden örneklerle başla.
 function restore() {
   try {
-    const d = JSON.parse(localStorage.getItem("infounder-v1"));
+    const d = JSON.parse(localStorage.getItem(storageKey));
     const strings = (a) =>
       Array.isArray(a) && a.every((x) => typeof x === "string");
     const has = (o, keys) => o && keys.every((k) => typeof o[k] === "string");
@@ -188,7 +194,8 @@ document.addEventListener(
   true,
 );
 
-const P = S.projects,
+// Ortak projeler örneklerden sonra gelir ve tarayıcıya kaydedilmez.
+const P = db ? [...S.projects] : S.projects,
   me = S.profile,
   menu = {
     home: "Keşfet",
@@ -197,6 +204,11 @@ const P = S.projects,
     offers: "Fırsatlar",
     forum: "Topluluk",
   };
+const keyOf = (q) => (q.id ? sharedOffset + q.id : P.indexOf(q));
+const byKey = (n) =>
+  n > sharedOffset ? P.find((q) => q.id === n - sharedOffset) : P[n];
+const listed = () =>
+  db ? [...P.filter((q) => q.id), ...P.filter((q) => !q.id)] : P;
 let pendingSearch,
   page,
   id,
@@ -214,6 +226,10 @@ const icon = (n) => `<i aria-hidden="true" data-lucide="${n}"></i>`,
   link = (url, t, c = "btn") => `<a class="${c}" href="#${url}">${t}</a>`,
   btn = (t, fn, c = "") => `<button class="${c}" onclick="${fn}">${t}</button>`;
 const avatar = (i) => `<img class="avatar" alt="" src="a${(i % 5) + 1}.jpg">`;
+const portrait = (src) =>
+  `<img class="avatar" src="${esc(src || (db ? "floopy-rest.svg" : "a4.jpg"))}" alt="">`;
+const face = (q) =>
+  q.id ? portrait(q.owner.img) : q.mine ? portrait(me.img) : avatar(P.indexOf(q));
 const empty = (t) =>
   `<p class="empty">${t || "Bu filtreye uygun sonuç yok. Başka bir filtre deneyebilirsin."}</p>`;
 const head = (title, action = "") =>
@@ -246,15 +262,18 @@ function tell(t) {
     );
   }, 2900);
 }
-function save(t) {
+function keepSearch() {
   if (page === "projects" && main.querySelector(".searchBar")) {
     const state = [
       ...main.querySelectorAll(".searchBar input,.searchBar select"),
     ].map((e) => [e.value, e.checked]);
     pendingSearch = state;
   }
+}
+function save(t) {
+  keepSearch();
   try {
-    localStorage.setItem("infounder-v1", JSON.stringify(S));
+    localStorage.setItem(storageKey, JSON.stringify(S));
     if (t) tell(t);
   } catch {
     tell("Tarayıcı depolama alanı dolu. Değişiklik kaydedilemedi.");
@@ -270,7 +289,7 @@ function flip(k) {
     );
   if (k.startsWith("follow") && S[k])
     S.alerts.unshift(
-      P[Number(k.slice(6))].name + " güncellemelerini takip ediyorsun.",
+      byKey(Number(k.slice(6))).name + " güncellemelerini takip ediyorsun.",
     );
   const messages = {
     star: ["Kaydedilenlerden çıkarıldı", "Proje kaydedildi"],
@@ -296,25 +315,25 @@ const ext = (u, t) =>
     : "";
 const literal = (value) => '<span translate="no">' + esc(value) + "</span>";
 const content = (q, key) =>
-  q.mine || S.topics.indexOf(q) >= 2 ? literal(q[key]) : esc(q[key]);
-function card(q, i = P.indexOf(q)) {
+  q.mine || q.id || S.topics.indexOf(q) >= 2 ? literal(q[key]) : esc(q[key]);
+function card(q, i = keyOf(q)) {
   const following = !!S["follow" + i],
     saved = !!S["star" + i];
   return `<article class="card project">
  <a href="#project/${i}"><div class="crop"><img class="cover" src="${esc(q.img || "4.jpg")}" alt="${esc(q.name)} proje kapağı"></div>
  <span class="badge">${esc(q.stage)}</span>
- <div class="pad stack"><div class="row"><h3 translate="no">${esc(q.name)}</h3><small class="end">${esc(q.cat)}</small></div>
+ <div class="pad stack"><div class="row"><h3 translate="no">${esc(q.name)}</h3><small class="end">${esc(q.cat)}${db && !q.id ? " · Demo" : ""}</small></div>
  <p>${content(q, "desc")}</p>
  <div class="flex">${q.skill ? ' <span class="tag">' + content(q, "skill") + "</span>" : ""}${q.role ? '<small class="need">' + icon("user-plus") + " " + content(q, "role") + "</small>" : ""}</div></div></a>
- <div class="row byline">${q.mine ? `<img class="avatar" src="${esc(me.img)}" alt="">` : avatar(i)} ${q.mine ? "Sen" : people[i % 5]}
- <span class="row muted">${icon("heart")} ${likes(i)} ${icon("message-circle")} ${(q.comments || []).length + (q.mine ? 0 : 2)}</span>
+ <div class="row byline">${face(q)} ${q.mine ? "Sen" : q.id ? literal(q.owner.name) : people[i % 5]}
+ ${q.id ? "" : `<span class="row muted">${icon("heart")} ${likes(i)} ${icon("message-circle")} ${(q.comments || []).length + (q.mine ? 0 : 2)}</span>`}
  <button class="link end" aria-pressed="${following}" onclick="flip('follow${i}')">${following ? "Takiptesin" : "Takip et"}</button></div>
  <button aria-label="${esc(q.name)} projesini kaydet" aria-pressed="${saved}" class="save" onclick="flip('star${i}')">${icon("bookmark")}</button></article>`;
 }
 const likes = (i) => (P[i].mine ? 0 : 128 - i * 13) + Number(!!S["like" + i]);
 function job(q) {
-  let i = P.indexOf(q);
-  return `<a class="card pad stack vacancy" href="#job/${i}"><div class="row">${avatar(i)}${literal(q.name)}</div><h3>${content(q, "role")}</h3><p>${content(q, "skill")} · ${esc(q.mode || "Uzaktan")}</p><span class="link">Pozisyonu incele ${icon("arrow-right")}</span></a>`;
+  let i = keyOf(q);
+  return `<a class="card pad stack vacancy" href="#job/${i}"><div class="row">${q.id ? face(q) : avatar(i)}${literal(q.name)}${db && !q.id ? '<small class="end">Demo</small>' : ""}</div><h3>${content(q, "role")}</h3><p>${q.skill ? content(q, "skill") : "Genel başvuru"} · ${esc(q.mode || "Uzaktan")}</p><span class="link">Pozisyonu incele ${icon("arrow-right")}</span></a>`;
 }
 function highlights(ids, events = false) {
   return ids
@@ -505,9 +524,9 @@ function floopyPicks() {
   const pick = (url, symbol, label, name, detail) => link(url,
     icon(symbol) + "<span><small>" + label + "</small><strong>" + name +
     "</strong><span>" + detail + "</span></span>" + icon("arrow-up-right"), "pick");
-  return pick("project/" + P.indexOf(project), "layers", "Projeleri keşfet",
+  return pick("project/" + keyOf(project), "layers", "Projeleri keşfet",
       literal(project.name), esc(project.cat)) +
-    (job ? pick("job/" + P.indexOf(job), "users", "Ekip bul",
+    (job ? pick("job/" + keyOf(job), "users", "Ekip bul",
       content(job, "role"), literal(job.name)) : "") +
     pick("record/" + record, "compass", "Fırsatlar", esc(title), esc(kind));
 }
@@ -533,8 +552,8 @@ function home() {
  ${btn(icon("shuffle") + " Floopy ile keşfet", "openPicks()", "link discover-picks")}
  </div><div class="art"><button type="button" class="mascot" aria-label="Floopy ile oyna"><span><i class="character"><img src="floopy-rest.svg" width="540" height="540" draggable="false" alt=""></i></span></button></div></div></div>
  <div class="wrap landing">
- <section>${head("Öne çıkan projeler", more("projects"))}<small class="demo">Demo projeler ve örnek ekipler</small>${grid(P.slice(0, 3).map((q) => card(q)))}</section>
- ${section("Ekip arkadaşı arayanlar", "team", grid(P.slice(0, 3).map(job)))}
+ <section>${head("Öne çıkan projeler", more("projects"))}${listed().slice(0, 3).every((q) => q.id) ? "" : '<small class="demo">Demo projeler ve örnek ekipler</small>'}${grid(listed().slice(0, 3).map((q) => card(q)))}</section>
+ ${section("Ekip arkadaşı arayanlar", "team", grid(listed().filter((q) => q.role).slice(0, 3).map(job)))}
  <div class="duo"><section>${head("Fırsatlar", more("offers"))}${highlights([0, 1, 2])}</section>
  <section class="night">${head("Topluluk etkinlikleri", more("events"))}${highlights([3, 4, 5], true)}<small>Demo takvimi · Tarihler örnektir.</small></section></div>
  <div class="cta flex"><div class="faces">${people.map((_, i) => avatar(i)).join("")}</div><h2>Bir sonraki adımı birlikte atalım.</h2>
@@ -543,7 +562,7 @@ function home() {
 // Form bileşenleri ve doğrulama
 function field(k, t, v = "", type = "text", required = true) {
   let attrs = `name="${k}" ${required ? "required" : ""}`;
-  return `<label>${t}${Array.isArray(type) ? `<select ${attrs}>${type.map((x) => `<option value="${esc(x)}" ${v === x ? "selected" : ""}>${x}</option>`).join("")}</select>` : type === "area" ? `<textarea maxlength="700" ${attrs}>${esc(v)}</textarea>` : `<input ${attrs} maxlength="200" type="${type}" ${type === "url" ? 'pattern="https?://.+"' : ""} value="${esc(v)}">`}</label>`;
+  return `<label>${t}${Array.isArray(type) ? `<select ${attrs}>${type.map((x) => `<option value="${esc(x)}" ${v === x ? "selected" : ""}>${x}</option>`).join("")}</select>` : type === "area" ? `<textarea maxlength="700" ${attrs}>${esc(v)}</textarea>` : `<input ${attrs} ${type === "password" ? 'minlength="8"' : ""} maxlength="${type === "password" ? 72 : 200}" type="${type}" ${type === "url" ? 'pattern="https?://.+"' : ""} value="${esc(v)}">`}</label>`;
 }
 function form(fields, title, fn) {
   return `<form class="stack" onsubmit="event.preventDefault();submitData(this,${fn})">${fields}<p class="error" role="alert"></p><button class="primary">${title}</button></form>`;
@@ -560,6 +579,8 @@ document.addEventListener(
         ? "Geçerli bir e-posta adresi gir."
         : field.type === "url"
           ? "Bağlantı http:// veya https:// ile başlamalı."
+          : field.type === "password"
+            ? "Şifre en az 8 karakter olmalı."
           : "Girdiğin değeri kontrol et.";
     localize(msg);
     field.setAttribute("aria-invalid", "true");
@@ -572,15 +593,32 @@ document.addEventListener("input", (e) =>
 function submitData(f, fn) {
   const d = Object.fromEntries(new FormData(f));
   for (let k in d) {
-    d[k] = d[k].trim();
+    if (k !== "password") d[k] = d[k].trim();
     if (f.elements.namedItem(k).required && !d[k]) {
       f.querySelector(".error").textContent = "Lütfen zorunlu alanları doldur.";
       localize(f);
       return;
     }
   }
+  const inPage = !modal.contains(f);
   modal.close();
-  fn(d);
+  const pending = fn(d);
+  if (pending) attempt(pending, f.querySelector("button.primary"), inPage && f.querySelector(".error"));
+}
+// Sunucu yanıtını beklerken düğmeyi kilitle; hatayı formda ya da bildirimde göster.
+async function attempt(pending, button, message) {
+  if (button) button.disabled = true;
+  if (message) message.textContent = "";
+  try {
+    await pending;
+  } catch (e) {
+    if (message?.isConnected) {
+      message.textContent = e.message;
+      localize(message);
+    } else tell(e.message);
+  } finally {
+    if (button) button.disabled = false;
+  }
 }
 function pop(t, c) {
   modal.innerHTML = head(t, btn(icon("x"), "modal.close()", "plain")) + c;
@@ -598,13 +636,50 @@ function pop(t, c) {
   lucide.createIcons();
 }
 function auth(join) {
-  return `<div class="panel stack" style="max-width:510px;margin:auto">${head(join ? "Ücretsiz katıl" : "Giriş yap")}<p>Demo hesabını bu tarayıcıda kullan. Şifre gerekmez, e-posta gönderilmez.</p>${form((join ? field("name", "Ad soyad") : "") + field("email", "Örnek e-posta", "deniz@example.com", "email"), join ? "Katıl" : "Giriş yap", "login")}</div>`;
+  const intro = db
+    ? join
+      ? "Projeni paylaşmak ve ekiplere başvurmak için hesap oluştur."
+      : "Hesabınla giriş yap."
+    : "Demo hesabını bu tarayıcıda kullan. Şifre gerekmez, e-posta gönderilmez.";
+  const fields =
+    (join ? field("name", "Ad soyad") : "") +
+    (db
+      ? field("email", "E-posta", "", "email") +
+        field("password", "Şifre (en az 8 karakter)", "", "password")
+      : field("email", "Örnek e-posta", "deniz@example.com", "email"));
+  return `<div class="panel stack" style="max-width:510px;margin:auto">${head(join ? "Ücretsiz katıl" : "Giriş yap")}<p>${intro}</p>${form(fields, join ? "Katıl" : "Giriş yap", "login")}${db ? link(join ? "login" : "join", join ? "Hesabın var mı? Giriş yap" : "Hesabın yok mu? Ücretsiz katıl", "link") : ""}</div>`;
 }
 function login(d) {
+  if (db) return enter(d);
   S.user = true;
   if (d.name) me.name = d.name;
   save("Demo oturumu açıldı");
   location.hash = "profile";
+}
+async function enter(d) {
+  if (!d.name) await store.signIn(d);
+  else if (!(await store.signUp(d))) {
+    tell("E-postana gelen bağlantıyla hesabını doğrula, ardından giriş yap.");
+    location.hash = "login";
+    return;
+  }
+  await refresh();
+  // Üyelik isteyen bir sayfadan gelindiyse orada kal.
+  if (["join", "login"].includes(page)) location.hash = "profile";
+  save("Oturum açıldı");
+}
+function logout() {
+  if (db)
+    return attempt(
+      store.signOut().then(async () => {
+        await refresh();
+        save();
+        location.hash = "home";
+      }),
+    );
+  S.user = false;
+  save();
+  location.hash = "home";
 }
 function create() {
   return (
@@ -613,6 +688,12 @@ function create() {
   );
 }
 function publish(d) {
+  if (db)
+    return store.publish(d).then(async (id) => {
+      await refresh();
+      save("Projen yayımlandı");
+      location.hash = "project/" + (sharedOffset + id);
+    });
   P.push({ ...d, mine: true });
   save("Projen demoda yayımlandı");
   location.hash = "project/" + (P.length - 1);
@@ -650,7 +731,11 @@ function lines(a = [], raw = true) {
     .join("");
 }
 function project() {
-  return `<div class="split"><div class="panel stack"><img class="cover detail" src="${esc(p.img || "4.jpg")}" alt="${esc(p.name)} proje kapağı">${head(literal(p.name), '<span class="tag">' + esc(p.stage) + "</span>")}<p>${content(p, "desc")}</p>${ext(p.url, "Videoyu veya demoyu aç")}<div class="flex">${toggle("like" + id, "heart", likes(id))}${toggle("star" + id, "bookmark", S["star" + id] ? "Kaydedildi" : "Kaydet")}${toggle("follow" + id, "bell", S["follow" + id] ? "Takiptesin" : "Takip et")}</div><h3>Proje günlüğü</h3>${p.mine ? "" : "<p>İlk kullanıcı görüşmelerini tamamladık. Sırada prototip testleri var.</p>"}${lines(p.logs)}${btn("Güncelleme ekle", "entry('logs','Güncelleme')")}<h3>Yorumlar ve geri bildirim</h3>${p.mine ? "" : lines(["Elif · Pilot çalışmaya nasıl katılabilirim?", "Can · Tanıtım videosuna bir kullanım örneği ekleyebilirsiniz."], false)}${lines(p.comments)}<div class="flex">${btn("Yorum yap", "entry('comments','Yorum')")}${btn("Geri bildirim ver", "entry('comments','Geri bildirim')")}</div></div><div class="panel stack"><h3>${p.cat}</h3>${p.role ? link("job/" + id, esc(p.role) + " aranıyor", "btn primary") : ""}${link("ai/" + id, "Projeyi değerlendir")}${link("work", "Ekip çalışma alanı")}${link("offers/" + id, "Önerilen fırsatlar")}</div></div>`;
+  return `<div class="split"><div class="panel stack"><img class="cover detail" src="${esc(p.img || "4.jpg")}" alt="${esc(p.name)} proje kapağı">${head(literal(p.name), '<span class="tag">' + esc(p.stage) + "</span>")}<p>${content(p, "desc")}</p>${ext(p.url, "Videoyu veya demoyu aç")}<div class="flex">${p.id ? "" : toggle("like" + id, "heart", likes(id))}${toggle("star" + id, "bookmark", S["star" + id] ? "Kaydedildi" : "Kaydet")}${toggle("follow" + id, "bell", S["follow" + id] ? "Takiptesin" : "Takip et")}</div>${p.id ? "" : discussion()}</div><div class="panel stack"><h3>${esc(p.cat)}</h3>${p.id ? `<div class="row">${face(p)} ${literal(p.owner.name)}</div>` : ""}${p.role ? link("job/" + id, esc(p.role) + " aranıyor", "btn primary") : ""}${link("ai/" + id, "Projeyi değerlendir")}${link("work", "Ekip çalışma alanı")}${link("offers/" + id, "Önerilen fırsatlar")}</div></div>`;
+}
+// Günlük ve yorumlar henüz ortak değil; yalnızca örnek projelerde gösterilir.
+function discussion() {
+  return `<h3>Proje günlüğü</h3>${p.mine ? "" : "<p>İlk kullanıcı görüşmelerini tamamladık. Sırada prototip testleri var.</p>"}${lines(p.logs)}${btn("Güncelleme ekle", "entry('logs','Güncelleme')")}<h3>Yorumlar ve geri bildirim</h3>${p.mine ? "" : lines(["Elif · Pilot çalışmaya nasıl katılabilirim?", "Can · Tanıtım videosuna bir kullanım örneği ekleyebilirsiniz."], false)}${lines(p.comments)}<div class="flex">${btn("Yorum yap", "entry('comments','Yorum')")}${btn("Geri bildirim ver", "entry('comments','Geri bildirim')")}</div>`;
 }
 // Kayıt sırası, daha önce kaydedilen takvim ve favori kimliklerini korur.
 const records = [
@@ -764,7 +849,7 @@ function record() {
   return `<div class="panel stack">${head(t)}<div>${k} · ${c} · Demo</div><p>${descriptions[id]}</p>${k === "Merkez" ? centerInfo() : ""}${[3, 4, 5].includes(id) ? btn(S["join" + id] ? "Katılımı iptal et" : "Etkinliğe katıl (demo)", "participation()", "primary") : ""}${u ? ext(u, "Başvuru şartları ve güncel bilgiler") : dates[id] ? `<b>Örnek ${[2, 9].includes(id) ? "son başvuru tarihi" : "etkinlik tarihi"} · ${dates[id]}</b>${btn(S["event" + id] ? "Takvimden çıkar" : "Takvime ekle", `flip('event${id}')`, "primary")}${link("work", "Takvimimi aç")}` : ""}${toggle("rec" + id, "bookmark", S["rec" + id] ? "Kaydedildi" : "Kaydet")}</div>`;
 }
 function team() {
-  let jobs = P.filter(
+  let jobs = listed().filter(
     (q) =>
       q.role &&
       (filter === "Tümü" ||
@@ -791,6 +876,11 @@ function team() {
   );
 }
 function incoming() {
+  if (db) {
+    if (!S.user) return auth(false);
+    const cards = P.flatMap(applicationCards);
+    return cards.length ? grid(cards) : empty("Projelerine henüz başvuru gelmedi.");
+  }
   const cards = P.flatMap((q, i) => {
     if (!q.role || (!q.mine && !q.status && i !== 2)) return [];
     const text =
@@ -805,15 +895,59 @@ function incoming() {
     grid(cards)
   );
 }
+function applicationCards(q) {
+  return (q.applications || []).map(
+    (a) =>
+      `<div class="panel stack"><small><span translate="no">${esc(q.name)}</span> · ${literal(q.role)}</small><h3>${literal(a.applicant.name)}</h3>${a.applicant.skill ? `<small>${literal(a.applicant.skill)}</small>` : ""}<p>${literal(a.text)}</p><div class="flex">${decisions[a.status] ? '<span class="tag">' + decisions[a.status] + "</span>" : btn("Kabul et", `answer(this,${a.id},true)`, "primary") + btn("Reddet", `answer(this,${a.id},false)`)}</div></div>`,
+  );
+}
+function answer(button, application, yes) {
+  attempt(
+    store.decide(application, yes).then(async () => {
+      await refresh();
+      save(decisions[yes ? "accepted" : "rejected"]);
+    }),
+    button,
+  );
+}
 function decide(i, yes) {
   P[i].decision = yes ? "Kabul edildi" : "Reddedildi";
   S.alerts.unshift(P[i].name + " · " + P[i].decision);
   save(P[i].decision);
 }
 function jobDetail() {
-  return `<div class="panel stack">${head(content(p, "role"), link("project/" + id, literal(p.name), "link"))}<p>${content(p, "desc")}</p><b>${esc(p.skill || "Genel başvuru")} · ${esc(p.mode || "Uzaktan")}</b>${p.status ? "<p>Başvuru · " + esc(p.decision || "İncelemede") + " · " + literal(p.status) + "</p>" + btn("Başvuruyu geri çek", "applyJob({text:''})") : form(field("text", "Ekibe nasıl katkı sağlarsın?", "", "area"), "Başvuru gönder", "applyJob")}<h3>Ekip mesajları</h3><small>Demo sohbet · Mesajlar yalnızca bu tarayıcıda görünür.</small>${lines(p.chat || ["Merhaba! Proje hakkında ne öğrenmek istersin?"], !!p.chat)}${form(field("text", "Mesajın"), "Gönder", "d=>addEntry('chat',d.text)")}</div>`;
+  return `<div class="panel stack">${head(content(p, "role"), link("project/" + id, literal(p.name), "link"))}<p>${content(p, "desc")}</p><b>${esc(p.skill || "Genel başvuru")} · ${esc(p.mode || "Uzaktan")}</b>${applicationPanel()}${db ? "" : teamChat()}</div>`;
+}
+function applicationPanel() {
+  if (db && !p.id) return '<p class="notice">Demo ilan · Başvuru alınmıyor.</p>';
+  if (db && p.mine)
+    return "<h3>Gelen başvurular</h3>" + (applicationCards(p).join("") || empty("Projelerine henüz başvuru gelmedi."));
+  if (db && !S.user) return link("login", "Başvurmak için giriş yap", "btn primary");
+  if (p.status)
+    return "<p>Başvuru · " + esc(p.decision || "İncelemede") + " · " + literal(p.status) + "</p>" + btn("Başvuruyu geri çek", db ? "withdraw(this)" : "applyJob({text:''})");
+  return p.role || !db ? form(field("text", "Ekibe nasıl katkı sağlarsın?", "", "area"), "Başvuru gönder", "applyJob") : "";
+}
+function teamChat() {
+  return `<h3>Ekip mesajları</h3><small>Demo sohbet · Mesajlar yalnızca bu tarayıcıda görünür.</small>${lines(p.chat || ["Merhaba! Proje hakkında ne öğrenmek istersin?"], !!p.chat)}${form(field("text", "Mesajın"), "Gönder", "d=>addEntry('chat',d.text)")}`;
+}
+function withdraw(button) {
+  const { id, name } = p;
+  attempt(
+    store.withdraw(id, S.user).then(async () => {
+      await refresh();
+      save(name + " başvurunu geri çektin.");
+    }),
+    button,
+  );
 }
 function applyJob(d) {
+  if (db) {
+    const { id, name } = p;
+    return store.apply(id, d.text).then(async () => {
+      await refresh();
+      save(name + " başvurun gönderildi.");
+    });
+  }
   delete p.decision;
   p.status = d.text;
   S.alerts.unshift(
@@ -894,19 +1028,21 @@ function themePicker() {
     )
     .join("")}</fieldset>`;
 }
+const told = (key) =>
+  !me[key] ? "Belirtilmedi" : me[key] === originalProfile[key] ? esc(me[key]) : literal(me[key]);
 function profile() {
   if (filter === "Tümü") filter = "Projelerim";
   return (
     head("Profilim", btn("Profili düzenle", "edit()")) +
-    `<div class="panel stack"><img class="avatar" alt="Profil fotoğrafı" src="${esc(me.img)}"><h3>${esc(me.name)}</h3><p>${me.bio === originalProfile.bio ? esc(me.bio) : literal(me.bio)}</p>Deneyim · ${me.exp === originalProfile.exp ? esc(me.exp) : literal(me.exp)}<p>Alanlar · ${me.area === originalProfile.area ? esc(me.area) : literal(me.area)}<br>Beceriler · ${literal(me.skill)}<br>Haftalık uygunluk · ${me.hours === originalProfile.hours ? esc(me.hours) : literal(me.hours)}</p><div class="flex">${ext(me.github, "GitHub")}${ext(me.linkedin, "LinkedIn")}${link("alerts", "Bildirimler")}${link("work", "Çalışma alanı")}${link("ai", "Yapay zekâ asistanı")}${S.user ? btn("Çıkış yap", "S.user=false;save();location.hash='home'") : ""}</div></div>` +
+    `<div class="panel stack"><img class="avatar" alt="Profil fotoğrafı" src="${esc(me.img || "floopy-rest.svg")}"><h3 translate="no">${esc(me.name)}</h3><p>${me.bio === originalProfile.bio ? esc(me.bio) : literal(me.bio)}</p>Deneyim · ${told("exp")}<p>Alanlar · ${told("area")}<br>Beceriler · ${me.skill ? literal(me.skill) : "Belirtilmedi"}<br>Haftalık uygunluk · ${told("hours")}</p><div class="flex">${ext(me.github, "GitHub")}${ext(me.linkedin, "LinkedIn")}${link("alerts", "Bildirimler")}${link("work", "Çalışma alanı")}${link("ai", "Yapay zekâ asistanı")}${S.user ? btn("Çıkış yap", "logout()") : ""}</div></div>` +
     themePicker() +
     tabs(["Projelerim", "Kaydettiklerim", "Takip ettiklerim"]) +
     grid(
-      P.filter((q, i) =>
+      P.filter((q) =>
         filter === "Kaydettiklerim"
-          ? S["star" + i]
+          ? S["star" + keyOf(q)]
           : filter === "Takip ettiklerim"
-            ? S["follow" + i]
+            ? S["follow" + keyOf(q)]
             : q.mine || (q.status && q.decision === "Kabul edildi"),
       ).map((q) => card(q)),
     ) +
@@ -948,6 +1084,11 @@ function edit() {
   );
 }
 function updateMe(d) {
+  if (db)
+    return store.updateProfile(S.user, d).then(async () => {
+      await refresh();
+      save("Profil güncellendi");
+    });
   for (const k in d)
     if (d[k] === enKey(originalProfile[k]) && me[k] === originalProfile[k])
       d[k] = me[k];
@@ -974,12 +1115,12 @@ function workAdd(k, d) {
   save("Eklendi");
 }
 function picker(route) {
-  return `<label>Proje seç<select onchange="location.hash='${route}/'+this.value">${P.map((q, i) => `<option translate="no" value="${i}" ${q === p ? "selected" : ""}>${esc(q.name)}</option>`).join("")}</select></label><br>`;
+  return `<label>Proje seç<select onchange="location.hash='${route}/'+this.value">${P.map((q) => `<option translate="no" value="${keyOf(q)}" ${q === p ? "selected" : ""}>${esc(q.name)}</option>`).join("")}</select></label><br>`;
 }
 function ai() {
   return (
     head("Yapay zekâ asistanı") +
-    `<div class="panel stack"><p>Demo · Seçtiğin projeye göre hazır öneriler sunulur. Canlı yapay zekâ bağlantısı yoktur.</p>${picker("ai")}${tabs(["Değerlendirme", "Yarışmalar", "Ekip", "İş modeli", "Başvuru"])}<h3 translate="no">${esc(p.name)}</h3><p>${{ Yarışmalar: p.cat === "Tarım" ? "Yeşil Fikirler Hackathonu (demo) için sulama verimliliğini ölç." : "TEKNOFEST kategorilerinde " + p.cat + " alanına uygun çağrıları kontrol et.", Ekip: esc(p.skill || "Kullanıcı araştırması") + " becerisi ekipte yoksa bu alanda bir çalışma arkadaşı ara.", "İş modeli": p.cat + " alanında üç potansiyel müşteriyle görüş. Aylık abonelik ve kullanım başına ücret seçeneklerini karşılaştır.", Başvuru: "Sorunu, hedef kullanıcıyı ve çözümü birer cümlede özetle. " + p.stage + " aşamasında elde ettiğin kanıtları ve bütçeni ekle." }[filter] || (p.stage === "Fikir" ? "Çözümü geliştirmeden önce beş kişiyle sorun görüşmesi yap." : "İlk sürümü beş kullanıcıyla test et. Görevi yardımsız tamamlayanların oranını ölç.")}</p>${link("offers/" + P.indexOf(p), "Fırsatları incele")}</div>`
+    `<div class="panel stack"><p>Demo · Seçtiğin projeye göre hazır öneriler sunulur. Canlı yapay zekâ bağlantısı yoktur.</p>${picker("ai")}${tabs(["Değerlendirme", "Yarışmalar", "Ekip", "İş modeli", "Başvuru"])}<h3 translate="no">${esc(p.name)}</h3><p>${{ Yarışmalar: p.cat === "Tarım" ? "Yeşil Fikirler Hackathonu (demo) için sulama verimliliğini ölç." : "TEKNOFEST kategorilerinde " + p.cat + " alanına uygun çağrıları kontrol et.", Ekip: esc(p.skill || "Kullanıcı araştırması") + " becerisi ekipte yoksa bu alanda bir çalışma arkadaşı ara.", "İş modeli": p.cat + " alanında üç potansiyel müşteriyle görüş. Aylık abonelik ve kullanım başına ücret seçeneklerini karşılaştır.", Başvuru: "Sorunu, hedef kullanıcıyı ve çözümü birer cümlede özetle. " + p.stage + " aşamasında elde ettiğin kanıtları ve bütçeni ekle." }[filter] || (p.stage === "Fikir" ? "Çözümü geliştirmeden önce beş kişiyle sorun görüşmesi yap." : "İlk sürümü beş kullanıcıyla test et. Görevi yardımsız tamamlayanların oranını ölç.")}</p>${link("offers/" + keyOf(p), "Fırsatları incele")}</div>`
   );
 }
 function alerts() {
@@ -1029,10 +1170,10 @@ function refreshResults() {
   const val = (k) => main.querySelector('[name="' + k + '"]').value;
   const query = norm(val("query").trim());
   const projects = page === "projects";
-  const candidates = projects ? P.filter((q, i) =>
+  const candidates = projects ? listed().filter((q) =>
     (val("category") === "Tümü" || val("category") === q.cat) &&
     (val("stage") === "Tümü" || val("stage") === q.stage) &&
-    (!main.querySelector("[name=saved]").checked || S["star" + i])
+    (!main.querySelector("[name=saved]").checked || S["star" + keyOf(q)])
   ) : offerIds();
   const searchable = candidates.map(item => {
     const fields = projects ? [item.name, item.desc, item.skill, item.role] : records[item].slice(0, 3);
@@ -1049,7 +1190,7 @@ function refreshResults() {
     if (close.length) {
       suggestions = '<div class="near-results"><b>Bunlardan birini mi aradın?</b>' +
         close.map(item => projects
-          ? link("project/" + P.indexOf(item), literal(item.name))
+          ? link("project/" + keyOf(item), literal(item.name))
           : link("record/" + item, esc(records[item][0]))).join("") + "</div>";
     }
   }
@@ -1348,18 +1489,20 @@ function render() {
     : link("login", "Giriş yap", "btn plain") +
       link("join", "Ücretsiz katıl", "btn primary");
 
-  const html = routes[page]();
+  const membersOnly = db && !S.user && ["create", "profile"].includes(page);
+  const html = membersOnly ? auth(false) : routes[page]();
+  const local = !db || ["forum", "topic", "work", "alerts", "ai", "offers", "events", "record"].includes(page) || (page === "project" && !p.id);
   updateTitle();
   main.dataset.page = page;
   main.innerHTML =
     page === "home"
       ? html
-      : `<section class="wrap"><div class="row heading">${link("home", icon("arrow-left") + " Keşfet", "link")}<small>Demo · Veriler bu tarayıcıda saklanır</small></div>${html}</section>`;
+      : `<section class="wrap"><div class="row heading">${link("home", icon("arrow-left") + " Keşfet", "link")}${local ? "<small>Demo · Veriler bu tarayıcıda saklanır</small>" : ""}</div>${html}</section>`;
   const title = main.querySelector("section.wrap h2");
   if (title) {
     title.setAttribute("role", "heading");
     title.setAttribute("aria-level", "1");
-    if (intros[page])
+    if (intros[page] && !membersOnly)
       title.parentElement.insertAdjacentHTML(
         "afterend",
         `<p class="lede">${intros[page]}</p>`,
@@ -1405,10 +1548,12 @@ function route() {
   if (
     !Number.isInteger(id) ||
     id < 0 ||
-    id >= ({ topic: S.topics, record: records }[page] || P).length
+    (["topic", "record"].includes(page)
+      ? id >= { topic: S.topics, record: records }[page].length
+      : !byKey(id))
   )
     id = 0;
-  p = P[id] || P[0];
+  p = byKey(id) || P[0];
   filter = page === "offers" && n !== undefined ? "Önerilenler" : "Tümü";
   initialCategory =
     page === "projects" && n !== undefined ? categories[id] : null;
@@ -1426,4 +1571,52 @@ document.addEventListener(
   },
   true,
 );
-route();
+// Ortak veriyi yeniden oku. Üst üste binen isteklerde en son başlayan geçerlidir.
+let latest, snapshot;
+function refresh() {
+  const request = (latest = store
+    .load()
+    .then((data) => (request === latest ? applyShared(data) : latest)));
+  return request;
+}
+function applyShared(data) {
+  const next = JSON.stringify(data);
+  if (next === snapshot) return false;
+  snapshot = next;
+  S.user = data.user || false;
+  for (const key of profileKeys) me[key] = data.profile?.[key] || "";
+  P.splice(S.projects.length, Infinity, ...data.projects);
+  // Adresteki proje bu yenilemeyle gelmiş olabilir.
+  const wanted = Number(location.hash.split("/")[1]);
+  if (wanted > sharedOffset && byKey(wanted)) id = wanted;
+  p = byKey(id) || P[0];
+  return true;
+}
+// Yazılmakta olan bir formu veya aramayı arka plandaki yenileme silmesin.
+function editing() {
+  return (
+    modal.open ||
+    main.contains(document.activeElement?.closest("input,select,textarea")) ||
+    [...main.querySelectorAll("form input,form textarea")].some((e) => e.value !== e.defaultValue)
+  );
+}
+async function sync() {
+  try {
+    if ((await refresh()) && page && !editing()) {
+      keepSearch();
+      render();
+    }
+  } catch {
+    tell("Ortak verilere ulaşılamadı. Bağlantını kontrol et.");
+  }
+}
+if (db) {
+  const wait = new Promise((done) => setTimeout(done, 6000));
+  Promise.race([sync(), wait]).then(() => {
+    route();
+    window.addEventListener("hashchange", sync);
+    document.addEventListener("visibilitychange", () => {
+      if (!document.hidden) sync();
+    });
+  });
+} else route();

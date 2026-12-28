@@ -1,6 +1,55 @@
 // Turkish labels are stable keys. Options keep their original values in storage.
 const english = new Map(
   Object.entries({
+    "E-posta veya şifre hatalı.":
+      "Incorrect email or password.",
+    "Bu e-postayla bir hesap var. Giriş yapmayı dene.":
+      "An account with this email exists. Try logging in.",
+    "Daha güçlü bir şifre seç.":
+      "Choose a stronger password.",
+    "Önce e-postana gelen bağlantıyla hesabını doğrula.":
+      "Confirm your account with the link we emailed you first.",
+    "Çok fazla deneme yapıldı. Biraz sonra tekrar dene.":
+      "Too many attempts. Try again shortly.",
+    "Bu projeye zaten başvurdun.":
+      "You’ve already applied to this startup.",
+    "Bu işlem için yetkin yok.":
+      "You don’t have permission to do this.",
+    "İşlem tamamlanamadı. Bağlantını kontrol edip tekrar dene.":
+      "That didn’t work. Check your connection and try again.",
+    "Bu başvuru artık değerlendirilemiyor.":
+      "This application can no longer be reviewed.",
+    "Ortak verilere ulaşılamadı. Bağlantını kontrol et.":
+      "Couldn’t load shared data. Check your connection.",
+    "Şifre en az 8 karakter olmalı.":
+      "Your password must be at least 8 characters.",
+    "Şifre (en az 8 karakter)":
+      "Password (at least 8 characters)",
+    "E-posta":
+      "Email",
+    "Hesabınla giriş yap.":
+      "Log in to your account.",
+    "Projeni paylaşmak ve ekiplere başvurmak için hesap oluştur.":
+      "Create an account to share your startup and apply to teams.",
+    "Hesabın var mı? Giriş yap":
+      "Have an account? Log in",
+    "Hesabın yok mu? Ücretsiz katıl":
+      "No account? Join for free",
+    "E-postana gelen bağlantıyla hesabını doğrula, ardından giriş yap.":
+      "Confirm your account with the link we emailed you, then log in.",
+    "Oturum açıldı":
+      "You’re logged in",
+    "Projen yayımlandı":
+      "Your startup is live",
+    "Projelerine henüz başvuru gelmedi.":
+      "No applications to your startups yet.",
+    Belirtilmedi: "Not specified",
+    "Demo ilan":
+      "Demo listing",
+    "Başvuru alınmıyor.":
+      "Not accepting applications.",
+    "Başvurmak için giriş yap":
+      "Log in to apply",
     "Bunlardan birini mi aradın?": "Did you mean one of these?",
     "Floopy ile oyna": "Play with Floopy",
     "Floopy ile keşfet": "Explore with Floopy",
