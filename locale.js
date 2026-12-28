@@ -99,7 +99,6 @@ const english = new Map(
     "Katılımın iptal edildi": "You left the event",
     "Etkinlik takvimine eklendi": "Added to your workspace calendar",
     "Yaklaşan etkinlik yok. İlk etkinliği sen ekle.": "No upcoming events. Add the first one.",
-    "Öneriler için önce bir proje gerekir.": "Suggestions need a startup first.",
     "Bu kayıt artık yok veya değiştirme yetkin yok.": "This item no longer exists, or you can’t change it.",
     "Bu kayıt artık yok veya silme yetkin yok.": "This item no longer exists, or you can’t delete it.",
     "Sayfa bulunamadı": "Page not found",
@@ -157,7 +156,6 @@ const english = new Map(
     "Bir sonraki adımı birlikte atalım.": "Let’s take the next step together.",
     Araçlar: "Tools",
     "Çalışma alanı": "Workspace",
-    "Yapay zekâ asistanı": "AI assistant",
     Bildirimler: "Notifications",
     Etkinlikler: "Events",
     Profil: "Profile",
@@ -251,7 +249,6 @@ const english = new Map(
     Mesaj: "Message",
     Yanıt: "Reply",
     Paylaş: "Post",
-    "Projeyi değerlendir": "Review startup",
     "Ekip çalışma alanı": "Team workspace",
     "Önerilen fırsatlar": "Recommended opportunities",
     "Becerilerimi düzenle": "Edit my skills",
@@ -357,19 +354,8 @@ const english = new Map(
     Tarih: "Date",
     Ekle: "Add",
     "Proje seç": "Choose a startup",
-    "Seçtiğin projeye göre hazır öneriler sunulur. Canlı yapay zekâ bağlantısı yoktur.":
-      "These sample suggestions depend on the selected startup. No live AI service is connected.",
-    Değerlendirme: "Overview",
     Yarışmalar: "Competitions",
     Ekip: "Team",
-    "İş modeli": "Business model",
-    "Yeşil Fikirler Hackathonu (demo) için sulama verimliliğini ölç.":
-      "Measure irrigation efficiency for the Green Ideas Hackathon (demo).",
-    "Çözümü geliştirmeden önce beş kişiyle sorun görüşmesi yap.":
-      "Interview five people about the problem before building your solution.",
-    "İlk sürümü beş kullanıcıyla test et. Görevi yardımsız tamamlayanların oranını ölç.":
-      "Test your first release with five users. Measure how many complete the task without help.",
-    "Fırsatları incele": "Browse opportunities",
     "Kullanıcı araştırması": "User research",
     "Tümünü okundu işaretle": "Mark all as read",
     "Tüm bildirimler okundu": "All caught up",
@@ -607,32 +593,6 @@ function translate(s) {
       /^(.+) · (Mesaj|Yanıt|Yorum|Güncelleme): ([^]*)$/,
       (v, k, msg) =>
         (v === "Alan" ? v : enKey(v)) + " · " + enKey(k) + ": " + msg,
-    ],
-    [
-      /^TEKNOFEST kategorilerinde (.+) alanına uygun çağrıları kontrol et\.$/,
-      (v) =>
-        "Check TEKNOFEST for open calls in " + enKey(v).toLowerCase() + ".",
-    ],
-    [
-      /^(.+) becerisi ekipte yoksa bu alanda bir çalışma arkadaşı ara\.$/,
-      (v) =>
-        "If your team lacks expertise in " +
-        enKey(v) +
-        ", look for a teammate with that skill.",
-    ],
-    [
-      /^(.+) alanında üç potansiyel müşteriyle görüş.*$/,
-      (v) =>
-        "Interview three potential customers in " +
-        enKey(v).toLowerCase() +
-        ". Compare monthly subscriptions with pay-per-use pricing.",
-    ],
-    [
-      /^Sorunu, hedef kullanıcıyı ve çözümü birer cümlede özetle\. (.+) aşamasında.*$/,
-      (v) =>
-        "Describe the problem, audience and solution in one sentence each. Include your budget and evidence from the current stage (" +
-        enKey(v) +
-        ").",
     ],
   ];
   for (const [pattern, format] of formats) {

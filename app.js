@@ -814,7 +814,7 @@ function lines(a = [], raw = true) {
     .join("");
 }
 function project() {
-  return `<div class="split"><div class="panel stack"><img class="cover detail" src="${esc(p.img || "4.jpg")}" alt="${esc(p.name)} proje kapağı">${head(literal(p.name), '<span class="tag">' + esc(p.stage) + "</span>")}<p>${content(p, "desc")}</p>${ext(p.url, "Videoyu veya demoyu aç")}<div class="flex">${toggle("like" + id, "heart", likes(id))}${toggle("star" + id, "bookmark", S["star" + id] ? "Kaydedildi" : "Kaydet")}${toggle("follow" + id, "bell", S["follow" + id] ? "Takiptesin" : "Takip et")}</div>${discussion()}</div><div class="panel stack"><h3>${esc(p.cat)}</h3>${p.role ? link("job/" + id, esc(p.role) + " aranıyor", "btn primary") : ""}${link("ai/" + id, "Projeyi değerlendir")}${link("work", "Ekip çalışma alanı")}${link("offers/" + id, "Önerilen fırsatlar")}</div></div>`;
+  return `<div class="split"><div class="panel stack"><img class="cover detail" src="${esc(p.img || "4.jpg")}" alt="${esc(p.name)} proje kapağı">${head(literal(p.name), '<span class="tag">' + esc(p.stage) + "</span>")}<p>${content(p, "desc")}</p>${ext(p.url, "Videoyu veya demoyu aç")}<div class="flex">${toggle("like" + id, "heart", likes(id))}${toggle("star" + id, "bookmark", S["star" + id] ? "Kaydedildi" : "Kaydet")}${toggle("follow" + id, "bell", S["follow" + id] ? "Takiptesin" : "Takip et")}</div>${discussion()}</div><div class="panel stack"><h3>${esc(p.cat)}</h3>${p.role ? link("job/" + id, esc(p.role) + " aranıyor", "btn primary") : ""}${link("work", "Ekip çalışma alanı")}${link("offers/" + id, "Önerilen fırsatlar")}</div></div>`;
 }
 function discussion() {
   return `<h3>Proje günlüğü</h3>${p.mine ? "" : "<p>İlk kullanıcı görüşmelerini tamamladık. Sırada prototip testleri var.</p>"}${lines(p.logs)}${btn("Güncelleme ekle", "entry('logs','Güncelleme')")}<h3>Yorumlar ve geri bildirim</h3>${p.mine ? "" : lines(["Elif · Pilot çalışmaya nasıl katılabilirim?", "Can · Tanıtım videosuna bir kullanım örneği ekleyebilirsiniz."], false)}${lines(p.comments)}<div class="flex">${btn("Yorum yap", "entry('comments','Yorum')")}${btn("Geri bildirim ver", "entry('comments','Geri bildirim')")}</div>`;
@@ -1135,7 +1135,7 @@ function profile() {
   if (filter === "Tümü") filter = "Projelerim";
   return (
     head("Profilim", btn("Profili düzenle", "edit()")) +
-    `<div class="panel stack"><img class="avatar" alt="Profil fotoğrafı" src="${esc(me.img || "floopy-rest.svg")}"><h3 translate="no">${esc(me.name)}</h3><p>${me.bio === originalProfile.bio ? esc(me.bio) : literal(me.bio)}</p>Deneyim · ${told("exp")}<p>Alanlar · ${told("area")}<br>Beceriler · ${me.skill ? literal(me.skill) : "Belirtilmedi"}<br>Haftalık uygunluk · ${told("hours")}</p><div class="flex">${ext(me.github, "GitHub")}${ext(me.linkedin, "LinkedIn")}${link("alerts", "Bildirimler")}${link("work", "Çalışma alanı")}${link("ai", "Yapay zekâ asistanı")}${shared.admin ? link("admin", "Yönetim paneli") : ""}${S.user ? btn("Çıkış yap", "logout()") : ""}</div></div>` +
+    `<div class="panel stack"><img class="avatar" alt="Profil fotoğrafı" src="${esc(me.img || "floopy-rest.svg")}"><h3 translate="no">${esc(me.name)}</h3><p>${me.bio === originalProfile.bio ? esc(me.bio) : literal(me.bio)}</p>Deneyim · ${told("exp")}<p>Alanlar · ${told("area")}<br>Beceriler · ${me.skill ? literal(me.skill) : "Belirtilmedi"}<br>Haftalık uygunluk · ${told("hours")}</p><div class="flex">${ext(me.github, "GitHub")}${ext(me.linkedin, "LinkedIn")}${link("alerts", "Bildirimler")}${link("work", "Çalışma alanı")}${shared.admin ? link("admin", "Yönetim paneli") : ""}${S.user ? btn("Çıkış yap", "logout()") : ""}</div></div>` +
     themePicker() +
     tabs(["Projelerim", "Kaydettiklerim", "Takip ettiklerim"]) +
     grid(
@@ -1217,13 +1217,6 @@ function workAdd(k, d) {
 }
 function picker(route) {
   return `<label>Proje seç<select onchange="location.hash='${route}/'+this.value">${P.map((q) => `<option translate="no" value="${keyOf(q)}" ${q === p ? "selected" : ""}>${esc(q.name)}</option>`).join("")}</select></label><br>`;
-}
-function ai() {
-  if (!p) return head("Yapay zekâ asistanı") + empty("Öneriler için önce bir proje gerekir.");
-  return (
-    head("Yapay zekâ asistanı") +
-    `<div class="panel stack"><p>${db ? "" : "Demo · "}Seçtiğin projeye göre hazır öneriler sunulur. Canlı yapay zekâ bağlantısı yoktur.</p>${picker("ai")}${tabs(["Değerlendirme", "Yarışmalar", "Ekip", "İş modeli", "Başvuru"])}<h3 translate="no">${esc(p.name)}</h3><p>${{ Yarışmalar: !db && p.cat === "Tarım" ? "Yeşil Fikirler Hackathonu (demo) için sulama verimliliğini ölç." : "TEKNOFEST kategorilerinde " + p.cat + " alanına uygun çağrıları kontrol et.", Ekip: esc(p.skill || "Kullanıcı araştırması") + " becerisi ekipte yoksa bu alanda bir çalışma arkadaşı ara.", "İş modeli": p.cat + " alanında üç potansiyel müşteriyle görüş. Aylık abonelik ve kullanım başına ücret seçeneklerini karşılaştır.", Başvuru: "Sorunu, hedef kullanıcıyı ve çözümü birer cümlede özetle. " + p.stage + " aşamasında elde ettiğin kanıtları ve bütçeni ekle." }[filter] || (p.stage === "Fikir" ? "Çözümü geliştirmeden önce beş kişiyle sorun görüşmesi yap." : "İlk sürümü beş kullanıcıyla test et. Görevi yardımsız tamamlayanların oranını ölç.")}</p>${link(db ? "offers" : "offers/" + keyOf(p), "Fırsatları incele")}</div>`
-  );
 }
 function alerts() {
   const unread = Math.max(0, S.alerts.length - (Number(S.read) || 0));
@@ -1327,7 +1320,6 @@ const routes = {
   profile,
   work,
   alerts,
-  ai,
   join: () => auth(true),
   login: () => auth(false),
   missing: () =>
@@ -1574,7 +1566,6 @@ function updateTitle() {
       events: "Etkinlikler",
       alerts: "Bildirimler",
       admin: "Yönetim paneli",
-      ai: "Yapay zekâ asistanı",
       join: "Ücretsiz katıl",
       login: "Giriş yap",
       missing: "Sayfa bulunamadı",
@@ -1755,6 +1746,8 @@ if (db) {
     ready = true;
     if (returned) finishOauth(query.get("error_code"));
     if (page !== "home") route();
+    // Açılış sırasında veya giriş dönüşünde sayfa değiştiyse onun verisini de oku.
+    if (!loaded()) sync();
     window.addEventListener("hashchange", sync);
     document.addEventListener("visibilitychange", () => {
       if (!document.hidden) sync();

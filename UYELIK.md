@@ -59,7 +59,7 @@ Yetkiyi geri almak için: `delete from public.admins where user_id = (select id 
 
 Yönetici üyeleri (e-postalarıyla), projeleri, yorumları, forumu, etkinlikleri ve başvuruların kimden kime olduğunu görür. Herkese açık içeriği silebilir ve üyeyi engelleyebilir. Engellenen üye okuyabilir ama yazamaz; engel geri alınabilir. Başvuru metinleri, mesajlar ve çalışma alanları panelde yoktur.
 
-Şifre sıfırlama, hesap silme düğmesi ve canlı yapay zekâ henüz yok.
+Şifre sıfırlama ve hesap silme düğmesi henüz yok.
 
 ## Üyelik testi
 

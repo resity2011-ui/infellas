@@ -86,6 +86,11 @@ with sync_playwright() as play:
     go(admin, "profile")
     admin.get_by_text("Yönetim paneli").click()
     expect(main[admin].locator(".stat")).to_have_count(6)
+    # Açılış bitmeden panele geçilince de veri gelir.
+    go(admin, "profile")
+    admin.reload()
+    go(admin, "admin")
+    expect(main[admin].locator(".stat")).to_have_count(6)
     expect(main[admin]).to_contain_text(f"Etkinlik {run}")
     open_tab = lambda name: main[admin].locator(".filters").get_by_role("button", name=name, exact=True).click()
 

@@ -35,7 +35,7 @@ const matches = (...values) => values.some((v) => norm(v || "").includes(norm(ad
 
 const memberLink = (id, name) => btn(literal(name), `openMember('${id}')`, "link");
 const itemRow = (x) =>
-  `<div class="panel stack"><div class="row author">${portrait(x.author.img)} ${memberLink(x.author_id, x.author.name)}<span class="tag">${x.label}</span><small class="end">${when(x.created_at)}</small></div><b>${literal(x.title)}</b><p>${literal(x.text)}</p>${ext(x.url, literal(x.url))}<div class="flex">${link(x.href, "Sayfada aç", "link")}${removeButton(x.table, x.id, "Silindi")}</div></div>`;
+  `<div class="panel stack"><div class="row author">${portrait(x.author.img)} ${memberLink(x.author_id, x.author.name)}<span class="tag">${x.label}</span><small class="end">${when(x.created_at)}</small></div><b>${literal(x.title)}</b><p>${literal(x.text)}</p><div class="flex">${link(x.href, "Sayfada aç", "link")}${ext(x.url, literal(x.url))}${removeButton(x.table, x.id, "Silindi")}</div></div>`;
 const memberRow = (m) =>
   `<div class="panel row member">${portrait(m.img)}<span class="stack who"><b>${literal(m.name)}</b><small>${literal(m.email)}</small><small><span>Katılım</span> · ${when(m.created_at)} · <span>${m.projects} proje</span></small></span><span class="flex end">${
     m.admin
