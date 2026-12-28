@@ -2,145 +2,18 @@
 <html lang="tr">
   <head>
     <meta charset="utf-8" />
+    <!-- Eskiden paylaşılmış tr.html bağlantıları ana siteye gider. -->
     <script>
-      // The full app lives in index.html; this page is the no-JavaScript version.
       try {
         localStorage.setItem("infounder-locale", "tr");
-        location.replace("index.html" + location.search + location.hash);
-      } catch {
-        // Storage is blocked, so index.html would open in English. Stay here.
-      }
+      } catch {}
+      location.replace("./" + location.search + location.hash);
     </script>
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Infellas · Girişimcilik topluluğu</title>
-    <meta
-      name="description"
-      content="Infellas’ta girişim projelerini keşfet, ekibini kur, yarışmaları ve kuluçka merkezlerini incele. Türkçe topluluk platformu."
-    />
-    <meta name="theme-color" content="#003049" />
-    <link rel="icon" type="image/png" href="favicon.png" />
-    <link rel="preload" href="infellas.png" as="image" />
-    <link rel="preload" href="floopy-rest.svg" as="image" />
-    <link rel="stylesheet" href="style.css" />
+    <meta http-equiv="refresh" content="0; url=./" />
+    <meta name="robots" content="noindex" />
+    <title>Infellas</title>
   </head>
   <body>
-    <a href="#main" class="skip">İçeriğe geç</a>
-    <header>
-      <div class="wrap row">
-        <a href="#home" class="logo"
-          ><img src="infellas.png" alt="Infellas ana sayfası"
-        /></a>
-        <nav id="nav" aria-label="Ana menü">
-          <a href="#home">Keşfet</a><a href="#projects">Projeler</a
-          ><a href="#team">Ekip bul</a><a href="#offers">Fırsatlar</a
-          ><a href="#forum">Topluluk</a>
-        </nav>
-        <div class="row" id="account"></div>
-        <div class="language">
-          <a href="index.html" lang="en">EN</a><b aria-current="true">TR</b>
-        </div>
-        <button
-          id="menuButton"
-          class="mobile"
-          aria-controls="nav"
-          aria-expanded="false"
-          aria-label="Menüyü aç"
-          onclick="setMenu(!nav.classList.contains('open'))"
-        >
-          <i data-lucide="menu"></i>
-        </button>
-      </div>
-    </header>
-    <main id="main" tabindex="-1">
-      <div id="home" class="hero">
-        <div class="wrap intro">
-          <div class="pitch">
-            <span class="pill">Girişimcilik topluluğu</span>
-            <h1>
-              <span>Fikrini projeye,</span
-              ><span>projeni <em>ekibe dönüştür.</em></span>
-            </h1>
-            <p>
-              Infellas’ta projeni paylaş, ekibini kur ve fikrini büyütecek
-              yarışmaları, destekleri ve etkinlikleri keşfet.
-            </p>
-            <div class="flex">
-              <a class="btn primary" href="#projects">Projeleri keşfet</a
-              ><a class="btn" href="#team">Ekip bul</a>
-            </div>
-          </div>
-          <div class="art">
-            <img
-              src="floopy-rest.svg"
-              width="540"
-              height="540"
-              alt="Lacivert halkalı Infellas maskotu"
-            />
-          </div>
-        </div>
-      </div>
-      <div class="wrap landing">
-        <noscript><p class="notice">
-          Formlar, filtreler ve kayıt işlemleri için
-          JavaScript gerekir.
-        </p></noscript>
-        <section id="projects">
-          <h2>Projeler</h2>
-          <p>Üyelerin projeleri burada yer alır. Görmek için JavaScript’i aç.</p>
-        </section>
-        <section id="team">
-          <h2>Ekip bul</h2>
-          <div class="stack">
-          <details class="panel">
-            <summary>Bir ekibe nasıl katılırım?</summary>
-            Açık pozisyonu olan bir projeyi aç ve kısa bir başvuru gönder. Proje sahibi kabul eder veya reddeder.
-          </details>
-          <details class="panel">
-            <summary>Ekip arkadaşını nasıl bulurum?</summary>
-            Projeni paylaş ve açık pozisyon ekle. Başvurular projenin sayfasına gelir.
-          </details>
-          </div>
-        </section>
-        <section id="offers">
-          <h2>Fırsatlar</h2>
-          <p>Güncel başvuru koşullarını resmî kaynaklardan incele.</p>
-          <div class="flex">
-            <a class="btn" href="https://www.teknofest.org/tr/">TEKNOFEST</a
-            ><a class="btn" href="https://tubitak.gov.tr/">TÜBİTAK</a>
-          </div>
-        </section>
-        <section id="forum" class="night">
-          <h2>Topluluk</h2>
-          <details>
-            <summary>Forumda ne sorabilirim?</summary>
-            Büyüme, tasarım, teknoloji ve finans soruları. Herkes okuyabilir; üyeler konu açıp yanıtlayabilir.
-          </details>
-          <a class="link" href="#home">Başa dön</a>
-        </section>
-      </div>
-    </main>
-    <footer>
-      <div class="wrap foot">
-        <div>
-          <b>Infellas</b>
-          <p>Girişimcilik topluluğu</p>
-          <a href="privacy.html#tr">Gizlilik politikası</a>
-        </div>
-        <div>
-          <b>Keşfet</b><a href="#projects">Projeler</a
-          ><a href="#team">Ekip bul</a><a href="#offers">Fırsatlar</a>
-        </div>
-        <div>
-          <b>Topluluk</b><a href="#forum">Forum</a
-          ><a href="#events">Etkinlikler</a><a href="#profile">Profilim</a>
-        </div>
-        <div>
-          <b>Araçlar</b><a href="#work">Çalışma alanı</a
-          ><a href="#alerts">Bildirimler</a>
-        </div>
-      </div>
-    </footer>
-    <dialog id="modal" aria-labelledby="dialogTitle"></dialog>
-    <div id="toast" role="status"></div>
+    <a href="./">Infellas’a git</a>
   </body>
 </html>

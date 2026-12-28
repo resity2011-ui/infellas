@@ -1,154 +1,62 @@
 <!doctype html>
-<html lang="en">
+<html lang="tr">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Infellas · Founder community</title>
+    <!-- build.py her sayfa için başlığı, açıklamayı ve site kökünü yazar. -->
+    <base href="/" />
+    <title>Infellas · Startup’ın için fırsat, ekip ve geri bildirim</title>
     <meta
       name="description"
-      content="Discover startups, build your team and explore competitions and incubators on Infellas. Founder community."
+      content="Yarışma ve destekleri takip et, startup’ını tanıt, ekibini kur ve diğer kuruculara soru sor."
     />
     <meta name="theme-color" content="#003049" />
     <link rel="icon" type="image/png" href="favicon.png" />
-    <link rel="preload" href="infellas.png" as="image" />
-    <link rel="preload" href="floopy-rest.svg" as="image" />
+    <link rel="preload" href="font.ttf" as="font" type="font/ttf" crossorigin />
     <link rel="stylesheet" href="style.css" />
   </head>
   <body>
-    <a href="#main" class="skip" onclick="event.preventDefault();main.focus()"
-      >Skip to content</a
-    >
-    <header>
-      <div class="wrap row">
-        <a href="#home" class="logo"
-          ><img src="infellas.png" alt="Infellas home"
-        /></a>
-        <nav id="nav" aria-label="Main navigation">
-          <a href="#home">Discover</a><a href="#projects">Startups</a
-          ><a href="#team">Find a team</a><a href="#offers">Opportunities</a
-          ><a href="#forum">Community</a>
+    <a href="#main" class="skip" onclick="event.preventDefault();main.focus()">İçeriğe geç</a>
+    <header class="site-header">
+      <div class="wrap bar">
+        <a href="./" class="logo" aria-label="Infellas ana sayfası"><img src="infellas.png" width="724" height="596" alt="Infellas" /></a>
+        <nav id="nav" aria-label="Ana menü">
+          <a href="firsatlar/">Fırsatlar</a>
+          <a href="startuplar/">Startup’lar</a>
+          <a href="ekip/">Ekip bul</a>
+          <a href="forum/">Forum</a>
+          <div class="language" role="group" aria-label="Dil seç" hidden>
+            <button type="button" data-lang="tr" aria-label="Türkçe">TR</button>
+            <button type="button" data-lang="en" aria-label="İngilizce">EN</button>
+          </div>
         </nav>
-        <div class="row" id="account"></div>
-        <div class="language" role="group" aria-label="Choose language" hidden>
-          <button
-            type="button"
-            data-lang="en"
-            aria-label="English"
-            aria-pressed="true"
-          >
-            EN
-          </button>
-          <button
-            type="button"
-            data-lang="tr"
-            aria-label="Turkish"
-            aria-pressed="false"
-          >
-            TR
-          </button>
-        </div>
-        <noscript
-          ><div class="language">
-            <b aria-current="true">EN</b><a href="tr.html" lang="tr">TR</a>
-          </div></noscript
-        >
-        <button
-          id="menuButton"
-          class="mobile"
-          aria-controls="nav"
-          aria-expanded="false"
-          aria-label="Open menu"
-          onclick="setMenu(!nav.classList.contains('open'))"
-        >
-          <i data-lucide="menu"></i>
-        </button>
+        <div id="account"></div>
+        <button id="menuButton" class="icon-button" type="button" aria-controls="nav" aria-expanded="false" aria-label="Menüyü aç"></button>
       </div>
     </header>
     <main id="main" tabindex="-1">
-      <div id="home" class="hero">
-        <div class="wrap intro">
-          <div class="pitch">
-            <span class="pill">Founder community</span>
-            <h1>
-              <span>Launch your startup.</span
-              ><span>Build <em>your team.</em></span>
-            </h1>
-            <p>
-              Share your startup on Infellas, meet teammates and discover
-              competitions, funding and events to help you grow.
-            </p>
-            <div class="flex">
-              <a class="btn primary" href="#projects">Explore startups</a
-              ><a class="btn" href="#team">Find a team</a>
-            </div>
-          </div>
-          <div class="art">
-            <img
-              src="floopy-rest.svg"
-              width="540"
-              height="540"
-              alt="Infellas mascot with a navy ring"
-            />
-          </div>
-        </div>
-      </div>
-      <div class="wrap landing">
-        <noscript><p class="notice">
-          Enable JavaScript to use forms, filters and saved
-          items.
-        </p></noscript>
-        <section id="projects">
-          <h2>Startups</h2>
-          <p>Members share their startups here. Enable JavaScript to see them.</p>
-        </section>
-        <section id="team">
-          <h2>Find a team</h2>
-          <div class="stack">
-          <details class="panel">
-            <summary>How do I join a team?</summary>
-            Open a startup with an open role and send a short application. The founder accepts or declines it.
-          </details>
-          <details class="panel">
-            <summary>How do I find teammates?</summary>
-            Share your startup and add an open role. Applications arrive on your startup’s page.
-          </details>
-          </div>
-        </section>
-        <section id="offers">
-          <h2>Opportunities</h2>
-          <p>Check official sources for current application requirements.</p>
-          <div class="flex">
-            <a class="btn" href="https://www.teknofest.org/tr/">TEKNOFEST</a
-            ><a class="btn" href="https://tubitak.gov.tr/">TÜBİTAK</a>
-          </div>
-        </section>
-        <section id="forum" class="night">
-          <h2>Community</h2>
-          <details>
-            <summary>What can I ask in the forum?</summary>
-            Growth, design, technology and finance questions. Anyone can read; members can post and reply.
-          </details>
-          <a class="link" href="#home">Back to top</a>
-        </section>
+      <div class="wrap page">
+        <h1>Startup’ın için fırsat, ekip ve geri bildirim bul</h1>
+        <noscript><p class="notice">Infellas’ı kullanmak için tarayıcında JavaScript’i aç. · Enable JavaScript to use Infellas.</p></noscript>
       </div>
     </main>
-    <footer>
+    <footer class="site-footer">
       <div class="wrap foot">
-        <div>
-          <b>Infellas</b>
-          <p>Founder community</p>
-          <a href="privacy.html">Privacy policy</a>
+        <div class="foot-about">
+          <strong>Infellas</strong>
+          <p>Startup’ın için fırsat, ekip ve geri bildirim.</p>
         </div>
-        <div>
-          <b>Discover</b><a href="#projects">Startups</a
-          ><a href="#team">Find a team</a><a href="#offers">Opportunities</a>
-        </div>
-        <div>
-          <b>Community</b><a href="#forum">Forum</a><a href="#events">Events</a
-          ><a href="#profile">My profile</a>
-        </div>
-        <div>
-          <b>Tools</b><a href="#work">Workspace</a><a href="#alerts">Notifications</a>
+        <nav aria-label="Alt menü">
+          <a href="firsatlar/">Fırsatlar</a>
+          <a href="etkinlikler/">Etkinlikler</a>
+          <a href="startuplar/">Startup’lar</a>
+          <a href="ekip/">Ekip bul</a>
+          <a href="forum/">Forum</a>
+          <a href="privacy.html">Gizlilik politikası</a>
+        </nav>
+        <div class="language" role="group" aria-label="Dil seç" hidden>
+          <button type="button" data-lang="tr" aria-label="Türkçe">TR</button>
+          <button type="button" data-lang="en" aria-label="İngilizce">EN</button>
         </div>
       </div>
     </footer>
@@ -156,11 +64,12 @@
     <div id="toast" role="status"></div>
     <script src="config.js"></script>
     <script src="supabase.js"></script>
-    <script src="store.js"></script>
-    <script src="lucide.js"></script>
+    <script src="icons.js"></script>
     <script src="locale.js"></script>
-    <script src="floopy.js"></script>
-    <script src="live.js"></script>
+    <script src="store.js"></script>
+    <script src="router.js"></script>
+    <script src="ui.js"></script>
+    <script src="pages.js"></script>
     <script src="admin.js"></script>
     <script src="app.js"></script>
   </body>

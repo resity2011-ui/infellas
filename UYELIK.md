@@ -2,13 +2,13 @@
 
 Site statiktir; üyelik ve ortak veriler Supabase üzerinde durur.
 
-`config.js` boşken veya `index.html` doğrudan dosyadan açılınca site yalnızca tarayıcıda çalışan bir demodur. Yerel sunucuyla (`http://localhost`) açılan site ise canlı veritabanını kullanır.
+Yerelde (`http://localhost`) açılan site de canlı veritabanını kullanır.
 
 ## Üyeliği açmak
 
 1. [Supabase](https://supabase.com/dashboard) üzerinde ücretsiz planla bir proje oluştur.
 2. SQL Editor'de `supabase/migrations/` içindeki dosyaları ad sırasıyla çalıştır. İlk dosya (`20261228000000_membership.sql`) yalnızca bir kez çalıştırılır, sonrakiler tekrar çalıştırılabilir.
-3. Authentication ayarlarında e-posta sağlayıcısının **Confirm email** seçeneğini kapat, en kısa şifreyi 8 karakter yap. Supabase'in kendi e-posta servisi yalnızca proje ekibine gönderim yapar. Siteyi herkese açmadan önce özel SMTP bağlayıp bu seçeneği yeniden aç.
+3. Giriş için aşağıdaki Google ve GitHub adımlarını uygula. E-posta ve şifreyle giriş sitede yoktur.
 4. Proje adresini ve **publishable** anahtarı `config.js` içine yaz. Bu anahtar herkese açık olabilir; `secret` veya `service_role` anahtarını asla ekleme.
 5. Siteyi [README](README.md#yayınlama) içindeki adımlarla yayınla.
 
@@ -20,7 +20,7 @@ Google sağlayıcısı Supabase'de açılınca giriş sayfasında düğme kendil
 2. Client ID ve Client Secret'ı yalnızca Supabase'de Authentication altındaki Google sağlayıcısına gir. Depoya yazma.
 3. Google Auth Platform > Branding altında ana sayfa olarak `https://resity2011-ui.github.io/infellas/`, gizlilik politikası olarak `https://resity2011-ui.github.io/infellas/privacy.html` adresini gir. Sonra Audience altında uygulamayı yayınla.
 4. Supabase'de Authentication > URL Configuration altında Site URL ve Redirect URL olarak `https://resity2011-ui.github.io/infellas/` adresini ekle.
-5. E-posta doğrulaması kapalıyken **Email** sağlayıcısını kapat. Aksi hâlde biri başkasının adresiyle şifreli hesap açabilir; o kişi sonra Google ile girince aynı hesaba bağlanır ve ilk açan da girebilir. Sağlayıcı kapanınca e-posta formu siteden kalkar. Özel SMTP bağlayıp doğrulamayı açtıktan sonra yeniden açılabilir.
+5. E-posta doğrulaması kapalıyken **Email** sağlayıcısını kapat. Aksi hâlde biri başkasının adresiyle şifreli hesap açabilir; o kişi sonra Google ile girince aynı hesaba bağlanır ve ilk açan da girebilir. Sitede e-posta ve şifreyle giriş formu yoktur.
 
 ## GitHub ile giriş
 
@@ -33,18 +33,18 @@ Google sağlayıcısı Supabase'de açılınca giriş sayfasında düğme kendil
 
 | Veri | Kim görür | Kim yazar |
 | --- | --- | --- |
-| Projeler | Herkes | Sahibi ekler, düzenler, siler |
-| Yorumlar, forum, etkinlikler | Herkes | Üyeler; yazan siler, projedeki yorumu proje sahibi de siler |
-| Proje günlüğü | Herkes | Proje sahibi ve kabul edilmiş ekip |
-| Başvuru ve mesajları | Başvuran ve proje sahibi | İkisi; reddedilen başvuran yeni mesaj yazamaz |
-| Çalışma alanı ve ekip mesajları | Proje sahibi ve kabul edilmiş ekip | Aynı kişiler |
-| Beğeni, kaydetme, takip, oy, katılım, bildirim | Yalnızca kendisi; sayılar herkese açık | Kendisi; bildirimleri veritabanı oluşturur |
+| Startup'lar | Herkes | Sahibi ekler, düzenler, siler |
+| Yorumlar, forum, etkinlikler | Herkes | Üyeler; yazan siler, startup’taki yorumu startup sahibi de siler |
+| Güncellemeler | Herkes | Startup sahibi ve kabul edilmiş ekip |
+| Başvuru ve mesajları | Başvuran ve startup sahibi | İkisi; reddedilen başvuran yeni mesaj yazamaz |
+| Çalışma alanı ve ekip mesajları | Startup sahibi ve kabul edilmiş ekip | Aynı kişiler |
+| Takip, kaydedilen fırsat, oy, katılım, bildirim | Yalnızca kendisi; sayılar herkese açık | Kendisi; bildirimleri veritabanı oluşturur |
 
 Yazma işlemlerinde üye başına saatlik sınır vardır. Yeni mesajlar açık sayfada yaklaşık yarım dakikada bir gelir.
 
 ## Yönetim paneli
 
-Panel yalnızca yöneticinin hesabında açılır: Profilim sayfasındaki **Yönetim paneli** düğmesi veya `#admin` adresi. Yetkiyi veritabanı denetler; panelin adresini bilen başka biri hiçbir listeyi göremez ve hiçbir şeyi silemez.
+Panel yalnızca yöneticinin hesabında açılır: sağ üstteki hesap menüsünde **Yönetim paneli** veya `/yonetim/` adresi. Yetkiyi veritabanı denetler; panelin adresini bilen başka biri hiçbir listeyi göremez ve hiçbir şeyi silemez.
 
 1. `supabase/migrations/20261228030000_admin.sql` ve `20261228050000_admin_report.sql` dosyalarını SQL Editor'de sırayla çalıştır.
 2. Yönetici olacak hesapla siteye en az bir kez giriş yap.
@@ -59,9 +59,9 @@ Yetkiyi geri almak için: `delete from public.admins where user_id = (select id 
 
 Özet sayfası toplamları ve son 7 gün, 30 gün veya 12 haftadaki yeni kayıtları grafikle gösterir. Silinen kayıtlar sayılmaz, ziyaretçi sayısı tutulmaz.
 
-Yönetici üyeleri (e-postalarıyla), projeleri, yorumları, forumu, etkinlikleri ve başvuruların kimden kime olduğunu görür. Herkese açık içeriği silebilir ve üyeyi engelleyebilir. Engellenen üye okuyabilir ama yazamaz; engel geri alınabilir. Başvuru metinleri, mesajlar ve çalışma alanları panelde yoktur.
+Yönetici üyeleri (e-postalarıyla), startup’ları, yorumları, forumu, etkinlikleri ve başvuruların kimden kime olduğunu görür. Herkese açık içeriği silebilir ve üyeyi engelleyebilir. Engellenen üye okuyabilir ama yazamaz; engel geri alınabilir. Başvuru metinleri, mesajlar ve çalışma alanları panelde yoktur.
 
-Şifre sıfırlama ve hesap silme düğmesi henüz yok.
+Hesap silme düğmesi henüz yok.
 
 ## Üyelik testi
 

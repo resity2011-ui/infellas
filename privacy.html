@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="tr">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -7,96 +7,87 @@
     <meta name="theme-color" content="#003049" />
     <link rel="icon" type="image/png" href="favicon.png" />
     <link rel="stylesheet" href="style.css" />
-    <style>
-      article a {
-        color: var(--accent);
-        text-decoration: underline;
-      }
-      article ul {
-        margin: 0;
-      }
-    </style>
   </head>
   <body>
-    <header>
-      <div class="wrap row">
-        <a href="./" class="logo"><img src="infellas.png" alt="Infellas" /></a>
-        <div class="language">
-          <a href="#en" lang="en">EN</a><a href="#tr" lang="tr">TR</a>
-        </div>
+    <header class="site-header">
+      <div class="wrap bar">
+        <a href="./" class="logo"><img src="infellas.png" width="724" height="596" alt="Infellas" /></a>
+        <nav class="actions" aria-label="Dil · Language">
+          <a class="btn" href="#tr" lang="tr">Türkçe</a><a class="btn" href="#en" lang="en">English</a>
+        </nav>
       </div>
     </header>
     <main>
-      <section class="wrap stack">
-        <article id="en" lang="en" class="panel stack">
-          <h2>Privacy policy</h2>
+      <div class="wrap page">
+        <article id="tr" lang="tr" class="panel document">
+          <h1>Gizlilik politikası</h1>
+          <p>Son güncelleme: 28 Aralık 2026</p>
+          <p>Infellas, girişimcilerin startup’larını paylaştığı ve ekiplere başvurduğu bir topluluk sitesidir. Bu sayfa sitenin hangi verileri neden sakladığını ve kimlerin görebildiğini açıklar.</p>
+          <h2>Sakladığımız veriler</h2>
+          <ul>
+            <li><b>Hesap:</b> e-posta adresin ve adın.</li>
+            <li><b>Google veya GitHub ile giriş:</b> seçtiğin hizmet adını, e-posta adresini, hesap kimliğini ve profil fotoğrafının bağlantısını iletir. GitHub kullanıcı adını da iletir. Site şifreni almaz; e-postalarına, kişilerine, dosyalarına ve özel depolarına erişemez.</li>
+            <li><b>Profil:</b> biyografi, beceriler, çalışma alanları, deneyim, uygunluk, fotoğraf bağlantısı, GitHub ve LinkedIn gibi kendi eklediklerin.</li>
+            <li><b>Startup’lar ve başvurular:</b> yayımladığın startup’lar, gönderdiğin başvurular ve sonuçları.</li>
+            <li><b>Topluluk:</b> yorumların, startup güncellemelerin, forum konuların, yanıtların ve eklediğin etkinlikler.</li>
+            <li><b>Mesajlar ve çalışma alanı:</b> başvuru mesajları, ekip mesajları, görevler, notlar, tarihler ve dosya bağlantıları.</li>
+            <li><b>Listelerin:</b> takip ettiğin startup’lar, kaydettiğin fırsatlar, forum oyların, katıldığın etkinlikler ve bildirimlerin.</li>
+          </ul>
+          <h2>Verileri nasıl kullanıyoruz</h2>
+          <p>Hesabını açmak, giriş yapmanı sağlamak, profilini, startup’larını ve yazılarını göstermek, başvurularını, mesajlarını ve bildirimlerini iletmek ve ekip çalışma alanını çalıştırmak için kullanırız. Google ve GitHub’dan gelen veriler yalnızca hesabın için kullanılır. Veri satmayız, reklam göstermeyiz ve analiz aracı kullanmayız.</p>
+          <h2>Kimler görebilir</h2>
+          <ul>
+            <li><b>Herkes:</b> startup’ların, yorumların, güncellemelerin, forum yazıların ve etkinliklerin ile adın ve fotoğraf bağlantın. Oy ve etkinlik katılımı yalnızca toplam sayı olarak görünür.</li>
+            <li><b>Giriş yapmış üyeler:</b> profilinin geri kalanı.</li>
+            <li><b>Sen ve startup sahibi:</b> başvurun, sonucu ve başvuru mesajları.</li>
+            <li><b>Startup sahibi ve kabul edilmiş ekip üyeleri:</b> çalışma alanı ve ekip mesajları.</li>
+            <li><b>Yalnızca sen:</b> listelerin ve bildirimlerin.</li>
+            <li><b>Diğer üyeler</b> e-posta adresini göremez. Siteyi işleten kişi, siteyi çalıştırmak için saklanan verilere erişebilir. Yönetim panelinde üyeleri e-posta adresleriyle, kimin hangi startup’a başvurduğunu ve sonucunu görür. Mesajlar, başvuru metinleri ve çalışma alanları panelde gösterilmez. Herkese açık içerikleri kaldırabilir ve bir üyenin yazmasını engelleyebilir.</li>
+          </ul>
+          <h2>Hizmet sağlayıcılar</h2>
+          <p>Hesaplar ve ortak veriler <a href="https://supabase.com/privacy">Supabase</a> üzerinde saklanır. Site <a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement">GitHub Pages</a> üzerinde yayınlanır. Google ve GitHub girişi kendi politikalarına göre yürütür (<a href="https://policies.google.com/privacy">Google</a>, <a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement">GitHub</a>). Bu hizmetler IP adresin gibi teknik verileri işleyebilir. Üyelerin bağlantı verdiği görseller başka sitelerden yüklenir; o siteler de IP adresini görebilir.</p>
+          <h2>Tarayıcında duran veriler</h2>
+          <p>Oturumun ve dil tercihin tarayıcında durur. Site verilerini temizleyene kadar orada kalır.</p>
+          <h2>Saklama ve silme</h2>
+          <p>Profilini istediğin zaman düzenleyebilir, startup’larını düzenleyebilir veya silebilirsin. Yorumlarını, mesajlarını, forum yazılarını ve etkinliklerini de silebilirsin. Geri çekilen başvuru mesajlarıyla birlikte silinir. Silinen startup’ın başvuruları, mesajları, yorumları ve çalışma alanı da silinir. Diğer veriler hesabın silinene kadar saklanır. Sitede henüz hesap silme düğmesi yok; silme, kopya veya düzeltme istemek için bize ulaş. Infellas’ın erişimini <a href="https://myaccount.google.com/connections">Google</a> veya <a href="https://github.com/settings/applications">GitHub</a> hesabından da kaldırabilirsin, ancak bu Infellas hesabını silmez.</p>
+          <h2>İletişim</h2>
+          <p><a href="mailto:resity2011@gmail.com">resity2011@gmail.com</a> adresine yaz.</p>
+        </article>
+        <article id="en" lang="en" class="panel document">
+          <h1>Privacy policy</h1>
           <p>Last updated: 28 December 2026</p>
           <p>Infellas is a community site where founders share startups and apply to join teams. This page explains what data the site keeps, why, and who can see it.</p>
-          <h3>Data we keep</h3>
+          <h2>Data we keep</h2>
           <ul>
-            <li><b>Account:</b> your email address and name. If you sign up with a password, it is stored only in hashed form.</li>
+            <li><b>Account:</b> your email address and name.</li>
             <li><b>Sign in with Google or GitHub:</b> the service you choose sends your name, email address, account ID and a link to your profile picture. GitHub also sends your username. The site does not get your password and cannot access your email messages, contacts, files or private repositories.</li>
             <li><b>Profile:</b> what you choose to add, such as your bio, skills, interests, experience, availability, photo link, GitHub and LinkedIn.</li>
             <li><b>Startups and applications:</b> the startups you publish, the applications you send and their outcome.</li>
             <li><b>Community:</b> your comments, startup updates, forum posts, replies and events.</li>
             <li><b>Messages and workspace:</b> messages about applications, team messages, tasks, notes, dates and file links.</li>
-            <li><b>Your lists:</b> startups you like, save or follow, saved opportunities, forum votes, events you join and your notifications.</li>
+            <li><b>Your lists:</b> startups you follow, saved opportunities, forum votes, events you join and your notifications.</li>
           </ul>
-          <h3>How we use it</h3>
+          <h2>How we use it</h2>
           <p>To create your account, sign you in, show your profile, startups and posts, deliver your applications, messages and notifications, and run the team workspace. Data from Google or GitHub is used only for your account. We do not sell data, show ads or use analytics tools.</p>
-          <h3>Who can see it</h3>
+          <h2>Who can see it</h2>
           <ul>
-            <li><b>Everyone:</b> your startups, comments, updates, forum posts, replies and events, with your name and photo link. Likes, votes and event sign-ups are shown only as totals.</li>
+            <li><b>Everyone:</b> your startups, comments, updates, forum posts, replies and events, with your name and photo link. Votes and event sign-ups are shown only as totals.</li>
             <li><b>Signed-in members:</b> the rest of your profile.</li>
             <li><b>You and the startup’s owner:</b> your application, its outcome and the messages about it.</li>
             <li><b>The startup’s owner and accepted team members:</b> the workspace and team messages.</li>
             <li><b>Only you:</b> your lists and notifications.</li>
             <li><b>Other members never see</b> your email address. The person who runs the site can access stored data in order to operate it. Their admin panel lists members with their email address and who applied to which startup with what outcome. It does not show messages, application text or workspaces. They can remove public posts and stop a member from posting.</li>
           </ul>
-          <h3>Service providers</h3>
+          <h2>Service providers</h2>
           <p>Accounts and shared data are stored by <a href="https://supabase.com/privacy">Supabase</a>. The site is hosted on <a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement">GitHub Pages</a>. Google and GitHub handle sign-in under their own policies (<a href="https://policies.google.com/privacy">Google</a>, <a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement">GitHub</a>). These services may process technical data such as your IP address. Images that members link to load from other sites, which can also see your IP address.</p>
-          <h3>Data in your browser</h3>
-          <p>Your session, language, color theme and a copy of your profile and lists are kept in your browser. They stay there until you clear the site’s data.</p>
-          <h3>Keeping and deleting data</h3>
+          <h2>Data in your browser</h2>
+          <p>Your session and language choice are kept in your browser. They stay there until you clear the site’s data.</p>
+          <h2>Keeping and deleting data</h2>
           <p>You can edit your profile, and edit or delete your startups, at any time. You can also delete your comments, messages, forum posts and events. Withdrawing an application deletes it and its messages. Deleting a startup deletes its applications, messages, comments and workspace. Other data is kept until your account is deleted. The site has no button for deleting an account yet, so contact us to request deletion, a copy or a correction. You can also remove Infellas’ access in your <a href="https://myaccount.google.com/connections">Google</a> or <a href="https://github.com/settings/applications">GitHub</a> account, but this does not delete your Infellas account.</p>
-          <h3>Contact</h3>
+          <h2>Contact</h2>
           <p>Email <a href="mailto:resity2011@gmail.com">resity2011@gmail.com</a>.</p>
         </article>
-        <article id="tr" lang="tr" class="panel stack">
-          <h2>Gizlilik politikası</h2>
-          <p>Son güncelleme: 28 Aralık 2026</p>
-          <p>Infellas, girişimcilerin projelerini paylaştığı ve ekiplere başvurduğu bir topluluk sitesidir. Bu sayfa sitenin hangi verileri neden sakladığını ve kimlerin görebildiğini açıklar.</p>
-          <h3>Sakladığımız veriler</h3>
-          <ul>
-            <li><b>Hesap:</b> e-posta adresin ve adın. Şifreyle kayıt olursan şifren yalnızca karma (hash) hâlinde saklanır.</li>
-            <li><b>Google veya GitHub ile giriş:</b> seçtiğin hizmet adını, e-posta adresini, hesap kimliğini ve profil fotoğrafının bağlantısını iletir. GitHub kullanıcı adını da iletir. Site şifreni almaz; e-postalarına, kişilerine, dosyalarına ve özel depolarına erişemez.</li>
-            <li><b>Profil:</b> biyografi, beceriler, çalışma alanları, deneyim, uygunluk, fotoğraf bağlantısı, GitHub ve LinkedIn gibi kendi eklediklerin.</li>
-            <li><b>Projeler ve başvurular:</b> yayımladığın projeler, gönderdiğin başvurular ve sonuçları.</li>
-            <li><b>Topluluk:</b> yorumların, proje güncellemelerin, forum konuların, yanıtların ve eklediğin etkinlikler.</li>
-            <li><b>Mesajlar ve çalışma alanı:</b> başvuru mesajları, ekip mesajları, görevler, notlar, tarihler ve dosya bağlantıları.</li>
-            <li><b>Listelerin:</b> beğendiğin, kaydettiğin ve takip ettiğin projeler, kaydettiğin fırsatlar, forum oyların, katıldığın etkinlikler ve bildirimlerin.</li>
-          </ul>
-          <h3>Verileri nasıl kullanıyoruz</h3>
-          <p>Hesabını açmak, giriş yapmanı sağlamak, profilini, projelerini ve yazılarını göstermek, başvurularını, mesajlarını ve bildirimlerini iletmek ve ekip çalışma alanını çalıştırmak için kullanırız. Google ve GitHub’dan gelen veriler yalnızca hesabın için kullanılır. Veri satmayız, reklam göstermeyiz ve analiz aracı kullanmayız.</p>
-          <h3>Kimler görebilir</h3>
-          <ul>
-            <li><b>Herkes:</b> projelerin, yorumların, güncellemelerin, forum yazıların ve etkinliklerin ile adın ve fotoğraf bağlantın. Beğeni, oy ve etkinlik katılımı yalnızca toplam sayı olarak görünür.</li>
-            <li><b>Giriş yapmış üyeler:</b> profilinin geri kalanı.</li>
-            <li><b>Sen ve proje sahibi:</b> başvurun, sonucu ve başvuru mesajları.</li>
-            <li><b>Proje sahibi ve kabul edilmiş ekip üyeleri:</b> çalışma alanı ve ekip mesajları.</li>
-            <li><b>Yalnızca sen:</b> listelerin ve bildirimlerin.</li>
-            <li><b>Diğer üyeler</b> e-posta adresini göremez. Siteyi işleten kişi, siteyi çalıştırmak için saklanan verilere erişebilir. Yönetim panelinde üyeleri e-posta adresleriyle, kimin hangi projeye başvurduğunu ve sonucunu görür. Mesajlar, başvuru metinleri ve çalışma alanları panelde gösterilmez. Herkese açık içerikleri kaldırabilir ve bir üyenin yazmasını engelleyebilir.</li>
-          </ul>
-          <h3>Hizmet sağlayıcılar</h3>
-          <p>Hesaplar ve ortak veriler <a href="https://supabase.com/privacy">Supabase</a> üzerinde saklanır. Site <a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement">GitHub Pages</a> üzerinde yayınlanır. Google ve GitHub girişi kendi politikalarına göre yürütür (<a href="https://policies.google.com/privacy">Google</a>, <a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement">GitHub</a>). Bu hizmetler IP adresin gibi teknik verileri işleyebilir. Üyelerin bağlantı verdiği görseller başka sitelerden yüklenir; o siteler de IP adresini görebilir.</p>
-          <h3>Tarayıcında duran veriler</h3>
-          <p>Oturumun, dil ve renk tercihin ile profilinin ve listelerinin bir kopyası tarayıcında durur. Site verilerini temizleyene kadar orada kalır.</p>
-          <h3>Saklama ve silme</h3>
-          <p>Profilini istediğin zaman düzenleyebilir, projelerini düzenleyebilir veya silebilirsin. Yorumlarını, mesajlarını, forum yazılarını ve etkinliklerini de silebilirsin. Geri çekilen başvuru mesajlarıyla birlikte silinir. Silinen projenin başvuruları, mesajları, yorumları ve çalışma alanı da silinir. Diğer veriler hesabın silinene kadar saklanır. Sitede henüz hesap silme düğmesi yok; silme, kopya veya düzeltme istemek için bize ulaş. Infellas’ın erişimini <a href="https://myaccount.google.com/connections">Google</a> veya <a href="https://github.com/settings/applications">GitHub</a> hesabından da kaldırabilirsin, ancak bu Infellas hesabını silmez.</p>
-          <h3>İletişim</h3>
-          <p><a href="mailto:resity2011@gmail.com">resity2011@gmail.com</a> adresine yaz.</p>
-        </article>
-      </section>
+      </div>
     </main>
   </body>
 </html>

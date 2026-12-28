@@ -1,4 +1,4 @@
-name: Üyelik testi
+name: Site testleri
 on:
   pull_request:
   push:
@@ -15,6 +15,7 @@ jobs:
         with:
           python-version: "3.13"
       - run: pip install playwright==1.63.0 && playwright install --with-deps chromium
+      - run: python check.py
       - run: npx -y supabase@3.8.0 start -x realtime,storage-api,imgproxy,mailpit,postgres-meta,studio,edge-runtime,logflare,vector,supavisor
       - run: |
           eval "$(npx -y supabase@3.8.0 status -o env | grep '^PUBLISHABLE_KEY=')"

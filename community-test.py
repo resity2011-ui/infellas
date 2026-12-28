@@ -2,11 +2,12 @@
 
 Önce: supabase start   (yalnızca yerel veritabanına karşı çalıştır; üye ve proje oluşturur)
 """
+import re
 from datetime import date, timedelta
 
 from playwright.sync_api import expect, sync_playwright
 
-from members import api, errors, go, join, run, visitor
+from members import api, errors, go, join, run, site, visitor
 from test_browser import launch
 
 
@@ -39,72 +40,70 @@ with sync_playwright() as play:
 
     # Proje düzenleme: yalnızca sahibi.
     go(owner, "create")
-    send(owner, "Projeyi paylaş", name="Taslak", desc="İlk hâli", role="Tasarımcı")
-    owner.wait_for_url("**#project/1*")
-    number = int(owner.url.split("/")[-1])
-    project = number - 1000
-    owner.get_by_text("Projeyi düzenle").click()
+    send(owner, "Startup’ı yayımla", name="Taslak", desc="İlk hâli", role="Tasarımcı")
+    owner.wait_for_url(re.compile(r"/startuplar/\d+/$"))
+    project = number = int(owner.url.split("/")[-2])
+    owner.get_by_text("Startup’ı düzenle").click()
     assert owner.input_value("[name=desc]") == "İlk hâli"
     send(owner, "Kaydet", name=title, desc="Son hâli")
-    owner.wait_for_url(f"**#project/{number}")
+    owner.wait_for_url(f"**/startuplar/{number}/")
     expect(main[owner]).to_contain_text("Son hâli")
     reopen(member, f"project/{number}")
-    expect(main[member].locator("h2")).to_have_text(title)
-    assert member.get_by_text("Projeyi düzenle").count() == 0
+    expect(main[member].locator("h1")).to_have_text(title)
+    assert member.get_by_text("Startup’ı düzenle").count() == 0
     go(member, f"edit/{number}")
-    expect(main[member].locator("h2")).to_have_text("Sayfa bulunamadı")
+    expect(main[member].locator("h3")).to_have_text("Sayfa bulunamadı")
     denied(api(member, 'db.from("projects").update({ name: "Ele geçti" }).eq("id", arg).select()', project))
     denied(api(member, 'db.from("projects").delete().eq("id", arg).select()', project))
     denied(api(guest, 'db.from("projects").delete().eq("id", arg).select()', project))
     denied(api(owner, 'db.from("projects").update({ likes: 999 }).eq("id", arg).select()', project))
     print("Proje düzenleme OK")
 
-    # Beğeni, kaydetme ve takip hesapta durur; beğeni sayısı ortaktır, kimin beğendiği gizlidir.
+    # Takip ve kaydedilen fırsatlar hesapta durur ve gizlidir.
     go(member, f"project/{number}")
-    for button in ("Kaydet", "Takip et"):
-        main[member].get_by_role("button", name=button, exact=True).click()
-    main[member].get_by_role("button", name="Projeyi beğen, 0 beğeni").click()
-    expect(main[member].get_by_role("button", name="Projeyi beğen, 1 beğeni")).to_have_attribute("aria-pressed", "true")
-    member.evaluate("localStorage.removeItem(storageKey)")
-    reopen(member, f"project/{number}")
-    expect(main[member]).to_contain_text("Kaydedildi")
-    expect(main[member]).to_contain_text("Takiptesin")
-    reopen(guest, f"project/{number}")
-    expect(main[guest].get_by_role("button", name="Projeyi beğen, 1 beğeni")).to_have_attribute("aria-pressed", "false")
-    go(member, "profile")
-    member.get_by_text("Kaydettiklerim").click()
-    expect(main[member].locator(".project")).to_contain_text(title)
+    main[member].get_by_role("button", name="Takip et", exact=True).click()
+    expect(main[member].get_by_role("button", name="Takiptesin")).to_have_attribute("aria-pressed", "true")
+    reopen(member, "profile?tab=takip")
+    expect(main[member].locator(".card")).to_contain_text(title)
     assert api(other, 'db.from("marks").select()')["data"] == []
     denied(api(guest, 'db.from("marks").select()'))
     go(guest, f"project/{number}")
-    main[guest].get_by_role("button", name="Kaydet", exact=True).click()
-    guest.wait_for_url("**#login")
-    go(member, "record/0")
+    main[guest].get_by_role("button", name="Takip et", exact=True).click()
+    guest.wait_for_url("**/giris/")
+    go(member, "record/teknofest")
     main[member].get_by_role("button", name="Kaydet", exact=True).click()
     expect(main[member]).to_contain_text("Kaydedildi")
-    print("Beğeni, kaydetme ve takip OK")
+    reopen(member, "profile?tab=firsatlar")
+    expect(main[member].locator(".card")).to_contain_text("TEKNOFEST")
+    print("Takip ve kaydetme OK")
 
     # Yorumu herkes okur; günlüğü yalnızca ekip yazar; takipçiye bildirim gider.
     go(member, f"project/{number}")
-    assert main[member].get_by_text("Güncelleme ekle").count() == 0
+    assert main[member].get_by_text("Güncelleme paylaş").count() == 0
     send(member, "Yorum yap", text="<b>Harika</b> fikir")
     expect(main[member]).to_contain_text("<b>Harika</b> fikir")
     denied(api(member, 'db.from("posts").insert({ project_id: arg, kind: "log", text: "Sahte" }).select()', project))
     denied(api(guest, 'db.from("posts").insert({ project_id: arg, kind: "comment", text: "x" }).select()', project))
-    denied(api(member, 'db.from("posts").insert({ project_id: arg, kind: "comment", text: "x", author_id: P.find((q) => q.id === arg).owner_id }).select()', project))
+    denied(api(member, 'db.from("posts").insert({ project_id: arg, kind: "comment", text: "x", author_id: shared.projects.find((q) => q.id === arg).owner_id }).select()', project))
     reopen(guest, f"project/{number}")
     expect(main[guest]).to_contain_text("<b>Harika</b> fikir")
     assert guest.locator("main form").count() == 0
     reopen(owner, f"project/{number}")
-    send(owner, "Güncelleme ekle", text="Pilot başladı")
+    send(owner, "Güncelleme paylaş", text="Pilot başladı")
     expect(main[owner]).to_contain_text("Pilot başladı")
     reopen(member, "alerts")
-    expect(main[member]).to_contain_text("Takip ettiğin projede güncelleme var.")
+    expect(main[member]).to_contain_text("Takip ettiğin startup’ta güncelleme var.")
     go(owner, "alerts")
-    expect(main[owner]).to_contain_text("Projene yorum yapıldı.")
-    expect(owner.locator("header .bell.unread")).to_be_visible()
-    owner.get_by_text("Tümünü okundu işaretle").click()
-    expect(owner.locator("header .bell.unread")).to_have_count(0)
+    expect(main[owner]).to_contain_text("Startup’ına yorum yapıldı.")
+    # Zil okunmamış sayısını gösterir; listeyi açıp hepsini okundu yapmak sayıyı kaldırır.
+    expect(owner.locator("#bellButton .count")).to_be_visible()
+    owner.click("#bellButton")
+    expect(owner.locator("#bellPanel")).to_contain_text("Startup’ına yorum yapıldı.")
+    owner.locator("#bellPanel").get_by_text("Tümünü okundu işaretle").click()
+    expect(main[owner].locator(".unread")).to_have_count(0)
+    owner.keyboard.press("Escape")
+    expect(owner.locator("#bellPanel")).to_be_hidden()
+    expect(owner.locator("#bellButton .count")).to_have_count(0)
     print("Yorum, günlük ve bildirim OK")
 
     # Başvuru bildirimi ve başvuran ile sahip arasındaki mesajlar.
@@ -116,7 +115,7 @@ with sync_playwright() as play:
     reopen(owner, "alerts")
     expect(main[owner]).to_contain_text("Yeni ekip başvurusu aldın.")
     main[owner].get_by_text("Yeni mesajın var.").click()
-    owner.wait_for_url(f"**#job/{number}")
+    owner.wait_for_url(f"**/ekip/{number}/")
     expect(main[owner]).to_contain_text("Ne zaman konuşalım?")
     send(owner, "Gönder", text="Yarın uygun")
     # Karşı taraf yazarken gelen mesaj listeye eklenir, yazdığı silinmez.
@@ -132,8 +131,8 @@ with sync_playwright() as play:
     denied(api(other, 'db.from("messages").insert({ project_id: arg[0], application_id: arg[1], text: "x" }).select()', [project, application]))
     denied(api(member, 'db.from("messages").insert({ project_id: arg, text: "Ekibe" }).select()', project))
     denied(api(member, 'db.from("work_items").insert({ project_id: arg, kind: "task", text: "x" }).select()', project))
-    denied(api(member, 'db.from("notifications").insert({ user_id: S.user, kind: "accepted" }).select()'))
-    denied(api(member, 'db.rpc("notify_member", { target: S.user, what: "x", project: null, application: null, topic: null })'))
+    denied(api(member, 'db.from("notifications").insert({ user_id: shared.user, kind: "accepted" }).select()'))
+    denied(api(member, 'db.rpc("notify_member", { target: shared.user, what: "x", project: null, application: null, topic: null })'))
     # Reddedilen başvuran okur ama yazamaz; sahibi başkasının projesine mesaj iliştiremez.
     owner.get_by_text("Reddet", exact=True).click()
     expect(main[owner]).to_contain_text("Reddedildi")
@@ -164,30 +163,30 @@ with sync_playwright() as play:
     for text in ("Prototipi çiz", "Toplantı notu", "https://example.com/dosya", "Demo toplantısı", "Ekibe selam"):
         expect(main[owner]).to_contain_text(text)
     owner.get_by_role("button", name="Prototipi çiz").click()
-    expect(main[owner]).to_contain_text("Görevler · 1/1")
+    expect(main[owner]).to_contain_text("1/1 tamamlandı")
     assert api(other, 'db.from("work_items").select()')["data"] == []
     assert api(other, 'db.from("messages").select()')["data"] == []
     denied(api(guest, 'db.from("work_items").select()'))
     denied(api(other, 'db.from("work_items").delete().eq("project_id", arg).select()', project))
     denied(api(other, 'db.from("work_items").update({ done: false }).eq("project_id", arg).select()', project))
     go(other, "work")
-    expect(main[other]).to_contain_text("Çalışma alanı bir projeyle açılır.")
+    expect(main[other]).to_contain_text("Henüz bir ekibin yok")
     print("Çalışma alanı OK")
 
     # Forum: konu, yanıt, oy ve çözüldü.
     go(guest, "forum")
-    guest.get_by_text("Tartışma başlat").click()
-    guest.wait_for_url("**#login")
+    guest.get_by_role("button", name="Konu aç").click()
+    guest.wait_for_url("**/giris/")
     go(other, "forum")
-    other.get_by_text("Tartışma başlat").click()
-    send(other, "Paylaş", name=f"Soru {run}", desc="Nasıl başladınız?", tags="mvp")
-    other.wait_for_url("**#topic/1*")
-    address = other.url.split("#")[1]
-    topic = int(address.split("/")[1]) - 1000
+    other.get_by_role("button", name="Konu aç").click()
+    send(other, "Konuyu yayımla", name=f"Soru {run}", desc="Nasıl başladınız?", tags="mvp")
+    other.wait_for_url(re.compile(r"/forum/\d+/$"))
+    topic = int(other.url.split("/")[-2])
+    address = f"topic/{topic}"
     expect(other.locator("dialog")).to_be_hidden()
     reopen(member, address)
-    member.get_by_text("0 · Oy ver").click()
-    expect(main[member]).to_contain_text("1 · Oyu geri al")
+    member.get_by_role("button", name="Yararlı · 0").click()
+    expect(member.get_by_role("button", name="Yararlı · 1")).to_have_attribute("aria-pressed", "true")
     send(member, "Yanıtla", text="Önce görüşme yaptık")
     expect(main[member]).to_contain_text("Önce görüşme yaptık")
     assert member.get_by_text("Çözüldü olarak işaretle").count() == 0
@@ -198,17 +197,17 @@ with sync_playwright() as play:
     expect(main[guest]).to_contain_text("Önce görüşme yaptık")
     reopen(other, address)
     other.get_by_text("Çözüldü olarak işaretle").click()
-    expect(main[other]).to_contain_text("Çözüldü ✓")
+    expect(main[other]).to_contain_text("Çözüldü işaretini kaldır")
     go(other, "alerts")
     expect(main[other]).to_contain_text("Konuna yanıt geldi.")
     go(other, "forum")
-    expect(main[other].locator("a.card", has_text=f"Soru {run}")).to_contain_text("1 yanıt · 1 oy")
+    expect(main[other].locator("a.list-row", has_text=f"Soru {run}")).to_contain_text("1 yanıt")
     print("Forum OK")
 
     # Etkinlik ekleme ve katılma.
     go(owner, "events")
-    owner.get_by_text("Etkinlik ekle").click()
-    send(owner, "Paylaş", name=f"Buluşma {run}", desc="Tanışalım", day=day, place="Ankara")
+    owner.get_by_role("button", name="Etkinlik ekle").click()
+    send(owner, "Etkinliği yayımla", name=f"Buluşma {run}", desc="Tanışalım", day=day, place="Ankara")
     card = lambda page: main[page].locator(".card", has_text=f"Buluşma {run}")
     expect(card(owner)).to_contain_text("0 katılımcı")
     reopen(member, "events")
@@ -224,34 +223,29 @@ with sync_playwright() as play:
     bulk = 'db.from("events").insert(Array.from({ length: 6 }, () => ({ name: "Toplu", desc: "x", day: arg, place: "x" })))'
     assert api(other, bulk, day)["code"] == "IF429"
 
-    # Yayında örnek içerik kalmadı; İngilizcede çevrilmemiş arayüz metni yok.
-    for hash in ("home", "projects", "team", "forum", "events", "offers", "record/6", "alerts", "work", "profile", f"project/{number}", f"job/{number}", f"edit/{number}"):
-        reopen(owner, hash)
-        expect(main[owner].locator("[role=status]")).to_have_count(0)
-        for word in ("Demo ", "demo", "Örnek", "AgroSense", "Mayıs"):
-            assert word not in main[owner].inner_text().replace("Demo toplantısı", "").replace("Video veya demo", ""), (hash, word)
+    # İngilizcede çevrilmemiş arayüz metni yok.
     owner.click("header [data-lang=en]")
-    for hash in ("home", "projects", "team", "forum", "events", "offers", "record/6", "alerts", "work", "profile", "create", f"project/{number}", f"job/{number}", f"edit/{number}", address):
-        reopen(owner, hash)
-        expect(main[owner].locator("[role=status]")).to_have_count(0)
+    for route in ("home", "projects", "team", "team?tab=gelen", "team?tab=basvurularim", "forum", "events", "offers", "record/tubitak", "alerts", "work", "profile", "settings", "create", f"project/{number}", f"job/{number}", f"edit/{number}", address):
+        reopen(owner, route)
+        expect(main[owner].locator(".skeleton")).to_have_count(0)
         left = main[owner].evaluate("""(el) => {
           const copy = el.cloneNode(true);
-          copy.querySelectorAll("[translate=no],textarea").forEach((x) => x.remove());
-          return copy.textContent.replace(/TÜBİTAK|İTÜ Çekirdek|ODTÜ TEKNOKENT|İstanbul/g, "").match(/[^\\s]*[çğışöüÇĞİŞÖÜ][^\\s]*/g) || [];
+          copy.querySelectorAll("[translate=no],textarea,.language").forEach((x) => x.remove());
+          return copy.textContent.replace(/TÜBİTAK|İTÜ Çekirdek|ODTÜ TEKNOKENT/g, "").match(/[^\\s]*[çğışöüÇĞİŞÖÜ][^\\s]*/g) || [];
         }""")
-        assert not left, (hash, left)
+        assert not left, (route, left)
     owner.click("header [data-lang=tr]")
-    print("Demo metni ve çeviri OK")
+    print("Çeviri OK")
 
     # Silinen projeyle başvuru, mesaj, yorum ve kayıtlar da gider; açık sayfa bunu fark eder.
     go(member, f"project/{number}")
     expect(main[member]).to_contain_text("Pilot başladı")
     go(owner, f"edit/{number}")
-    owner.get_by_role("button", name="Projeyi sil").click()
+    owner.get_by_role("button", name="Startup’ı sil").click()
     owner.get_by_text("Silmek için tekrar bas").click()
-    owner.wait_for_url("**#profile")
+    owner.wait_for_url(site + "startuplar/")
     member.evaluate("sync()")
-    expect(main[member].locator("h2")).to_have_text("Sayfa bulunamadı")
+    expect(main[member].locator("h3")).to_have_text("Sayfa bulunamadı")
     for table in ("posts", "applications", "messages", "work_items", "marks"):
         assert api(member, f'db.from("{table}").select().eq("project_id", arg)', project)["data"] == [], table
     print("Proje silme OK")

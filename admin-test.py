@@ -29,10 +29,10 @@ def add(page, table, row):
 
 def remove(page, text):
     """Paneldeki satırı iki basışla sil."""
-    row = page.locator("[data-live=admin] .panel", has_text=text).first
+    row = page.locator("#results .panel", has_text=text).first
     row.get_by_role("button", name="Sil", exact=True).click()
     row.get_by_text("Silmek için tekrar bas").click()
-    expect(page.locator("[data-live=admin]")).not_to_contain_text(text)
+    expect(page.locator("#results")).not_to_contain_text(text)
 
 
 with sync_playwright() as play:
@@ -58,7 +58,7 @@ with sync_playwright() as play:
     public = {"projects": project, "posts": comment, "topics": topic, "answers": answer, "events": event}
 
     # Yönetici olmayan üye ve ziyaretçi: sayfa yok, veritabanı da reddeder.
-    member = other.evaluate("S.user")
+    member = other.evaluate("shared.user")
     calls = ('db.rpc("admin_stats")', 'db.rpc("admin_report")', 'db.rpc("admin_members")', 'db.rpc("admin_applications")',
              'db.rpc("admin_block", { member: arg, block: true })', 'db.rpc("require_admin")',
              'db.from("admins").select()', 'db.from("blocked_members").select()',
@@ -71,19 +71,19 @@ with sync_playwright() as play:
             denied(api(other, f'db.from("{table}").delete().eq("id", arg).select()', row))
         denied(api(guest, f'db.from("{table}").delete().eq("id", arg).select()', row))
     go(other, "admin")
-    expect(main[other].locator("h2")).to_have_text("Sayfa bulunamadı")
-    go(other, "profile")
+    expect(main[other].locator("h3")).to_have_text("Sayfa bulunamadı")
+    other.click("#accountButton")
     assert other.get_by_text("Yönetim paneli").count() == 0
     go(guest, "admin")
-    expect(main[guest].locator("h2")).to_have_text("Giriş yap")
+    expect(main[guest].locator("h1")).to_have_text("Infellas’a giriş yap")
     print("Yetkisiz erişim OK")
 
     # UYELIK.md'deki adımla yönetici ekle.
     grant = f"insert into public.admins select id from auth.users where email = lower('A-yonetici-{run}@example.com') on conflict (user_id) do update set user_id = excluded.user_id returning user_id"
-    boss = admin.evaluate("S.user")
+    boss = admin.evaluate("shared.user")
     assert boss in sql(grant) and boss in sql(grant)
     admin.reload()
-    go(admin, "profile")
+    admin.click("#accountButton")
     admin.get_by_text("Yönetim paneli").click()
     expect(main[admin].locator(".stat")).to_have_count(6)
     # Açılış bitmeden panele geçilince de veri gelir.
@@ -92,13 +92,13 @@ with sync_playwright() as play:
     go(admin, "admin")
     expect(main[admin].locator(".stat")).to_have_count(6)
     expect(main[admin]).to_contain_text(f"Etkinlik {run}")
-    open_tab = lambda name: main[admin].locator(".filters").get_by_role("button", name=name, exact=True).click()
+    open_tab = lambda name: main[admin].locator(".tabs").get_by_role("link", name=name, exact=True).click()
 
     # Grafikler: günlük sayılar, dönem seçimi ve klavyeyle gezinme.
     sql(f"update public.projects set created_at = now() - interval '40 days' where id = {kept}")
     api(admin, "refresh().then(() => { render(); return {} })")
     expect(main[admin].locator(".plot")).to_have_count(4)
-    figure = main[admin].locator("figure", has_text="Yeni projeler")
+    figure = main[admin].locator("figure", has_text="Yeni startup’lar")
     expect(figure.locator(".slot")).to_have_count(30)
     recent = lambda days: sql(f"select count(*) from public.projects where (created_at at time zone 'Europe/Istanbul')::date > (now() at time zone 'Europe/Istanbul')::date - {days}")
     expect(figure.locator("strong")).to_have_text(recent(30))
@@ -114,21 +114,21 @@ with sync_playwright() as play:
     # Üyeler ve arama; özel yazışmalar panele hiç gelmez.
     open_tab("Üyeler")
     main[admin].get_by_label("Listede ara").fill(email)
-    expect(main[admin].locator(".member")).to_have_count(1)
-    expect(main[admin].locator(".member")).to_contain_text("Yazan Üye")
+    expect(main[admin].locator("#results .list-row")).to_have_count(1)
+    expect(main[admin].locator("#results .list-row")).to_contain_text("Yazan Üye")
     open_tab("Başvurular")
-    row = main[admin].locator("[data-live=admin] .panel", has_text=f"Kalan {run}")
+    row = main[admin].locator("#results .list-row", has_text=f"Kalan {run}")
     expect(row).to_contain_text("Yazan Üye")
     expect(row).to_contain_text("İncelemede")
-    data = admin.evaluate("JSON.stringify([shared, P])") + admin.content()
+    data = admin.evaluate("JSON.stringify(shared)") + admin.content()
     assert secret not in data and private not in data
     for table in ("applications", "messages", "work_items", "notifications", "marks"):
         assert not api(admin, f'db.from("{table}").select()')["data"], table
     print("Listeler ve gizlilik OK")
 
     # Engelleme: üye yazamaz ve değiştiremez, okuyabilir ve kendi kaydını silebilir.
-    row.get_by_role("button", name="Yazan Üye").click()
-    card = main[admin].locator(".member")
+    row.get_by_role("link", name="Yazan Üye").click()
+    card = main[admin].locator("#results .list-row")
     expect(card).to_have_count(1)
     card.get_by_role("button", name="Engelle", exact=True).click()
     expect(card).to_contain_text("Engelli")
@@ -143,9 +143,9 @@ with sync_playwright() as play:
     }
     for table, values in tries.items():
         assert api(writer, f'db.from("{table}").insert(arg).select()', values)["code"] == "42501", table
-    denied(api(writer, 'db.from("profiles").update({ name: "Yeni" }).eq("id", S.user).select()'))
+    denied(api(writer, 'db.from("profiles").update({ name: "Yeni" }).eq("id", shared.user).select()'))
     denied(api(writer, 'db.from("projects").update({ name: "Yeni" }).eq("id", arg).select()', project))
-    denied(api(writer, 'db.rpc("admin_block", { member: S.user, block: false })'))
+    denied(api(writer, 'db.rpc("admin_block", { member: shared.user, block: false })'))
     assert api(writer, 'db.from("projects").select("id")')["data"]
     assert api(writer, 'db.from("answers").delete().eq("id", arg).select("id")', add(other, "answers", {"topic_id": topic, "text": "x"}))["data"] == []
     card.get_by_role("button", name="Engeli kaldır").click()
@@ -160,12 +160,12 @@ with sync_playwright() as play:
         open_tab(tab)
         remove(admin, text)
     # Konu silinince yanıtları da gider.
-    row = main[admin].locator("[data-live=admin] .panel", has=admin.locator(".tag", has_text="Soru"), has_text=f"Konu {run}")
+    row = main[admin].locator("#results .panel", has=admin.locator(".tag", has_text="Soru"), has_text=f"Konu {run}")
     open_tab("Forum")
     row.get_by_role("button", name="Sil", exact=True).click()
     row.get_by_text("Silmek için tekrar bas").click()
-    expect(main[admin].locator("[data-live=admin]")).not_to_contain_text(f"Konu {run}")
-    open_tab("Projeler")
+    expect(main[admin].locator("#results")).not_to_contain_text(f"Konu {run}")
+    open_tab("Startup’lar")
     expect(main[admin]).to_contain_text("<b>x</b>")
     remove(admin, f"Pano {run}")
     for table, row in public.items():
@@ -175,8 +175,9 @@ with sync_playwright() as play:
 
     # İngilizcede çevrilmemiş arayüz metni yok.
     admin.click("header [data-lang=en]")
-    for tab in admin.evaluate("adminTabs"):
-        admin.evaluate("t => openTab(t)", tab)
+    for tab in admin.evaluate("Object.keys(adminTabs)"):
+        go(admin, "admin?tab=" + tab)
+        expect(main[admin].locator(".skeleton")).to_have_count(0)
         left = main[admin].evaluate("""(el) => {
           const copy = el.cloneNode(true);
           copy.querySelectorAll("[translate=no]").forEach((x) => x.remove());
@@ -189,7 +190,7 @@ with sync_playwright() as play:
     sql(f"delete from public.admins where user_id = '{boss}'")
     assert api(admin, 'db.rpc("admin_members")')["code"] == "42501"
     admin.reload()
-    expect(main[admin].locator("h2")).to_have_text("Page not found")
+    expect(main[admin].locator("h3")).to_have_text("Page not found")
 
     assert not errors, errors
     browser.close()

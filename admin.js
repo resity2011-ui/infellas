@@ -1,50 +1,57 @@
-// Yönetim paneli (#admin). Sayfayı gizlemek güvenlik sağlamaz: listeleri, silmeyi ve engellemeyi
+// Yönetim paneli (/yonetim/). Sayfayı gizlemek güvenlik sağlamaz: listeleri, silmeyi ve engellemeyi
 // supabase/migrations/20261228030000_admin.sql içindeki kurallar yalnızca yöneticiye açar.
-let adminQuery = "";
-const adminTabs = ["Özet", "Üyeler", "Projeler", "Yorumlar", "Forum", "Etkinlikler", "Başvurular"];
+const adminTabs = {
+  "": "Özet",
+  uyeler: "Üyeler",
+  startuplar: "Startup’lar",
+  yorumlar: "Yorumlar",
+  forum: "Forum",
+  etkinlikler: "Etkinlikler",
+  basvurular: "Başvurular",
+};
 const adminStatus = { pending: "İncelemede", ...decisions };
 
 // Farklı tablolardaki içeriği tek satır biçimine getir.
 const adminItems = {
   projects: () =>
-    P.map((q) => ({ ...q, table: "projects", label: "Proje", title: q.name, text: q.desc, author: q.owner, author_id: q.owner_id, href: "project/" + keyOf(q) })),
+    shared.projects.map((q) => ({ ...q, table: "projects", label: "Startup", title: q.name, text: q.desc, author: q.owner, author_id: q.owner_id, href: "project/" + q.id })),
   posts: () =>
     detail("posts").map((x) => ({
       ...x,
       table: "posts",
-      label: x.kind === "log" ? "Proje günlüğü" : "Yorum",
+      label: x.kind === "log" ? "Güncelleme" : "Yorum",
       title: x.project.name,
-      href: "project/" + (sharedOffset + x.project_id),
+      href: "project/" + x.project_id,
     })),
   topics: () =>
-    detail("topics").map((x) => ({ ...x, table: "topics", label: x.kind, title: x.name, text: x.desc, href: "topic/" + (sharedOffset + x.id) })),
+    detail("topics").map((x) => ({ ...x, table: "topics", label: x.kind, title: x.name, text: x.desc, href: "topic/" + x.id })),
   answers: () =>
-    detail("answers").map((x) => ({ ...x, table: "answers", label: "Yanıt", title: x.topic.name, href: "topic/" + (sharedOffset + x.topic_id) })),
+    detail("answers").map((x) => ({ ...x, table: "answers", label: "Yanıt", title: x.topic.name, href: "topic/" + x.topic_id })),
   events: () =>
     detail("events").map((x) => ({ ...x, table: "events", label: "Etkinlik", title: x.name, text: x.desc + " · " + x.place, href: "events" })),
 };
 const adminContent = {
-  Projeler: ["projects"],
-  Yorumlar: ["posts"],
-  Forum: ["topics", "answers"],
-  Etkinlikler: ["events"],
+  startuplar: ["projects"],
+  yorumlar: ["posts"],
+  forum: ["topics", "answers"],
+  etkinlikler: ["events"],
 };
 const collect = (tables) =>
   tables.flatMap((table) => adminItems[table]()).sort((a, b) => b.created_at.localeCompare(a.created_at));
-const matches = (...values) => values.some((v) => norm(v || "").includes(norm(adminQuery.trim())));
-
-const memberLink = (id, name) => btn(literal(name), `openMember('${id}')`, "link");
+const adminRoute = (tab, q = "") => "admin" + (tab ? "?tab=" + tab + (q ? "&q=" + encodeURIComponent(q) : "") : "");
+const memberLink = (id, name) =>
+  link(esc(adminRoute("uyeler", detail("members").find((m) => m.id === id)?.email)), literal(name), "link");
 const itemRow = (x) =>
-  `<div class="panel stack"><div class="row author">${portrait(x.author.img)} ${memberLink(x.author_id, x.author.name)}<span class="tag">${x.label}</span><small class="end">${when(x.created_at)}</small></div><b>${literal(x.title)}</b><p>${literal(x.text)}</p><div class="flex">${link(x.href, "Sayfada aç", "link")}${ext(x.url, literal(x.url))}${removeButton(x.table, x.id, "Silindi")}</div></div>`;
+  `<article class="panel"><div class="byline">${avatar(x.author)}${memberLink(x.author_id, x.author.name)}${tag(x.label)}<small>${when(x.created_at)}</small></div><h3>${literal(x.title)}</h3><p class="prose">${literal(x.text)}</p>${ext(x.url, literal(x.url))}<div class="actions">${link(x.href, "Sayfada aç", "link")}${removeButton(x.table, x.id)}</div></article>`;
 const memberRow = (m) =>
-  `<div class="panel row member">${portrait(m.img)}<span class="stack who"><b>${literal(m.name)}</b><small>${literal(m.email)}</small><small><span>Katılım</span> · ${when(m.created_at)} · <span>${m.projects} proje</span></small></span><span class="flex end">${
+  `<li class="list-row">${avatar(m)}<span class="row-main"><strong>${literal(m.name)}</strong><small>${literal(m.email)}</small><small><span>Katılım</span> · ${when(m.created_at)} · <span>${m.projects} startup</span></small></span>${
     m.admin
-      ? '<span class="tag">Yönetici</span>'
-      : (m.blocked ? '<span class="tag">Engelli</span>' : "") +
+      ? tag("Yönetici")
+      : (m.blocked ? tag("Engelli") : "") +
         btn(m.blocked ? "Engeli kaldır" : "Engelle", `press(this,store.block('${m.id}',${!m.blocked}),'${m.blocked ? "Engel kaldırıldı" : "Üye engellendi"}')`)
-  }</span></div>`;
+  }</li>`;
 const applicationRow = (a) =>
-  `<div class="panel stack"><div class="row author">${portrait(a.img)} ${memberLink(a.applicant_id, a.applicant)}<span class="tag">${adminStatus[a.status]}</span><small class="end">${when(a.created_at)}</small></div>${link("project/" + (sharedOffset + a.project_id), literal(a.project), "link")}</div>`;
+  `<li class="list-row">${avatar({ name: a.applicant, img: a.img })}<span class="row-main">${memberLink(a.applicant_id, a.applicant)}<small>${link("project/" + a.project_id, literal(a.project), "link")} · ${when(a.created_at)}</small></span>${tag(adminStatus[a.status])}</li>`;
 
 // Özet: seçilen dönemdeki yeni kayıtlar ve önceki eşit dönemle karşılaştırma.
 const adminRanges = {
@@ -59,9 +66,9 @@ const setRange = (range) => {
 };
 const adminCharts = [
   ["Yeni üyeler", ["members"]],
-  ["Yeni projeler", ["projects"]],
+  ["Yeni startup’lar", ["projects"]],
   ["Yeni başvurular", ["applications"]],
-  ["Topluluk paylaşımları", ["posts", "forum", "events"], "Yorumlar, proje günlüğü, forum ve etkinlikler"],
+  ["Topluluk paylaşımları", ["posts", "forum", "events"], "Yorumlar, güncellemeler, forum ve etkinlikler"],
 ];
 const total = (rows, kinds) => rows.reduce((sum, row) => sum + kinds.reduce((n, kind) => n + (row.counts[kind] || 0), 0), 0);
 function period(kinds) {
@@ -85,11 +92,11 @@ function chart([title, kinds, note]) {
   const { buckets, now, before } = period(kinds);
   const top = axisTop(Math.max(...buckets.map((b) => b.n)));
   const weekly = adminRanges[adminRange].step > 1;
-  return `<figure class="panel stack chart"><figcaption class="stack"><h3>${title}</h3><span><strong>${now}</strong> <small>Önceki dönem ${before}</small></span>${note ? `<small>${note}</small>` : ""}</figcaption>
+  return `<figure class="panel chart"><figcaption><h3>${title}</h3><span><strong>${now}</strong> <small>Önceki dönem ${before}</small></span>${note ? `<small>${note}</small>` : ""}</figcaption>
  <div class="plot" tabindex="0" role="group" aria-label="${title}" aria-describedby="chartHelp"><span class="scale" aria-hidden="true"><i>${top}</i><i>${top / 2}</i><i>0</i></span><div class="bars">${buckets
    .map((b) => `<span class="slot" data-n="${b.n}" data-from="${b.from}" data-to="${b.to}"><i style="height:${(b.n * 100) / top}%"></i></span>`)
    .join("")}</div><div class="tip" role="status" hidden></div>${now ? "" : '<p class="none">Bu dönemde kayıt yok.</p>'}</div>
- <div class="row ends" aria-hidden="true"><small>${when(buckets[0].from)}</small><small class="end">${when(buckets.at(-1).to)}</small></div>
+ <div class="ends" aria-hidden="true"><small>${when(buckets[0].from)}</small><small>${when(buckets.at(-1).to)}</small></div>
  <details><summary>Tablo olarak göster</summary><table><thead><tr><th>${weekly ? "Hafta" : "Gün"}</th><th>Sayı</th></tr></thead><tbody>${buckets
    .map((b) => `<tr><td>${span(b)}</td><td>${b.n}</td></tr>`)
    .reverse()
@@ -97,12 +104,12 @@ function chart([title, kinds, note]) {
 }
 function breakdown(title, rows) {
   const top = Math.max(1, ...rows.map(([, n]) => n));
-  return `<div class="panel stack"><h3>${title}</h3><dl class="shares">${rows
+  return `<div class="panel"><h3>${title}</h3><dl class="shares">${rows
     .map(([label, n]) => `<dt>${label}</dt><dd><i style="width:${(n * 100) / top}%"></i><b>${n}</b></dd>`)
     .join("")}</dl></div>`;
 }
 const tally = (names, key) =>
-  names.map((name) => [name, P.filter((q) => q[key] === name).length]).sort((a, b) => b[1] - a[1]);
+  names.map((name) => [name, shared.projects.filter((q) => q[key] === name).length]).sort((a, b) => b[1] - a[1]);
 
 // Grafikte fareyle, dokunarak veya ok tuşlarıyla gezinirken o günün sayısını göster.
 function pointAt(plot, slot) {
@@ -144,50 +151,38 @@ main.addEventListener("keydown", (e) => {
 function adminOverview() {
   const { stats: s, report } = shared.detail;
   const tile = (tab, count, kinds, note = "") =>
-    `<button class="panel stack stat" onclick="openTab('${tab}')"><span>${tab}</span><strong>${count}</strong>${report ? `<small>${adminRange} · +${period(kinds).now}</small>` : ""}${note ? `<small>${note}</small>` : ""}</button>`;
+    `<a class="card stat" href="${url(adminRoute(tab))}"><span>${adminTabs[tab]}</span><strong>${count}</strong>${report ? `<small>${adminRange} · +${period(kinds).now}</small>` : ""}${note ? `<small>${note}</small>` : ""}</a>`;
   const recent = collect(Object.keys(adminItems)).slice(0, 10);
   const statuses = Object.entries(adminStatus).map(([key, label]) => [label, report?.statuses[key] || 0]);
-  return `${report ? `<div class="flex ranges" role="group" aria-label="Dönem">${Object.keys(adminRanges).map((x) => `<button aria-pressed="${x === adminRange}" onclick="setRange('${x}')">${x}</button>`).join("")}</div>` : '<p class="notice">Grafikler için veritabanı güncellemesi bekleniyor.</p>'}
- <div class="stats">${tile("Üyeler", s.members, ["members"], `${s.blocked} engelli`)}${tile("Projeler", s.projects, ["projects"])}${tile("Başvurular", s.applications, ["applications"], `${s.pending} incelemede`)}${tile("Yorumlar", s.posts, ["posts"])}${tile("Forum", s.topics + s.answers, ["forum"], `${s.topics} konu · ${s.answers} yanıt`)}${tile("Etkinlikler", s.events, ["events"], `${s.coming_events} yaklaşan`)}</div>
+  return `${report ? `<div class="actions" role="group" aria-label="Dönem">${Object.keys(adminRanges).map((x) => `<button type="button" class="btn" aria-pressed="${x === adminRange}" onclick="setRange('${x}')">${x}</button>`).join("")}</div>` : '<p class="notice">Grafikler için veritabanı güncellemesi bekleniyor.</p>'}
+ <div class="stats">${tile("uyeler", s.members, ["members"], `${s.blocked} engelli`)}${tile("startuplar", s.projects, ["projects"])}${tile("basvurular", s.applications, ["applications"], `${s.pending} incelemede`)}${tile("yorumlar", s.posts, ["posts"])}${tile("forum", s.topics + s.answers, ["forum"], `${s.topics} konu · ${s.answers} yanıt`)}${tile("etkinlikler", s.events, ["events"], `${s.coming_events} yaklaşan`)}</div>
  ${report ? `<p class="sr" id="chartHelp">Günler arasında gezinmek için sol ve sağ ok tuşlarını kullan.</p><div class="charts">${adminCharts.map(chart).join("")}</div>
- <div class="charts three">${breakdown("Proje alanları", tally(categories, "cat"))}${breakdown("Proje aşamaları", tally(stages, "stage"))}${breakdown("Başvuru sonuçları", statuses)}</div>` : ""}
- <h3>Son eklenenler</h3>${recent.map(itemRow).join("") || empty("Henüz içerik yok.")}`;
+ <div class="charts three">${breakdown("Startup alanları", tally(categories, "cat"))}${breakdown("Startup aşamaları", tally(stages, "stage"))}${breakdown("Başvuru sonuçları", statuses)}</div>` : ""}
+ <h2>Son eklenenler</h2>${recent.map(itemRow).join("") || empty("Henüz içerik yok")}`;
 }
-function adminList() {
-  if (!loaded()) return loading;
-  if (filter === "Özet") return adminOverview();
+function adminResults() {
+  const tab = query("tab");
+  const matches = (...values) => values.some((v) => norm(v || "").includes(norm(query("q"))));
   let rows;
-  if (filter === "Üyeler") rows = detail("members").filter((m) => matches(m.name, m.email)).map(memberRow);
-  else if (filter === "Başvurular")
-    rows = detail("requests").filter((a) => matches(a.applicant, a.project)).map(applicationRow);
-  else rows = collect(adminContent[filter]).filter((x) => matches(x.title, x.text, x.author.name)).map(itemRow);
-  return `<b>${rows.length} sonuç</b>` + (rows.join("") || empty("Kayıt bulunamadı."));
+  if (tab === "uyeler") rows = detail("members").filter((m) => matches(m.name, m.email)).map(memberRow);
+  else if (tab === "basvurular") rows = detail("requests").filter((a) => matches(a.applicant, a.project)).map(applicationRow);
+  else rows = collect(adminContent[tab]).filter((x) => matches(x.title, x.text, x.author.name)).map(itemRow);
+  if (!rows.length) return filtered() ? noMatch() : empty("Henüz içerik yok");
+  return count(rows.length) + (adminContent[tab] ? `<div class="column">${rows.join("")}</div>` : `<ul class="list boxed">${rows.join("")}</ul>`);
 }
 const adminNotes = {
-  Üyeler: "Engellenen üye siteyi okuyabilir ama yeni bir şey yazamaz. Eski içeriği kalır, onu ayrıca silebilirsin.",
-  Projeler: "Proje silinince başvuruları, mesajları, yorumları ve çalışma alanı da kalıcı olarak silinir.",
-  Başvurular: "Başvuru metni ve mesajlar yalnızca başvuran ile proje sahibine açıktır, burada gösterilmez.",
+  uyeler: "Engellenen üye siteyi okuyabilir ama yeni bir şey yazamaz. Eski içeriği kalır, onu ayrıca silebilirsin.",
+  startuplar: "Startup silinince başvuruları, mesajları, yorumları ve çalışma alanı da kalıcı olarak silinir.",
+  basvurular: "Başvuru metni ve mesajlar yalnızca başvuran ile startup sahibine açıktır, burada gösterilmez.",
 };
 function adminPage() {
-  if (!shared.admin) return routes.missing();
-  if (!adminTabs.includes(filter)) {
-    filter = adminTabs[0];
-    adminQuery = "";
-  }
+  const tab = Object.hasOwn(adminTabs, query("tab")) ? query("tab") : "";
+  let content = loading;
+  if (loaded()) content = tab ? filterBar(searchField("Listede ara")) + results() : `<div class="column">${adminOverview()}</div>`;
   return (
-    head("Yönetim paneli") +
-    `<div class="flex filters">${adminTabs.map((x) => btn(x, `openTab('${x}')`, filter === x ? "on" : "")).join("")}</div>` +
-    (adminNotes[filter] ? `<p class="notice">${adminNotes[filter]}</p>` : "") +
-    (filter === "Özet"
-      ? ""
-      : `<label>Listede ara<input type="search" value="${esc(adminQuery)}" placeholder="Ara…" oninput="adminQuery=this.value;patchLive()"></label><br>`) +
-    `<div class="stack" data-live="admin">${adminList()}</div>`
+    pageHead("Yönetim paneli") +
+    tabs(Object.entries(adminTabs).map(([key, text]) => [adminRoute(key), text, key]), tab, "Yönetim bölümleri") +
+    (adminNotes[tab] ? `<p class="notice">${adminNotes[tab]}</p>` : "") +
+    content
   );
 }
-function openTab(tab, query = "") {
-  adminQuery = query;
-  choose(tab);
-  scrollTo(0, 0);
-}
-const openMember = (id) => openTab("Üyeler", detail("members").find((m) => m.id === id)?.email);
-liveRoutes.admin = adminPage;

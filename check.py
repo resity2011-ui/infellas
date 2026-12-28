@@ -1,215 +1,216 @@
-from playwright.sync_api import sync_playwright
-from test_browser import launch
+"""Üyelik gerektirmeyen her şeyi veritabanı olmadan dener: adresler, menü, filtreler, çeviri, okunurluk ve hata durumları.
+
+Supabase yanıtları burada taklit edilir; gerçek veritabanıyla yapılan testler *-test.py dosyalarındadır.
+"""
+import re
+import tempfile
+import threading
 from pathlib import Path
-with sync_playwright() as a:
- b=launch(a)
- t=b.new_page(viewport={"width":1360,"height":950},device_scale_factor=.55)
- t.on('pageerror',lambda e:print(e))
- t.goto(Path("index.html").absolute().as_uri())
- t.wait_for_selector('.arrival',state='attached',timeout=900)
- assert t.evaluate("document.querySelector('.character').getAnimations().length===0")
- assert t.evaluate("document.querySelector('header .logo img').src===document.querySelector('.lockup .complete').src")
- t.wait_for_function('!document.querySelector(\'.arrival\')',timeout=3000,polling=16)
- assert t.evaluate("document.querySelector('.character').getAnimations().some(a=>a.animationName==='drift')")
- assert not t.locator('img[src*="launch.svg"]').count()
- # Floopy is an inline SVG drawn by floopy.js, not an <img>.
- t.wait_for_selector('.art .character svg #shell[d]')
- assert t.evaluate("document.querySelector('.art .character svg').viewBox.baseVal.width===540")
- assert t.get_attribute('html','lang')=='en'
- t.click('header [data-lang=tr]'); t.wait_for_timeout(700)
- for w in [320,360,768,1280,1600]:
-  t.set_viewport_size(dict(width=w,height=850))
-  for r in 'home projects project/1 team job/2 forum topic/1 offers record/2 events create profile work alerts join login'.split():
-   t.evaluate("r=>{location.hash=r;route()}",r)
-   if t.evaluate("document.body.scrollWidth>innerWidth"):raise AssertionError((w,r))
- t.evaluate("location.hash='create'")
- t.fill('[name=name]','Proje Test')
- t.fill('[name=desc]','Açıklama')
- t.click('form button',timeout=2000)
- t.wait_for_url('**#project/6',timeout=2500)
- t.reload()
- assert 'Proje Test' in t.inner_text("main")
- print("OK")
 
- t.set_default_timeout(2500)
- def go(r):
-  t.evaluate("r=>{location.hash=r;route()}",r)
- def send(s,idx=0):
-  f=t.locator("form").nth(idx)
-  f.locator('[name=text]').fill(s)
-  f.locator('button').click()
-  t.wait_for_timeout(100)
-  assert s in t.inner_text('main')
- go('job/1')
- send('Katkı sunabilirim')
- send('Merhaba ekip')
- go('topic/1')
- send('Tasarım önerim')
- go('work')
- send('Yeni görev testi')
- go('record/3')
- t.get_by_text('Takvime ekle').click()
- go('work')
- assert 'Demo Day' in t.inner_text('main')
- go('join')
- t.fill('[name=name]','Ada')
- t.click('form button')
- t.wait_for_url('**#profile')
- t.get_by_text("Profili düzenle").click()
- t.locator('dialog button.primary').click()
- go('project/0')
- t.get_by_text("Yorum yap").click()
- send('Yeni yorum')
- go('home')
- t.set_viewport_size(dict(width=390,height=900))
- t.evaluate('toast.textContent=""')
- t.wait_for_timeout(350)
- t.screenshot(path='phone.png',full_page=True)
- t.click('.mobile')
- t.click('nav a[href="#projects"]')
- t.locator('.save').first.click()
- t.get_by_text('Kaydedilenler',exact=True).click()
- assert t.locator('.card').count()==1
- print('Flows OK')
- go('projects')
- t.fill('[name=query]','agro')
- t.select_option('[name=stage]','Fikir')
- assert 'Sonuç bulunamadı' in t.inner_text('main')
- t.select_option('[name=stage]','Prototip')
- t.select_option('[name=category]','Tarım')
- assert t.locator('.card').count()==1
- go('offers')
- t.get_by_text('Merkezler',exact=True).click()
- t.fill('[name=query]','ankara')
- assert t.locator('.card').count()==1
- go('team')
- t.get_by_text('Gelen başvurular',exact=True).click()
- t.get_by_text('Kabul et',exact=True).first.click()
- go('job/1')
- assert 'Kabul edildi' in t.inner_text('main')
- t.get_by_text('Başvuruyu geri çek').click()
- assert 'Başvuru gönder' in t.inner_text('main')
- go('record/4')
- t.get_by_text('Etkinliğe katıl (demo)').click()
- go('work')
- assert 'Mentorla tanış' in t.inner_text('main')
- go('alerts')
- t.get_by_text('Tümünü okundu işaretle').click()
- assert 'Okundu işaretle' not in t.inner_text('main')
- go('profile')
- t.get_by_text('Profili düzenle').click()
- t.fill('[name=bio]','<b>Deneme</b>')
- t.locator('dialog button.primary').click()
- t.reload()
- assert '<b>Deneme</b>' in t.inner_text('main')
- for invalid in ['{','{}','{"profile":null}']:
-  t.evaluate("d=>localStorage.setItem('infounder-v1',d)",invalid)
-  t.reload()
-  assert 'Deniz Yılmaz' in t.inner_text('main')
- print('Revision OK')
+from playwright.sync_api import expect, sync_playwright
 
- go('home')
- t.focus('#menuButton')
- t.keyboard.press('Enter')
- assert t.get_attribute('#menuButton','aria-expanded')=='true'
- t.keyboard.press('Escape')
- assert t.get_attribute('#menuButton','aria-expanded')=='false'
- go('create')
- t.click('form button')
- assert t.inner_text('.error')
- go('forum')
- t.get_by_text('Tartışma başlat').click()
- t.fill('[name=name]','Yeni soru')
- t.fill('[name=desc]','Nasıl?')
- t.fill('[name=tags]','demo')
- t.locator('dialog button.primary').click()
- t.wait_for_url('**#topic/2')
- t.get_by_text('Oy ver').click()
- t.get_by_text('Çözüldü olarak işaretle').click()
- assert 'Çözüldü ✓' in t.inner_text('main')
- print('Keyboard and forum OK')
- go('profile')
- before=t.evaluate("localStorage.getItem('infounder-v1')")
- for theme in ['mint','purple','cobalt']:
-  t.check('[value="'+theme+'"]')
-  t.reload()
-  assert t.get_attribute('html','data-theme')==theme
-  assert t.is_checked('[value="'+theme+'"]')
-  assert t.evaluate("localStorage.getItem('infounder-v1')")==before
- t.emulate_media(reduced_motion="reduce")
- go('home')
- assert not t.locator('.fields').count() and 'Proje alanları' not in t.inner_text('main')
- t.click('.pitch a[href="#projects"]')
- t.wait_for_url('**#projects')
- t.select_option('[name=category]','Eğitim')
- assert t.locator('.project').count()==1
- go('projects/1')
- t.wait_for_url('**#projects/1')
- assert t.input_value('[name=category]')=='Eğitim'
- t.locator('.project .byline button').first.click()
- assert t.input_value('[name=category]')=='Eğitim'
- assert t.locator('.project').count()==1
- t.go_back()
- t.wait_for_url('**#projects')
- t.go_forward()
- t.wait_for_url('**#projects/1')
- assert t.input_value('[name=category]')=='Eğitim'
- print('Themes, filters and history OK')
+from build import PAGES, build, server
+from test_browser import launch
 
- url=Path('index.html').absolute().as_uri()
- t.emulate_media(reduced_motion='no-preference')
- t.goto(url+'#home')
- t.reload()
- for width in [360,1360]:
-  t.set_viewport_size(dict(width=width,height=950))
-  t.reload()
-  t.wait_for_selector('.lockup',state='attached',timeout=900)
-  t.evaluate('document.fonts.ready.then(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(()=>r()))))')
-  size=t.evaluate('[document.body.scrollWidth,document.body.scrollHeight]')
-  t.keyboard.press('Escape')
-  assert t.locator('.arrival').count()==1
-  t.set_viewport_size(dict(width=width+12,height=950))
-  t.wait_for_function("getComputedStyle(document.querySelector('.lockup')).overflow==='hidden'")
-  assert t.is_visible('.lockup .complete')
-  delta=t.evaluate("""()=>{
-    const el=document.querySelector('.lockup')
-    for(const a of el.getAnimations({subtree:true}))a.currentTime=2610
-    const diff=(a,b)=>Math.max(...['left','top','width','height'].map(k=>Math.abs(a[k]-b[k])))
-    const target=document.querySelector('header .logo')
-    return Math.max(diff(target.getBoundingClientRect(),el.getBoundingClientRect()),
-      diff(target.querySelector('img').getBoundingClientRect(),el.querySelector('.complete').getBoundingClientRect()))
-  }""")
-  assert delta<0.1,delta
-  t.wait_for_function('!document.querySelector(\'.arrival\')',timeout=3000,polling=16)
-  t.set_viewport_size(dict(width=width,height=950))
-  # Landing heights are recalculated by a ResizeObserver one frame after the resize.
-  t.wait_for_function('s=>document.body.scrollWidth===s[0]&&document.body.scrollHeight===s[1]',arg=size)
-  assert t.locator('.logo img').evaluate('el=>getComputedStyle(el).opacity')=='1'
- t.set_viewport_size(dict(width=1360,height=950))
- t.wait_for_timeout(300)
- t.screenshot(path='preview.png')
- t.click('nav a[href="#projects"]')
- t.wait_for_url('**#projects')
- t.wait_for_timeout(250)
- assert t.evaluate("Math.abs(parseFloat(getComputedStyle(nav,'::after').width)-nav.querySelector('.active').offsetWidth+20)<2")
- t.click('.save >> nth=0')
- assert t.is_visible('#toast')
- t.click('nav a[href="#home"]')
- t.wait_for_url('**#home')
- assert not t.locator('.arrival').count()
- t.emulate_media(reduced_motion='reduce')
- t.reload()
- assert not t.locator('.arrival').count()
- assert t.evaluate("document.querySelector('.character').getAnimations().length===0")
- go('forum')
- t.get_by_text('Tartışma başlat').click()
- assert t.evaluate("document.getAnimations().length===0"),t.evaluate("document.getAnimations().map(a=>[a.effect.target.tagName,a.transitionProperty])")
- t.keyboard.press('Escape')
- assert not t.is_visible('dialog')
- static=b.new_page(java_script_enabled=False,viewport=dict(width=360,height=800))
- static.goto(url)
- static.click('nav a[href="#team"]')
- static.locator('summary').first.click()
- assert static.is_visible('details[open]')
- assert static.evaluate('document.body.scrollWidth<=innerWidth')
- print('Motion and static preview OK')
+WIDTHS = [320, 375, 768, 1024, 1440]
+ROUTES = ["", *(path + "/" for path in PAGES), "yok/"]
+AUTHOR = {"name": "Deneme Üyesi", "img": ""}
+PROJECT = {
+    "id": 12, "name": "Deneme Startup", "desc": "Uzun bir açıklama. " * 12, "cat": "Eğitim", "stage": "MVP", "mode": "Uzaktan",
+    "role": "Web geliştiricisi", "skill": "React", "img": "", "url": "https://example.com", "owner_id": "x", "owner": AUTHOR,
+    "created_at": "2026-12-01T10:00:00Z",
+}
+TOPIC = {
+    "id": 5, "name": "Deneme konusu", "desc": "Soru", "cat": "Finans", "kind": "Soru", "tags": "mvp", "votes": 2, "solved": True,
+    "author_id": "x", "author": AUTHOR, "answers": [{"count": 1}], "created_at": "2026-12-01T10:00:00Z",
+}
+EVENT = {"id": 3, "name": "Deneme etkinliği", "desc": "Tanışma", "day": "2099-01-10", "place": "Ankara", "url": "", "joined": 1, "author_id": "x", "author": AUTHOR}
+ROWS = {"projects": [PROJECT], "topics": [TOPIC], "events": [EVENT]}
+
+# Metnin arkasındaki ilk dolu zemine göre kontrast oranı (WCAG AA: 4,5; büyük yazıda 3).
+CONTRAST = """() => {
+  const canvas = Object.assign(document.createElement("canvas"), { width: 1, height: 1 }).getContext("2d", { willReadFrequently: true });
+  const rgb = (c) => { canvas.clearRect(0, 0, 1, 1); canvas.fillStyle = c; canvas.fillRect(0, 0, 1, 1); return [...canvas.getImageData(0, 0, 1, 1).data]; };
+  const light = (c) => c.slice(0, 3).map((v) => (v /= 255) <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4).reduce((s, v, i) => s + v * [0.2126, 0.7152, 0.0722][i], 0);
+  const bad = [];
+  for (const el of document.querySelectorAll("body *")) {
+    if (![...el.childNodes].some((n) => n.nodeType === 3 && n.data.trim()) || !el.checkVisibility({ visibilityProperty: true }) || el.closest("script,noscript,.sr,.skip")) continue;
+    let back = el, color;
+    while (back && (color = rgb(getComputedStyle(back).backgroundColor))[3] < 255) back = back.parentElement;
+    const style = getComputedStyle(el), [a, b] = [light(rgb(style.color)), light(back ? color : [255, 255, 255])];
+    const ratio = (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05), size = parseFloat(style.fontSize);
+    if (ratio < (size >= 24 || (size >= 18.66 && style.fontWeight >= 700) ? 3 : 4.5)) bad.push([el.className, el.textContent.trim().slice(0, 30), ratio.toFixed(2)]);
+  }
+  return bad;
+}"""
+LEFT = """() => {
+  const copy = document.body.cloneNode(true);
+  copy.querySelectorAll("[translate=no],script,noscript,.language").forEach((x) => x.remove());
+  const labels = [...copy.querySelectorAll("*")].flatMap((e) => ["aria-label", "alt", "placeholder"].map((k) => e.getAttribute(k) || ""));
+  return [copy.textContent, ...labels].join(" ").replace(/TÜBİTAK|İTÜ Çekirdek|ODTÜ TEKNOKENT/g, "").match(/[^\\s]*[çğışöüÇĞİŞÖÜ][^\\s]*/g) || [];
+}"""
+
+
+def serve(base):
+    """Siteyi GitHub Pages'taki gibi `base` yolunda yayınla."""
+    folder = Path(tempfile.mkdtemp())
+    build(folder / base.strip("/"), base)
+    local = server(folder, fallback=base.strip("/") + "/404.html")
+    threading.Thread(target=local.serve_forever, daemon=True).start()
+    return f"http://127.0.0.1:{local.server_port}{base}"
+
+
+def mock(page, rows=ROWS):
+    def answer(route):
+        table = re.search(r"/rest/v1/(\w+)", route.request.url)
+        if table:
+            route.fulfill(json=rows.get(table[1], []))
+        else:
+            route.fulfill(json={"external": {"google": True, "github": True}})
+
+    page.unroute("**/*.supabase.co/**")
+    page.route("**/*.supabase.co/**", answer)
+
+
+site = serve("/infellas/")
+with sync_playwright() as play:
+    browser = launch(play)
+    page = browser.new_page(locale="tr-TR", viewport=dict(width=1280, height=850))
+    page.set_default_timeout(5000)
+    errors = []
+    page.on("pageerror", lambda e: errors.append(str(e)))
+    main = page.locator("main")
+    ready = lambda: page.wait_for_function("status === 'ready' && methods && loaded()")
+
+    # İçerik yokken ana sayfa boş veya "Yükleniyor" kalmaz.
+    mock(page, {})
+    page.goto(site)
+    ready()
+    expect(page.locator("h1")).to_have_text("Startup’ın için fırsat, ekip ve geri bildirim bul")
+    assert "Yükleniyor" not in main.inner_text() and main.locator("section").count() == 2
+    mock(page)
+    print("Boş ana sayfa OK")
+
+    # Her adres doğrudan açılır; kendi başlığı ve paylaşım bilgisi vardır.
+    for path, (title, description) in PAGES.items():
+        response = page.goto(site + path + "/")
+        text = response.text()
+        assert response.status == 200 and f"<title>{title} · Infellas</title>" in text, path
+        assert 'property="og:title"' in text and description in text, path
+        ready()
+        private = path in ("startuplar/yeni", "profil", "ayarlar", "calisma-alani", "bildirimler", "yonetim")
+        expect(page.locator("h1")).to_have_text("Infellas’a giriş yap" if private or path == "giris" else title)
+        assert page.locator("h1").count() == 1
+    for path, heading in (("startuplar/12/", "Deneme Startup"), ("ekip/12/", "Web geliştiricisi"), ("forum/5/", "Deneme konusu")):
+        page.goto(site + path)
+        expect(page.locator("h1")).to_have_text(heading)
+        assert heading in page.title()
+    # Sunucudaki sayfa listesi ile tarayıcıdaki adresler aynı olmalı.
+    assert set(page.evaluate("Object.values(paths)")) | {"firsatlar/" + o for o in page.evaluate("offers.map(o => o.id)")} == {"", *PAGES}
+    print("Adresler ve başlıklar OK")
+
+    # Eski # bağlantıları yeni adrese gider.
+    for old, new in (("#projects", "startuplar/"), ("#project/1012", "startuplar/12/"), ("#topic/1005", "forum/5/"), ("#record/0", "firsatlar/teknofest/"), ("#record/3", "firsatlar/"), ("#join", "giris/"), ("#work", "calisma-alani/")):
+        page.goto("about:blank")
+        page.goto(site + old)
+        ready()
+        assert page.url == site + new, (old, page.url)
+    page.goto(site + "tr.html#offers")
+    page.wait_for_url(site + "firsatlar/")
+    print("Eski bağlantılar OK")
+
+    # Filtreler adreste durur; geri tuşu ve paylaşım aynı sonucu açar.
+    page.goto(site + "firsatlar/")
+    page.locator(".tabs").get_by_text("Merkezler").click()
+    page.fill("[name=q]", "ankra")
+    expect(main.locator(".card")).to_have_count(1)
+    expect(main.locator(".card")).to_contain_text("ODTÜ TEKNOKENT")
+    main.locator(".card").click()
+    page.wait_for_url(site + "firsatlar/odtu-teknokent/")
+    page.go_back()
+    expect(page.locator("[name=q]")).to_have_value("ankra")
+    expect(main.locator(".card")).to_have_count(1)
+    page.get_by_text("Filtreleri temizle").click()
+    expect(main.locator(".card")).to_have_count(2)
+    page.goto(site + "startuplar/?alan=Tar%C4%B1m")
+    expect(main).to_contain_text("Sonuç bulunamadı")
+    page.select_option("[name=alan]", "Eğitim")
+    expect(main.locator(".card")).to_have_count(1)
+    print("Filtreler OK")
+
+    # Menü yalnızca klavyeyle kullanılabilir.
+    page.set_viewport_size(dict(width=375, height=800))
+    page.goto(site)
+    ready()
+    expect(page.locator("#nav")).to_be_hidden()
+    page.focus("#menuButton")
+    page.keyboard.press("Enter")
+    expect(page.locator("#menuButton")).to_have_attribute("aria-expanded", "true")
+    expect(page.locator("#nav")).to_be_visible()
+    page.keyboard.press("Escape")
+    expect(page.locator("#nav")).to_be_hidden()
+    assert page.evaluate("document.activeElement.id") == "menuButton"
+    page.keyboard.press("Enter")
+    page.locator("#nav").get_by_text("Forum").click()
+    page.wait_for_url(site + "forum/")
+    expect(page.locator("#nav")).to_be_hidden()
+    expect(page.locator("#nav [aria-current=page]")).to_have_text("Forum")
+    print("Menü OK")
+
+    # Taşma, kontrast ve çeviri: her sayfa, her genişlik, iki dil.
+    for language in ("tr", "en"):
+        page.evaluate("l => localStorage.setItem('infounder-locale', l)", language)
+        page.goto(site)
+        ready()
+        for path in [*ROUTES, "startuplar/12/", "ekip/12/", "forum/5/"]:
+            page.evaluate("p => { history.pushState({}, '', p); openPage(); }", site + path)
+            ready()
+            for width in WIDTHS:
+                page.set_viewport_size(dict(width=width, height=800))
+                assert page.evaluate("document.documentElement.scrollWidth <= innerWidth"), (path, width, language)
+            bad = page.evaluate(CONTRAST)
+            assert not bad, (path, bad)
+            if language == "en":
+                assert not page.evaluate(LEFT), (path, page.evaluate(LEFT))
+    page.goto(site)
+    assert "Opportunities" in page.title()
+    page.locator(".site-header [data-lang=tr]").click()
+    expect(page.locator("html")).to_have_attribute("lang", "tr")
+    expect(page.locator("h1")).to_contain_text("Startup’ın için")
+    print("Yerleşim, kontrast ve çeviri OK")
+
+    # Sunucuya ulaşılamazsa hata ve tekrar dene düğmesi görünür; içerik geri gelir.
+    page.unroute("**/*.supabase.co/**")
+    page.route("**/*.supabase.co/**", lambda r: r.abort())
+    page.goto(site + "startuplar/")
+    expect(page.get_by_role("alert")).to_contain_text("Veriler yüklenemedi", timeout=20000)
+    mock(page)
+    page.get_by_role("button", name="Tekrar dene").click()
+    expect(main.locator(".card")).to_have_count(1)
+    # Yanıt hiç gelmezse 10 saniye sonra aynı hata görünür.
+    page.clock.install()
+    held = []
+    hold = lambda r: held.append(r)
+    page.route("**/rest/v1/**", hold)
+    page.goto(site + "forum/")
+    expect(main).to_contain_text("Yükleniyor…")
+    page.clock.fast_forward(11000)
+    expect(page.get_by_role("alert")).to_contain_text("Veriler yüklenemedi")
+    page.unroute("**/rest/v1/**", hold)
+    for request in held:
+        request.abort()
+    page.get_by_role("button", name="Tekrar dene").click()
+    expect(main.locator(".list-row")).to_have_count(1)
+    # Eski renk tercihi ve veri kopyaları silinir, eski demo kaydına dokunulmaz.
+    page.evaluate("for (const k of ['infounder-theme', 'infellas-account', 'infellas-shared-v1:x', 'infounder-v1']) localStorage.setItem(k, 'x')")
+    page.reload()
+    assert page.evaluate("Object.keys(localStorage).sort()") == ["infounder-locale", "infounder-v1"]
+    print("Hata durumu ve eski kayıtlar OK")
+
+    # Gizlilik sayfası.
+    for width in (320, 1280):
+        page.set_viewport_size(dict(width=width, height=800))
+        page.goto(site + "privacy.html")
+        assert page.evaluate("document.documentElement.scrollWidth <= innerWidth") and not page.evaluate(CONTRAST)
+    assert not errors, errors
+    browser.close()
