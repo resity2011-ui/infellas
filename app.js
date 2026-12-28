@@ -647,7 +647,7 @@ function auth(join) {
       ? field("email", "E-posta", "", "email") +
         field("password", "Şifre (en az 8 karakter)", "", "password")
       : field("email", "Örnek e-posta", "deniz@example.com", "email"));
-  return `<div class="panel stack" style="max-width:510px;margin:auto">${head(join ? "Ücretsiz katıl" : "Giriş yap")}<p>${intro}</p>${methods.email ? form(fields, join ? "Katıl" : "Giriş yap", "login") : ""}${methods.google ? btn(googleMark + " Google ile devam et", "googleLogin(this)") : ""}${db ? link(join ? "login" : "join", join ? "Hesabın var mı? Giriş yap" : "Hesabın yok mu? Ücretsiz katıl", "link") : ""}</div>`;
+  return `<div class="panel stack" style="max-width:510px;margin:auto">${head(join ? "Ücretsiz katıl" : "Giriş yap")}<p>${intro}</p>${methods.email ? form(fields, join ? "Katıl" : "Giriş yap", "login") : ""}${methods.google ? btn(googleMark + " Google ile devam et", "googleLogin(this)") : ""}${db ? link(join ? "login" : "join", join ? "Hesabın var mı? Giriş yap" : "Hesabın yok mu? Ücretsiz katıl", "link") + '<a class="link" href="privacy.html">Gizlilik politikası</a>' : ""}</div>`;
 }
 let methods = { google: false, email: true };
 const googleMark =
