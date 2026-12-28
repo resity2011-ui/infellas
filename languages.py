@@ -1,8 +1,9 @@
 from playwright.sync_api import sync_playwright
+from test_browser import launch
 from pathlib import Path
 import re
 with sync_playwright() as api:
- b=api.chromium.launch(channel="msedge")
+ b=launch(api)
  t=b.new_page(viewport=dict(width=1360,height=920),device_scale_factor=.6,reduced_motion='reduce')
  errors=[]
  t.on('pageerror',lambda e:errors.append(str(e)))
@@ -91,8 +92,15 @@ with sync_playwright() as api:
  touch=b.new_page(has_touch=True,viewport=dict(width=375,height=810))
  touch.goto(Path('index.html').absolute().as_uri()+'#projects')
  touch.evaluate("location.hash='home'")
- touch.tap('.mascot')
- assert touch.locator('.lift').count()==1
+ # Wait for the mascot to settle, then hold and release a real touch.
+ touch.wait_for_selector('.mascot #shell[d]')
+ touch.wait_for_timeout(300)
+ box=touch.locator('.mascot').bounding_box()
+ cdp=touch.context.new_cdp_session(touch)
+ cdp.send('Input.dispatchTouchEvent',dict(type='touchStart',touchPoints=[dict(x=box['x']+box['width']/2,y=box['y']+box['height']/2)]))
+ touch.wait_for_selector('.art.lift')
+ cdp.send('Input.dispatchTouchEvent',dict(type='touchEnd',touchPoints=[]))
+ touch.wait_for_selector('.art[data-reaction=joy]:not(.lift)')
  assert 'pan-y' in touch.locator('.mascot').evaluate('el=>getComputedStyle(el).touchAction')
  assert not errors
  print('Languages and mascot OK')
