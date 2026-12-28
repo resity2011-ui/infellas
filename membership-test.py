@@ -11,6 +11,8 @@ from pathlib import Path
 
 from playwright.sync_api import expect, sync_playwright
 
+from test_browser import launch
+
 API = os.environ.get("SUPABASE_URL", "http://127.0.0.1:54321")
 KEY = os.environ["SUPABASE_KEY"]
 CONFIG = f'const config = {{ url: "{API}", key: "{KEY}" }};'
@@ -58,7 +60,7 @@ def api(page, script, arg=None):
 
 
 with sync_playwright() as play:
-    browser = play.chromium.launch(channel=os.environ.get("BROWSER_CHANNEL"))
+    browser = launch(play)
     owner, member, guest = (visitor(browser) for _ in range(3))
     title = f"Ortak {run}"
 

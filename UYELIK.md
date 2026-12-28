@@ -10,7 +10,7 @@ Site statiktir; üyelik, ortak projeler ve başvurular Supabase üzerinde durur.
 2. SQL Editor'de `supabase/migrations/20261228000000_membership.sql` dosyasının tamamını bir kez çalıştır.
 3. Authentication ayarlarında e-posta sağlayıcısının **Confirm email** seçeneğini kapat, en kısa şifreyi 8 karakter yap. Supabase'in kendi e-posta servisi yalnızca proje ekibine gönderim yapar. Siteyi herkese açmadan önce özel SMTP bağlayıp bu seçeneği yeniden aç.
 4. Proje adresini ve **publishable** anahtarı `config.js` içine yaz. Bu anahtar herkese açık olabilir; `secret` veya `service_role` anahtarını asla ekleme.
-5. Siteyi GitHub Pages ile yayınla (Settings > Pages).
+5. Siteyi [README](README.md#yayınlama) içindeki adımlarla yayınla.
 
 ## Şu an ortak olan ve olmayan veriler
 

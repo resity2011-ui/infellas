@@ -5,7 +5,7 @@ Infellas, girişimcilerin projelerini paylaşabildiği, ekip arkadaşı arayabil
 ## Bu bir demodur
 
 - Projeler, kişiler, yorumlar ve etkinlik tarihleri örnek veridir. TEKNOFEST ve TÜBİTAK gibi gerçek kurumların güncel koşulları kendi sitelerinden kontrol edilmelidir.
-- Sunucu, veritabanı ve gerçek üyelik yoktur. Giriş şifre istemez, e-posta gönderilmez.
+- `config.js` boşken sunucu, veritabanı ve gerçek üyelik yoktur. Giriş şifre istemez, e-posta gönderilmez. Gerçek üyeliği açmak için [UYELIK.md](UYELIK.md) adımlarını izle.
 - Eklediğin her şey yalnızca kullandığın tarayıcıda (`localStorage`) saklanır. Başka kullanıcılar göremez, tarayıcı verilerini silersen kaybolur.
 - "Yapay zekâ asistanı" hazır öneriler gösterir, canlı bir yapay zekâya bağlı değildir.
 
@@ -92,6 +92,8 @@ Pages açıldıktan sonra `main` dalına gelen her değişiklik otomatik yayınl
 | `index.html` | Ana giriş sayfası |
 | `tr.html` | JavaScript kapalıyken gösterilen Türkçe sayfa |
 | `app.js` | Sayfalar, örnek veriler ve etkileşimler |
+| `config.js`, `store.js` | Supabase bağlantısı ve ortak veri |
+| `supabase/` | Veritabanı şeması ve erişim kuralları |
 | `locale.js` | Türkçe ve İngilizce geçişi |
 | `floopy.js` | Maskot Floopy |
 | `style.css` | Görünüm |
