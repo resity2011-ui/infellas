@@ -6,6 +6,8 @@ const db =
     : null;
 const sharedOffset = 1000; // Örnek projelerin sıra numaralarıyla çakışmayan adresler
 const profileKeys = ["name", "bio", "skill", "area", "hours", "exp", "github", "linkedin", "img"];
+// Başvuruda iki tarafın birbirine gösterilen profil alanları
+const contactKeys = "name, bio, skill, area, exp, hours, github, linkedin";
 const decisions = { accepted: "Kabul edildi", rejected: "Reddedildi" };
 const failures = {
   invalid_credentials: "E-posta veya şifre hatalı.",
@@ -17,6 +19,7 @@ const failures = {
   over_request_rate_limit: "Çok fazla deneme yapıldı. Biraz sonra tekrar dene.",
   23505: "Bu projeye zaten başvurdun.",
   42501: "Bu işlem için yetkin yok.",
+  PT429: "En fazla 10 proje açabilirsin.",
 };
 function unwrap({ data, error }) {
   if (error)
@@ -36,7 +39,7 @@ const store = {
       user
         ? db
             .from("applications")
-            .select("*, applicant:profiles(name, skill)")
+            .select(`*, applicant:profiles(${contactKeys}), project:projects(owner:profiles(${contactKeys}))`)
             .order("id")
             .then(unwrap)
         : [],
@@ -52,6 +55,7 @@ const store = {
         mine,
         status: own?.text,
         decision: decisions[own?.status],
+        contact: own?.status === "accepted" ? own.project.owner : null,
         applications: mine ? applications.filter((a) => a.project_id === row.id) : [],
       };
     });

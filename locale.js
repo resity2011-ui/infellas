@@ -51,6 +51,19 @@ const english = new Map(
     "Giriş tamamlanamadı. Tekrar dene.":
       "Sign-in didn’t finish. Try again.",
     Belirtilmedi: "Not specified",
+    "Yükleniyor…": "Loading…",
+    "Sayfa bulunamadı": "Page not found",
+    "Bu bağlantı hatalı olabilir veya içerik kaldırılmış olabilir.":
+      "The link may be wrong, or the content may have been removed.",
+    "Giriş yöntemleri yüklenemedi. Bağlantını kontrol edip sayfayı yenile.":
+      "Sign-in options couldn’t be loaded. Check your connection and refresh the page.",
+    "En fazla 10 proje açabilirsin.": "You can create up to 10 startups.",
+    İletişim: "Contact",
+    "Bu üye henüz GitHub veya LinkedIn bağlantısı eklemedi.":
+      "This member hasn’t added a GitHub or LinkedIn link yet.",
+    "Kabulden sonra sana ulaşılabilmesi için profiline GitHub veya LinkedIn ekle.":
+      "Add GitHub or LinkedIn to your profile so you can be reached once an application is accepted.",
+    "Profilimi aç": "Open my profile",
     "Demo ilan":
       "Demo listing",
     "Başvuru alınmıyor.":
@@ -77,7 +90,6 @@ const english = new Map(
     "Giriş yap": "Log in",
     "Ücretsiz katıl": "Join for free",
     "Girişimcilik topluluğu": "Founder community",
-    "Web demosu": "Web demo",
     "Fikrini projeye,": "Launch your startup.",
     projeni: "Build",
     "ekibe dönüştür.": "your team.",
@@ -433,7 +445,6 @@ const english = new Map(
     "Bağlantı http:// veya https:// ile başlamalı.":
       "The URL must start with http:// or https://.",
     "Girdiğin değeri kontrol et.": "Check your entry.",
-    "Demo önizlemesi": "Demo preview",
     "Formlar, filtreler ve kayıt işlemleri için JavaScript gerekir.":
       "Enable JavaScript to use forms, filters and saved items.",
     "Toprak nemine göre sulama zamanını belirle.":
@@ -445,8 +456,8 @@ const english = new Map(
     "Güncel başvuru koşullarını resmî kaynaklardan incele.":
       "Check official sources for current application requirements.",
     "Başa dön": "Back to top",
-    "Infellas’ta girişim projelerini keşfet, ekibini kur, yarışmaları ve kuluçka merkezlerini incele. Türkçe topluluk platformu demosu.":
-      "Discover startups, build your team and explore competitions and incubators on Infellas. Founder community demo.",
+    "Infellas’ta girişim projelerini keşfet, ekibini kur, yarışmaları ve kuluçka merkezlerini incele. Türkçe topluluk platformu.":
+      "Discover startups, build your team and explore competitions and incubators on Infellas. Founder community.",
     "Dil seç": "Choose language",
     İngilizce: "English",
     Türkçe: "Turkish",
@@ -458,7 +469,8 @@ const originalLabels = new Map([...english].map(([k, v]) => [v, k]));
 
 let language = "en";
 try {
-  if (localStorage.getItem("infounder-locale") === "tr") language = "tr";
+  const saved = localStorage.getItem("infounder-locale");
+  if ((saved || navigator.language).startsWith("tr")) language = "tr";
 } catch {}
 document.documentElement.lang = language;
 const trKey = (s) => originalLabels.get(s) || s;
