@@ -2,6 +2,15 @@
 <html lang="tr">
   <head>
     <meta charset="utf-8" />
+    <script>
+      // The full app lives in index.html; this page is the no-JavaScript version.
+      try {
+        localStorage.setItem("infounder-locale", "tr");
+        location.replace("index.html" + location.search + location.hash);
+      } catch {
+        // Storage is blocked, so index.html would open in English. Stay here.
+      }
+    </script>
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Infellas · Girişimcilik topluluğu</title>
     <meta
