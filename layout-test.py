@@ -1,8 +1,9 @@
 from pathlib import Path
 from playwright.sync_api import sync_playwright
+from test_browser import launch
 
 with sync_playwright() as api:
-    browser = api.chromium.launch(channel="msedge")
+    browser = launch(api)
     page = browser.new_page(reduced_motion="reduce")
     errors = []
     page.on("pageerror", lambda e: errors.append(str(e)))

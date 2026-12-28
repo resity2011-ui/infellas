@@ -1,7 +1,8 @@
 from playwright.sync_api import sync_playwright
+from test_browser import launch
 from pathlib import Path
 with sync_playwright() as a:
- b=a.chromium.launch(channel="msedge")
+ b=launch(a)
  t=b.new_page(viewport={"width":1360,"height":950},device_scale_factor=.55)
  t.on('pageerror',lambda e:print(e))
  t.goto(Path("index.html").absolute().as_uri())
@@ -11,7 +12,9 @@ with sync_playwright() as a:
  t.wait_for_function('!document.querySelector(\'.arrival\')',timeout=3000,polling=16)
  assert t.evaluate("document.querySelector('.character').getAnimations().some(a=>a.animationName==='drift')")
  assert not t.locator('img[src*="launch.svg"]').count()
- assert t.evaluate("document.querySelector('.art img').naturalWidth===540")
+ # Floopy is an inline SVG drawn by floopy.js, not an <img>.
+ t.wait_for_selector('.art .character svg #shell[d]')
+ assert t.evaluate("document.querySelector('.art .character svg').viewBox.baseVal.width===540")
  assert t.get_attribute('html','lang')=='en'
  t.click('header [data-lang=tr]'); t.wait_for_timeout(700)
  for w in [320,360,768,1280,1600]:
@@ -161,6 +164,7 @@ with sync_playwright() as a:
   t.set_viewport_size(dict(width=width,height=950))
   t.reload()
   t.wait_for_selector('.lockup',state='attached',timeout=900)
+  t.evaluate('document.fonts.ready.then(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(()=>r()))))')
   size=t.evaluate('[document.body.scrollWidth,document.body.scrollHeight]')
   t.keyboard.press('Escape')
   assert t.locator('.arrival').count()==1
@@ -178,7 +182,8 @@ with sync_playwright() as a:
   assert delta<0.1,delta
   t.wait_for_function('!document.querySelector(\'.arrival\')',timeout=3000,polling=16)
   t.set_viewport_size(dict(width=width,height=950))
-  assert size==t.evaluate('[document.body.scrollWidth,document.body.scrollHeight]')
+  # Landing heights are recalculated by a ResizeObserver one frame after the resize.
+  t.wait_for_function('s=>document.body.scrollWidth===s[0]&&document.body.scrollHeight===s[1]',arg=size)
   assert t.locator('.logo img').evaluate('el=>getComputedStyle(el).opacity')=='1'
  t.set_viewport_size(dict(width=1360,height=950))
  t.wait_for_timeout(300)

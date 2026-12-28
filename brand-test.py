@@ -1,8 +1,9 @@
 from pathlib import Path
 from playwright.sync_api import sync_playwright
+from test_browser import launch
 url=Path("index.html").absolute().as_uri()
 with sync_playwright() as api:
- b=api.chromium.launch(channel="msedge")
+ b=launch(api)
  t=b.new_page(viewport={'width':1210,'height':840},device_scale_factor=.75)
  t.goto(url)
  t.wait_for_timeout(1390)
