@@ -262,10 +262,51 @@ const grid = (arr) =>
   `<div class="grid">${arr.join("") || (page === "profile" ? empty(filter === "Projelerim" ? "Henüz proje oluşturmadın." : filter === "Takip ettiklerim" ? "Henüz bir projeyi takip etmiyorsun." : "Henüz proje kaydetmedin.") : empty())}</div>`;
 const more = (url) => link(url, "Tümünü gör " + icon("arrow-right"), "link");
 const section = (t, u, c) => `<section>${head(t, more(u))}${c}</section>`;
+// Optik form: her seçim, içi doldurulan bir yuvarlaktır.
+const letter = (i) => `<i aria-hidden="true" translate="no">${"ABCDEFGH"[i]}</i>`;
+const bubble = (text, i, on, action) =>
+  `<button type="button" class="bubble" aria-pressed="${on}" onclick="${action}">${letter(i)}<span>${text}</span></button>`;
+const answers = { category: "Tümü", stage: "Tümü" };
+let goal = "projects", carry = false;
+const goals = { projects: "Projeleri keşfet", team: "Ekip bul", create: "Proje oluştur", offers: "Fırsatlar" };
+// Seçili yanıta yeniden basmak işareti kaldırır.
+const question = (key, label, options) =>
+  `<div class="question" role="group" aria-label="${label}" data-key="${key}"><b>${label}</b><div class="options">${options
+    .map((x, i) => bubble(x, i, answers[key] === x, `answerWith(this,'${key}','${x}')`))
+    .join("")}</div></div>`;
+function answerWith(button, key, value) {
+  answers[key] = answers[key] === value ? "Tümü" : value;
+  for (const b of button.parentElement.children) b.setAttribute("aria-pressed", String(b === button && answers[key] === value));
+  if (page === "team") render();
+  else refreshResults();
+}
+function setGoal(button, value) {
+  goal = value;
+  for (const b of button.parentElement.children) b.setAttribute("aria-pressed", String(b === button));
+  const form = button.closest(".sheet");
+  form.querySelectorAll(".question[data-key]").forEach((q) => (q.inert = value === "offers"));
+  const go = form.querySelector(".primary");
+  go.textContent = goals[value];
+  localize(go);
+}
+function openGoal() {
+  carry = true;
+  location.hash = goal;
+}
+const steps = (stage) =>
+  `<span class="steps"><span aria-hidden="true">${stages.map((_, i) => `<i class="${i <= stages.indexOf(stage) ? "full" : ""}"></i>`).join("")}</span><span class="sr">Aşama:</span> <b>${esc(stage)}</b></span>`;
+// Henüz doldurulmamış form: ne olacağını ve ilk adımı gösterir.
+const blank = (text, action = "", detail = "") =>
+  `<div class="blank"><div class="blank-text"><span class="mini" aria-hidden="true"></span><div><p><b>${text}</b></p>${detail ? `<p>${detail}</p>` : ""}${action}</div></div>${'<div class="ghost" aria-hidden="true"><i></i><span></span><em></em></div>'.repeat(2)}</div>`;
+const firstProject = () =>
+  blank("Henüz proje yok. İlk projeyi sen paylaş.", link("create", "Proje oluştur", "btn primary"));
+const firstRole = () =>
+  blank("Henüz açık pozisyon yok.", link("create", "Proje oluştur", "btn"), "Projeni paylaş ve açık pozisyon ekle. Başvurular projenin sayfasına gelir.");
 const tabs = (arr) =>
-  `<div class="flex filters">${arr.map((x) => btn(x, `choose('${x}')`, filter === x ? "on" : "")).join("")}</div>`;
+  `<div class="options filters">${arr.map((x, i) => bubble(x, i, filter === x, `choose('${x}')`)).join("")}</div>`;
 function choose(x) {
   filter = x;
+  if (page === "projects") Object.assign(answers, { category: "Tümü", stage: "Tümü" });
   render();
 }
 function tell(t) {
@@ -346,32 +387,25 @@ function card(q, i = keyOf(q)) {
   const following = !!S["follow" + i],
     saved = !!S["star" + i];
   return `<article class="card project">
- <a href="#project/${i}"><div class="crop"><img class="cover" src="${esc(q.img || "4.jpg")}" alt="${esc(q.name)} proje kapağı"></div>
- <span class="badge">${esc(q.stage)}</span>
- <div class="pad stack"><div class="row"><h3 translate="no">${esc(q.name)}</h3><small class="end">${esc(q.cat)}</small></div>
- <p>${content(q, "desc")}</p>
- <div class="flex">${q.skill ? ' <span class="tag">' + content(q, "skill") + "</span>" : ""}${q.role ? '<small class="need">' + icon("user-plus") + " " + content(q, "role") + "</small>" : ""}</div></div></a>
- <div class="row byline">${face(q)} ${q.mine ? "Sen" : q.id ? literal(q.owner.name) : people[i % 5]}
- ${q.id ? `<span class="row muted">${icon("heart")} ${q.likes || 0}</span>` : `<span class="row muted">${icon("heart")} ${likes(i)} ${icon("message-circle")} ${(q.comments || []).length + (q.mine ? 0 : 2)}</span>`}
- <button class="link end" aria-pressed="${following}" onclick="flip('follow${i}')">${following ? "Takiptesin" : "Takip et"}</button></div>
- <button aria-label="${esc(q.name)} projesini kaydet" aria-pressed="${saved}" class="save" onclick="flip('star${i}')">${icon("bookmark")}</button></article>`;
+ <a href="#project/${i}" class="thumb" tabindex="-1" aria-hidden="true">${q.img ? `<img class="cover" src="${esc(q.img)}" alt="" loading="lazy">` : `<span translate="no">${esc([...q.name][0])}</span>`}</a>
+ <div class="about"><h3 translate="no"><a href="#project/${i}">${esc(q.name)}</a></h3><p>${content(q, "desc")}</p>
+ <div class="byline">${face(q)} <span>${q.mine ? "Sen" : q.id ? literal(q.owner.name) : people[i % 5]}</span><span>${esc(q.cat)}</span>${q.id && !q.likes ? "" : `<span class="count">${icon("heart")} ${q.id ? q.likes : likes(i)}</span>`}</div></div>
+ <div class="state">${steps(q.stage)}${q.role ? `<span class="need"><i aria-hidden="true"></i><span>${content(q, "role")}</span></span>` : ""}</div>
+ <div class="acts"><button aria-pressed="${following}" onclick="flip('follow${i}')">${following ? "Takiptesin" : "Takip et"}</button>
+ <button aria-label="${esc(q.name)} projesini kaydet" aria-pressed="${saved}" class="save" onclick="flip('star${i}')">${icon("bookmark")}</button></div></article>`;
 }
 const likes = (i) => (P[i].mine ? 0 : 128 - i * 13) + Number(!!S["like" + i]);
 function job(q) {
   let i = keyOf(q);
-  return `<a class="card pad stack vacancy" href="#job/${i}"><div class="row">${q.id ? face(q) : avatar(i)}${literal(q.name)}</div><h3>${content(q, "role")}</h3><p>${q.skill ? content(q, "skill") : "Genel başvuru"} · ${esc(q.mode || "Uzaktan")}</p><span class="link">Pozisyonu incele ${icon("arrow-right")}</span></a>`;
+  return `<article class="card vacancy"><i class="seat" aria-hidden="true"></i><div class="about"><h3><a href="#job/${i}">${content(q, "role")}</a></h3><p>${literal(q.name)}</p></div><p class="skills">${q.skill ? content(q, "skill") : "<span>Genel başvuru</span>"}, <span>${esc(q.mode || "Uzaktan")}</span></p></article>`;
 }
 function highlights(ids, events = false) {
-  return ids
-    .map((i, j) => {
-      const [title, type] = records[i];
-      const mark = events
-        ? dates[i]
-        : icon(["trophy", "landmark", "code-xml"][j]);
-      return `<div class="highlight row"><a href="#record/${i}" class="row"><span class="stamp">${mark}</span><span><small>${type}</small><strong>${title}</strong></span>${events ? icon("arrow-up-right") : ""}</a>
- ${events ? "" : `<button class="plain" aria-label="${title} kaydet" aria-pressed="${!!S["rec" + i]}" onclick="flip('rec${i}')">${icon("bookmark")}</button>`}</div>`;
+  return `<div class="grid">${ids
+    .map((i) => {
+      const [title, type, place] = records[i];
+      return `<div class="card offer"><div class="about"><h3><a href="#record/${i}">${title}</a></h3><p>${events ? dates[i] : descriptions[i]}</p></div><small><span>${type}</span>${type === "Merkez" ? ", <span>" + place + "</span>" : ""}</small>${events ? "" : `<button class="save" aria-label="${title} kaydet" aria-pressed="${!!S["rec" + i]}" onclick="flip('rec${i}')">${icon("bookmark")}</button>`}</div>`;
     })
-    .join("");
+    .join("")}</div>`;
 }
 let mascotEvents;
 function setupMascot() {
@@ -571,28 +605,34 @@ function openPicks() {
 }
 // Üyelik açıkken henüz içerik yoksa boş bölüm yerine ne yapılacağını söyle.
 const latestCards = (cards, text) =>
-  cards.length || !db ? grid(cards) : ready ? empty(text) : loading;
+  cards.length || !db ? grid(cards) : ready ? text : loading;
 function home() {
-  const jobs = P.filter((q) => q.role).slice(0, 3);
-  return `<div class="hero"><div class="wrap intro">
- <div class="pitch"><span class="pill">${icon("users-round")} Girişimcilik topluluğu</span>
- <h1><span>Fikrini projeye,</span><span>projeni <em>ekibe dönüştür.</em></span></h1>
- <p>Infellas’ta projeni paylaş, ekibini kur ve fikrini büyütecek yarışmaları, destekleri ve etkinlikleri keşfet.</p>
- <div class="flex">${link("projects", "Projeleri keşfet " + icon("arrow-right"), "btn primary")}${link("create", icon("plus") + " Proje oluştur")}</div>
- ${btn(icon("shuffle") + " Floopy ile keşfet", "openPicks()", "link discover-picks")}
- </div><div class="art"><button type="button" class="mascot" aria-label="Floopy ile oyna"><span><i class="character"><img src="floopy-rest.svg" width="540" height="540" draggable="false" alt=""></i></span></button></div></div></div>
- <div class="wrap landing">
- <section>${head(db ? "Yeni projeler" : "Öne çıkan projeler", more("projects"))}${db ? "" : '<small class="demo">Demo projeler ve örnek ekipler</small>'}${latestCards(P.slice(0, 3).map((q) => card(q)), "Henüz proje yok. İlk projeyi sen paylaş.")}</section>
- ${section("Ekip arkadaşı arayanlar", "team", latestCards(jobs.map(job), "Henüz açık pozisyon yok."))}
- <div class="duo"><section>${head("Fırsatlar", more("offers"))}${highlights(db ? [0, 1, 6] : [0, 1, 2])}</section>
- <section class="night">${head("Topluluk etkinlikleri", more("events"))}${db ? eventHighlights() : highlights([3, 4, 5], true) + "<small>Demo takvimi · Tarihler örnektir.</small>"}</section></div>
- <div class="cta flex">${db ? "" : `<div class="faces">${people.map((_, i) => avatar(i)).join("")}</div>`}<h2>Bir sonraki adımı birlikte atalım.</h2>
- ${link(S.user ? "create" : "join", (S.user ? "Proje oluştur" : "Ücretsiz katıl") + " " + icon("arrow-right"), "btn primary")}</div></div>`;
+  const jobs = P.filter((q) => q.role).slice(0, 4);
+  const user = !!S.user;
+  return `<div class="hero"><div class="wrap">
+ <div class="pitch"><h1><span>Fikrini projeye,</span> <span>projeni ekibe dönüştür.</span></h1>
+ <p>Infellas’ta projeni paylaş, ekibini kur ve fikrini büyütecek yarışmaları, destekleri ve etkinlikleri keşfet.</p></div>
+ <div class="art"><button type="button" class="mascot" aria-label="Floopy ile oyna"><span><i class="character"><img src="floopy-rest.svg" width="540" height="540" draggable="false" alt=""></i></span></button></div>
+ <div class="sheet start"><div class="question" role="group" aria-label="Ne yapmak istiyorsun?"><b>Ne yapmak istiyorsun?</b><div class="options">${Object.entries(goals)
+   .map(([key, text], i) => bubble(text, i, goal === key, `setGoal(this,'${key}')`))
+   .join("")}</div></div>
+ ${question("category", "Alan", categories)}${question("stage", "Aşama", stages)}
+ <div class="send">${btn(goals[goal], "openGoal()", "primary")}${btn("Floopy ile keşfet", "openPicks()", "link")}</div></div></div></div>
+ <div class="wrap landing"><div class="pair">
+ <section>${head(db ? "Yeni projeler" : "Öne çıkan projeler", P.length ? more("projects") : "")}${latestCards(P.slice(0, 4).map((q) => card(q)), firstProject())}</section>
+ <section>${head("Ekip arkadaşı arayanlar", jobs.length ? more("team") : "")}${latestCards(jobs.map(job), firstRole())}</section></div>
+ <div class="pair turned"><section class="events">${head("Topluluk etkinlikleri", shared.events.length ? more("events") : "")}${db ? eventHighlights() : highlights([3, 4, 5], true)}</section>
+ <section>${head("Fırsatlar", more("offers"))}${highlights(db ? realOffers : [0, 1, 6, 7])}</section></div></div>
+ <div class="closing"><div class="wrap"><span class="mini" aria-hidden="true"></span><h2>Bir sonraki adımı birlikte atalım.</h2>${link(user ? "create" : "join", user ? "Proje oluştur" : "Ücretsiz katıl", "btn primary")}</div></div>`;
 }
 // Form bileşenleri ve doğrulama
 function field(k, t, v = "", type = "text", required = true) {
   let attrs = `name="${k}" ${required ? "required" : ""}`;
-  return `<label>${t}${Array.isArray(type) ? `<select ${attrs}>${type.map((x) => `<option value="${esc(x)}" ${v === x ? "selected" : ""}>${x}</option>`).join("")}</select>` : type === "area" ? `<textarea maxlength="700" ${attrs}>${esc(v)}</textarea>` : `<input ${attrs} ${type === "password" ? 'minlength="8"' : ""} maxlength="${type === "password" ? 72 : 200}" type="${type}" ${type === "url" ? 'pattern="https?://.+"' : ""} value="${esc(v)}">`}</label>`;
+  if (Array.isArray(type))
+    return `<fieldset class="question"><legend>${t}</legend><div class="options">${type
+      .map((x, i) => `<label class="bubble"><input class="sr" type="radio" name="${k}" value="${esc(x)}" ${x === (type.includes(v) ? v : type[0]) ? "checked" : ""}>${letter(i)}<span>${x}</span></label>`)
+      .join("")}</div></fieldset>`;
+  return `<label>${t}${type === "area" ? `<textarea maxlength="700" ${attrs}>${esc(v)}</textarea>` : `<input ${attrs} ${type === "password" ? 'minlength="8"' : ""} maxlength="${type === "password" ? 72 : 200}" type="${type}" ${type === "url" ? 'pattern="https?://.+"' : ""} value="${esc(v)}">`}</label>`;
 }
 function form(fields, title, fn) {
   return `<form class="stack" onsubmit="event.preventDefault();submitData(this,${fn})">${fields}<p class="error" role="alert"></p><button class="primary">${title}</button></form>`;
@@ -767,7 +807,7 @@ const projectFields = (q = {}) =>
 function create() {
   return (
     head("Proje oluştur") +
-    `<div class="panel">${form(projectFields(), "Projeyi paylaş", "publish")}</div>`
+    `<div class="panel">${form(projectFields({ cat: answers.category, stage: answers.stage }), "Projeyi paylaş", "publish")}</div>`
   );
 }
 function publish(d) {
@@ -936,6 +976,7 @@ function team() {
   let jobs = P.filter(
     (q) =>
       q.role &&
+      (answers.category === "Tümü" || answers.category === q.cat) &&
       (filter === "Tümü" ||
         (filter === "Kurucu ortak" && /kurucu|co[- ]?founder/i.test(q.role)) ||
         (filter === "Ekip üyesi" && !/kurucu|co[- ]?founder/i.test(q.role)) ||
@@ -948,15 +989,15 @@ function team() {
   );
   return (
     head("Ekip bul", link("profile", "Becerilerimi düzenle")) +
-    tabs([
+    '<div class="sheet"><div class="question"><b>Pozisyon</b>' + tabs([
       "Tümü",
       "Kurucu ortak",
       "Ekip üyesi",
       "Becerilerime uygun",
       "Başvurularım",
       "Gelen başvurular",
-    ]) +
-    (filter === "Gelen başvurular" ? incoming() : grid(jobs.map(job)))
+    ]) + "</div>" + question("category", "Alan", categories) + "</div>" +
+    (filter === "Gelen başvurular" ? incoming() : jobs.length || P.some((q) => q.role) ? grid(jobs.map(job)) : firstRole())
   );
 }
 function incoming() {
@@ -1102,7 +1143,7 @@ function topicFlip(i) {
   q[k] = !q[k];
   save();
 }
-const themes = { ocean: "Fiery Ocean", petrol: "Petrol", cobalt: "Kobalt", mint: "Mint", purple: "Mor" };
+const themes = { ocean: "Pembe", petrol: "Petrol", cobalt: "Kobalt", mint: "Mint", purple: "Mor" };
 const root = document.documentElement;
 function changeTheme(value, persist = true) {
   root.dataset.theme = Object.hasOwn(themes, value) ? value : "ocean";
@@ -1244,8 +1285,8 @@ function searchBox(label) {
 }
 function explore() {
   return (
-    head("Projeler", link("create", "+ Proje oluştur", "btn primary")) +
-    `<div class="panel searchBar">${searchBox("Proje veya beceri")}${field("category", "Kategori", "", ["Tümü", ...categories])}${field("stage", "Aşama", "", ["Tümü", ...stages])}<label class="check"><input type="checkbox" name="saved"> Kaydedilenler</label></div><div id="results" aria-live="polite"></div>`
+    head("Projeler", link("create", "Proje oluştur", "btn primary")) +
+    `<div class="sheet searchBar">${searchBox("Proje veya beceri")}${question("category", "Alan", categories)}${question("stage", "Aşama", stages)}<label class="check"><input type="checkbox" name="saved"> Kaydedilenler</label></div><div id="results" aria-live="polite"></div>`
   );
 }
 // Allow one missing, extra, swapped or mistyped letter in a search term.
@@ -1266,8 +1307,8 @@ function refreshResults() {
   const query = norm(val("query").trim());
   const projects = page === "projects";
   const candidates = projects ? P.filter((q) =>
-    (val("category") === "Tümü" || val("category") === q.cat) &&
-    (val("stage") === "Tümü" || val("stage") === q.stage) &&
+    (answers.category === "Tümü" || answers.category === q.cat) &&
+    (answers.stage === "Tümü" || answers.stage === q.stage) &&
     (!main.querySelector("[name=saved]").checked || S["star" + keyOf(q)])
   ) : offerIds();
   const searchable = candidates.map(item => {
@@ -1275,6 +1316,11 @@ function refreshResults() {
     return norm([...fields, ...fields.map(enKey)].join(" "));
   });
   const items = candidates.filter((_, i) => searchable[i].includes(query));
+  if (projects && db && !P.length) {
+    area.innerHTML = firstProject();
+    localize(area);
+    return;
+  }
   let suggestions = "";
   if (!items.length && query.length >= 4 && query.length <= 80) {
     const terms = query.split(/\s+/);
@@ -1298,6 +1344,7 @@ function refreshResults() {
       : empty(
           "Sonuç bulunamadı. Arama metnini kısalt veya filtreleri temizle.",
         ) + suggestions);
+  levels(area);
   localize(area);
   lucide.createIcons();
 }
@@ -1335,7 +1382,6 @@ const found = {
   edit: (n) => byKey(n)?.mine,
 };
 if (db) Object.assign(routes, liveRoutes);
-let initialCategory;
 const intros = {
   projects: "Alanına ve deneyimine uygun bir proje bul.",
   team: "Açık pozisyonları incele ve ekiplerle tanış.",
@@ -1369,142 +1415,9 @@ const observer =
       })
     : null;
 const curve = "cubic-bezier(.22,.78,.3,1)";
-let firstRoute = true;
-function startScene() {
-  const target = document.querySelector("header .logo");
-  const image = target.querySelector("img");
-  if (!image.animate || motion.matches || scrollY) return;
-  if (!image.complete) {
-    const ready = () => {
-      if (page === "home") startScene();
-    };
-    image.addEventListener("load", ready, { once: true });
-    setTimeout(() => image.removeEventListener("load", ready), 100);
-    return;
-  }
-  if (!image.naturalWidth) return;
-
-  const duration = 2800,
-    landing = 2610,
-    departure = 1620;
-  const easing = "cubic-bezier(.45,0,.22,1)";
-  const scene = document.createElement("div");
-  scene.className = "arrival";
-  scene.setAttribute("aria-hidden", "true");
-  // Reuse the header crop, including responsive image offsets at both breakpoints.
-  const group = document.createElement("div");
-  group.className = "logo lockup";
-  scene.append(group);
-  const [full, ...parts] = ["complete", "prefix", "suffix", "symbol"].map(
-    (name) => {
-      const part = image.cloneNode();
-      part.className = name;
-      part.alt = "";
-      group.append(part);
-      return part;
-    },
-  );
-  const controller = new AbortController();
-  const options = { signal: controller.signal, passive: true };
-  let cover, flight, watch;
-  const finish = () => {
-    controller.abort();
-    clearTimeout(timeout);
-    watch?.disconnect();
-    cover?.cancel();
-    scene.remove();
-  };
-  const timeout = setTimeout(finish, 2900);
-  try {
-    document.body.append(scene);
-    const tween = (node, frames, delay, duration) =>
-      node.animate(frames, { delay, duration, easing, fill: "both" });
-    const fade = [{ opacity: 1 }, { opacity: 0 }];
-    const backdrop = tween(
-      scene,
-      [{ backgroundColor: getComputedStyle(scene).backgroundColor }, { backgroundColor: "transparent" }],
-      departure,
-      760,
-    );
-    const revealContent = () => {
-      if (backdrop.currentTime < departure) backdrop.currentTime = departure;
-      backdrop.updatePlaybackRate(4);
-    };
-    for (const event of [
-      "pointerdown",
-      "keydown",
-      "wheel",
-      "touchstart",
-      "hashchange",
-    ])
-      window.addEventListener(event, revealContent, options);
-    window.addEventListener("pagehide", finish, options);
-    motion.addEventListener("change", finish, options);
-    parts.forEach((part, index) => {
-      const from = [
-        "translateX(-28%)",
-        "translateX(28%)",
-        // 6px at header size, as a share of the height so it grows with the lockup.
-        "translateY(" + 600 / target.offsetHeight + "%) scale(.91)",
-      ][index];
-      tween(
-        part,
-        [
-          { opacity: 0, transform: from },
-          { opacity: 1, transform: "none" },
-        ],
-        [0, 110, 825][index],
-        index === 2 ? 490 : 670,
-      );
-    });
-    // Use the intact PNG before the flight, so mask seams never reach the header.
-    full.hidden = true;
-    group.style.overflow = "visible";
-    const assemble = setTimeout(() => {
-      parts.forEach((part) => part.remove());
-      full.hidden = false;
-      group.style.removeProperty("overflow");
-    }, 1360);
-    controller.signal.addEventListener("abort", () => clearTimeout(assemble));
-    const align = () => {
-      const box = target.getBoundingClientRect();
-      const dx = (scene.clientWidth - box.width) / 2 - box.left;
-      const dy = (scene.clientHeight - box.height) / 2 - box.top;
-      const scale =
-        Math.min(scene.clientWidth * 0.52, scene.clientHeight * 0.4, 312) /
-        box.width;
-      // Lay the lockup out at its largest size and shrink it into the header:
-      // Safari rasterizes a layer at its layout size, so enlarging it blurs.
-      group.style.width = box.width * scale + "px";
-      group.style.left = box.left - (box.width * (scale - 1)) / 2 + "px";
-      group.style.top = box.top - (box.height * (scale - 1)) / 2 + "px";
-      const frames = [
-        { transform: "translate(" + dx + "px," + dy + "px) scale(1)" },
-        { transform: "translate(0px,0px) scale(" + 1 / scale + ")" },
-      ];
-      if (flight) flight.effect.setKeyframes(frames);
-      else flight = tween(group, frames, departure, landing - departure);
-    };
-    align();
-    watch = new ResizeObserver(align);
-    watch.observe(target);
-    watch.observe(scene);
-    window.addEventListener("resize", align, options);
-    window.addEventListener("scroll", align, options);
-    // The same transparent artwork is aligned before the header takes over.
-    cover = tween(image, [...fade].reverse(), landing, 60);
-    tween(group, fade, landing + 60, duration - landing - 60).onfinish = finish;
-  } catch {
-    finish();
-  }
-}
 function reveal() {
-  const intro = firstRoute && page === "home";
-  firstRoute = false;
   observer?.disconnect();
   if (motion.matches) return;
-  if (intro) startScene();
-  else
     main.animate(
       [
         { opacity: 0.82, translate: "0 4px" },
@@ -1523,17 +1436,10 @@ function positionMarker() {
   nav.style.setProperty("--x", active.offsetLeft + 10 + "px");
   nav.style.setProperty("--width", active.offsetWidth - 20 + "px");
 }
+const parentPage = () =>
+  ({ project: "projects", edit: "projects", create: "projects", job: "team", record: "offers", events: "forum", topic: "forum" })[page] || "home";
 function updateNavigation() {
-  const parent =
-    {
-      project: "projects",
-      edit: "projects",
-      create: "projects",
-      job: "team",
-      record: "offers",
-      events: "forum",
-      topic: "forum",
-    }[page] || page;
+  const parent = parentPage() === "home" ? page : parentPage();
   for (const a of nav.querySelectorAll("a")) {
     const selected = a.hash === "#" + parent;
     a.classList.toggle("active", selected);
@@ -1551,6 +1457,10 @@ function unreadCount() {
       i < S.alerts.length - (Number(S.read) || 0) &&
       !S["seen" + (S.alerts.length - i)],
   ).length;
+}
+// İç sayfalarda sayfa adı birinci, altındaki başlıklar ikinci düzeydir.
+function levels(root) {
+  if (page !== "home") root.querySelectorAll("h3").forEach((h) => (h.role = "heading", h.ariaLevel = "2"));
 }
 function updateTitle() {
   const key =
@@ -1610,8 +1520,9 @@ function render() {
   main.innerHTML =
     page === "home"
       ? html
-      : `<section class="wrap"><div class="row heading">${link("home", icon("arrow-left") + " Keşfet", "link")}${!db ? "<small>Demo · Veriler bu tarayıcıda saklanır</small>" : ""}</div>${html}</section>`;
+      : `<section class="wrap"><div class="row heading back">${Object.hasOwn(menu, page) || page === "events" ? "" : link(parentPage(), icon("arrow-left") + " " + menu[parentPage()], "link")}${!db ? "<small>Demo · Veriler bu tarayıcıda saklanır</small>" : ""}</div>${html}</section>`;
   const title = main.querySelector("section.wrap h2");
+  levels(main);
   if (title) {
     title.setAttribute("role", "heading");
     title.setAttribute("aria-level", "1");
@@ -1629,10 +1540,6 @@ function render() {
         e.checked = pendingSearch[i][1];
       });
     pendingSearch = null;
-  }
-  if (page === "projects" && !pendingSearch && initialCategory) {
-    main.querySelector("[name=category]").value = initialCategory;
-    initialCategory = null;
   }
   nav.querySelector(".mobile-login")?.remove();
   if (!S.user)
@@ -1667,8 +1574,10 @@ function route() {
     id = 0;
   p = byKey(id) || P[0];
   filter = !db && page === "offers" && n !== undefined ? "Önerilenler" : "Tümü";
-  initialCategory =
-    page === "projects" && n !== undefined ? categories[id] : null;
+  goal = "projects";
+  if (!carry) Object.assign(answers, { category: "Tümü", stage: "Tümü" });
+  carry = false;
+  if (page === "projects" && n !== undefined) answers.category = categories[id] || "Tümü";
   render();
   reveal();
   main.focus({ preventScroll: true });
@@ -1746,7 +1655,9 @@ if (db) {
   Promise.race([Promise.all([sync(), providers]), wait]).then(() => {
     ready = true;
     if (returned) finishOauth(query.get("error_code"));
-    if (page !== "home") route();
+    // Ana sayfa da yeniden çizilir; yoksa boş sitede "Yükleniyor…" yazısı kalır.
+    if (page === "home") render();
+    else route();
     // Açılış sırasında veya giriş dönüşünde sayfa değiştiyse onun verisini de oku.
     if (!loaded()) sync();
     window.addEventListener("hashchange", sync);

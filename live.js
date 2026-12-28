@@ -94,7 +94,7 @@ function liveProject() {
   const rows = detail("posts");
   const logs = rows.filter((x) => x.kind === "log");
   const comments = rows.filter((x) => x.kind === "comment");
-  return `<div class="split"><div class="panel stack"><img class="cover detail" src="${esc(p.img || "4.jpg")}" alt="${esc(p.name)} proje kapağı">${head(literal(p.name), '<span class="tag">' + esc(p.stage) + "</span>")}<p>${literal(p.desc)}</p>${ext(p.url, "Videoyu veya demoyu aç")}<div class="flex">${toggle("like" + number, "heart", p.likes || 0)}${toggle("star" + number, "bookmark", S["star" + number] ? "Kaydedildi" : "Kaydet")}${toggle("follow" + number, "bell", S["follow" + number] ? "Takiptesin" : "Takip et")}</div>
+  return `<div class="split"><div class="panel stack">${p.img ? `<img class="cover detail" src="${esc(p.img)}" alt="${esc(p.name)} proje kapağı">` : ""}${head(literal(p.name), '<span class="tag">' + esc(p.stage) + "</span>")}<p>${literal(p.desc)}</p>${ext(p.url, "Videoyu veya demoyu aç")}<div class="flex">${toggle("like" + number, "heart", p.likes || 0)}${toggle("star" + number, "bookmark", S["star" + number] ? "Kaydedildi" : "Kaydet")}${toggle("follow" + number, "bell", S["follow" + number] ? "Takiptesin" : "Takip et")}</div>
  <h3>Proje günlüğü</h3>${live("logs", posts(logs, "posts", "Silindi", p.mine) || none("Henüz güncelleme yok."))}${inTeam(p) ? form(field("text", "Güncelleme", "", "area"), "Güncelleme ekle", "d=>addPost('log',d.text)") : ""}
  <h3>Yorumlar ve geri bildirim</h3>${live("comments", posts(comments, "posts", "Silindi", p.mine) || none("Henüz yorum yok."))}${S.user ? form(field("text", "Yorum", "", "area"), "Yorum yap", "d=>addPost('comment',d.text)") : joinLink("Yorum yapmak için giriş yap")}</div>
  <div class="panel stack"><h3>${esc(p.cat)}</h3><div class="row">${face(p)} ${literal(p.owner.name)}</div>${p.role ? link("job/" + number, p.mine ? "Başvurular ve mesajlar" : literal(p.role) + " <span>aranıyor</span>", "btn primary") : ""}${p.mine ? link("edit/" + number, "Projeyi düzenle") : ""}${inTeam(p) ? link("work/" + number, "Ekip çalışma alanı") : ""}${link("offers", "Fırsatlar")}</div></div>`;
@@ -120,9 +120,8 @@ const sendMessage = (d) =>
 function liveForum() {
   const rows = shared.topics.filter((q) => filter === "Tümü" || filter === q.cat);
   return (
-    head("Topluluk forumu", link("events", "Etkinlikler")) +
-    btn("Tartışma başlat", "needsMember()||newTopic()", "primary") +
-    tabs(["Tümü", ...cats]) +
+    head("Topluluk forumu", `<div class="flex">${link("events", "Etkinlikler")}${btn("Tartışma başlat", "needsMember()||newTopic()", "primary")}</div>`) +
+    `<div class="sheet"><div class="question"><b>Kategori</b>${tabs(["Tümü", ...cats])}</div></div>` +
     (rows.length
       ? grid(
           rows.map(
@@ -130,7 +129,7 @@ function liveForum() {
               `<a class="card stack pad" href="#topic/${sharedOffset + q.id}"><small>${esc(q.kind)} · ${esc(q.cat)} · ${q.solved ? "Çözüldü" : "Açık"}</small><h3>${literal(q.name)}</h3><p>${literal(q.tags)}</p><small>${q.answers[0].count} yanıt · ${q.votes} oy</small></a>`,
           ),
         )
-      : empty(shared.topics.length ? "" : "Henüz konu açılmadı. İlk soruyu sen sor."))
+      : shared.topics.length ? empty() : blank("Henüz konu açılmadı. İlk soruyu sen sor.", btn("Tartışma başlat", "needsMember()||newTopic()", "primary"), "Büyüme, tasarım, teknoloji ve finans soruları. Herkes okuyabilir; üyeler konu açıp yanıtlayabilir."))
   );
 }
 const liveTopicAdd = (d) =>
@@ -216,10 +215,8 @@ const eventCard = (e) =>
 function liveEvents() {
   const rows = shared.events;
   return (
-    head("Topluluk etkinlikleri", link("offers", "Fırsatlar")) +
-    btn("Etkinlik ekle", "needsMember()||newEvent()", "primary") +
-    "<br><br>" +
-    (rows.length ? `<div class="grid">${rows.map(eventCard).join("")}</div>` : empty("Yaklaşan etkinlik yok. İlk etkinliği sen ekle."))
+    head("Topluluk etkinlikleri", btn("Etkinlik ekle", "needsMember()||newEvent()", "primary")) +
+    (rows.length ? `<div class="grid">${rows.map(eventCard).join("")}</div>` : blank("Yaklaşan etkinlik yok. İlk etkinliği sen ekle.", btn("Etkinlik ekle", "needsMember()||newEvent()", "primary")))
   );
 }
 function newEvent() {
@@ -237,19 +234,11 @@ function newEvent() {
   );
 }
 
-const liveListing = (ids) =>
-  grid(
-    ids.map((i) => {
-      const [title, kind, area] = records[i];
-      const place = kind === "Merkez" ? area : "";
-      return `<a class="card stack pad opportunity" href="#record/${i}"><div class="row"><span class="tag">${kind}</span></div><h3>${title}</h3><p>${place}</p><div class="date">İncele ${icon("arrow-up-right")}</div></a>`;
-    }),
-  );
+const liveListing = (ids) => highlights(ids);
 function liveOffers() {
   return (
     head("Fırsatlar", link("events", "Etkinlikler")) +
-    tabs(["Tümü", "Yarışmalar", "Hibe ve hızlandırma", "Merkezler"]) +
-    searchBox(filter === "Merkezler" ? "Merkez adı veya şehir" : "Başlık, kategori veya alan") +
+    `<div class="sheet searchBar">${searchBox(filter === "Merkezler" ? "Merkez adı veya şehir" : "Başlık, kategori veya alan")}<div class="question"><b>Kategori</b>${tabs(["Tümü", "Yarışmalar", "Hibe ve hızlandırma", "Merkezler"])}</div></div>` +
     '<div id="results" aria-live="polite"></div>'
   );
 }
@@ -271,10 +260,11 @@ const liveRoutes = {
   alerts: liveAlerts,
 };
 const eventHighlights = () =>
-  shared.events
-    .slice(0, 3)
-    .map(
-      (e) =>
-        `<div class="highlight row"><a href="#events" class="row"><span class="stamp">${when(e.day)}</span><span><small>${literal(e.place)}</small><strong>${literal(e.name)}</strong></span>${icon("arrow-up-right")}</a></div>`,
-    )
-    .join("") || (ready ? "<p>Yaklaşan etkinlik yok. İlk etkinliği sen ekle.</p>" : loading);
+  shared.events.length
+    ? `<div class="grid">${shared.events
+        .slice(0, 4)
+        .map((e) => `<div class="card offer"><div class="about"><h3><a href="#events">${literal(e.name)}</a></h3><p>${when(e.day)}</p></div><small>${literal(e.place)}</small></div>`)
+        .join("")}</div>`
+    : ready
+      ? `<p>Yaklaşan etkinlik yok. İlk etkinliği sen ekle.</p>${link("events", "Etkinlik ekle")}<span class="mini" aria-hidden="true"></span>`
+      : loading;

@@ -51,6 +51,14 @@ const english = new Map(
     "Giriş tamamlanamadı. Tekrar dene.":
       "Sign-in didn’t finish. Try again.",
     Belirtilmedi: "Not specified",
+    "Ne yapmak istiyorsun?": "What do you want to do?",
+    "Aşama:": "Stage:",
+    Pozisyon: "Role",
+    Pembe: "Pink",
+    "Projeni paylaş ve açık pozisyon ekle. Başvurular projenin sayfasına gelir.":
+      "Share your startup and add an open role. Applications arrive on your startup’s page.",
+    "Büyüme, tasarım, teknoloji ve finans soruları. Herkes okuyabilir; üyeler konu açıp yanıtlayabilir.":
+      "Growth, design, technology and finance questions. Anyone can read; members can post and reply.",
     "Yükleniyor…": "Loading…",
     "Devam etmek için giriş yap.": "Log in to continue.",
     "Sil": "Delete",
@@ -137,8 +145,7 @@ const english = new Map(
     "Ücretsiz katıl": "Join for free",
     "Girişimcilik topluluğu": "Founder community",
     "Fikrini projeye,": "Launch your startup.",
-    projeni: "Build",
-    "ekibe dönüştür.": "your team.",
+    "projeni ekibe dönüştür.": "Build your team.",
     "Infellas’ta projeni paylaş, ekibini kur ve fikrini büyütecek yarışmaları, destekleri ve etkinlikleri keşfet.":
       "Share your startup on Infellas, meet teammates and discover competitions, funding and events to help you grow.",
     "Infellas maskotuyla etkileşime geç": "Interact with the Infellas mascot",
@@ -764,7 +771,7 @@ function changeLanguage(next, button = document.querySelector('header [data-lang
   const update = () => {
     if (request === languageRequest) applyLanguage(next);
   };
-  if (motion.matches || document.querySelector(".arrival")) {
+  if (motion.matches) {
     update();
     return;
   }
