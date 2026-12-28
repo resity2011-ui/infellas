@@ -28,7 +28,7 @@ Ardından <http://localhost:8000> adresini aç. Durdurmak için `Ctrl+C` tuşlar
 
 ## Testler
 
-Testler siteyi Microsoft Edge'de açıp dener. Python 3 ve [Microsoft Edge](https://www.microsoft.com/edge) kurulu olmalıdır.
+Testler siteyi gerçek bir tarayıcıda açıp dener. Python 3 gerekir.
 
 macOS ve Linux'ta kurulum:
 
@@ -44,6 +44,12 @@ Windows'ta (PowerShell) kurulum:
 py -m venv .venv
 .venv\Scripts\Activate.ps1
 python -m pip install playwright
+```
+
+[Microsoft Edge](https://www.microsoft.com/edge) kuruluysa başka bir şey gerekmez. Değilse Playwright'ın kendi tarayıcısını kur:
+
+```sh
+python -m playwright install chromium
 ```
 
 Testleri depo klasöründe tek tek çalıştır:
