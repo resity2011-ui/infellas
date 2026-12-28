@@ -173,7 +173,7 @@ with sync_playwright() as play:
 
     go(member, f"job/{number}")
     member.get_by_text("Başvuruyu geri çek").click()
-    expect(member.locator("main form")).to_be_visible()
+    expect(member.get_by_role("button", name="Başvuru gönder")).to_be_visible()
     assert api(owner, 'db.from("applications").select().eq("project_id", arg)', project)["data"] == []
     print("Oturum, profil ve geri çekme OK")
 
