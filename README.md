@@ -7,7 +7,6 @@ Infellas, girişimcilerin projelerini paylaşabildiği, ekip arkadaşı arayabil
 - Yayındaki sitede üyelik, projeler, başvurular, mesajlar, forum, etkinlikler, bildirimler ve çalışma alanı gerçektir ve Supabase'de saklanır. Ayrıntılar: [UYELIK.md](UYELIK.md).
 - `index.html` dosyası doğrudan açılırsa site üyeliksiz bir demo olarak çalışır: örnek projeler gösterir ve eklenenleri yalnızca o tarayıcıda (`localStorage`) saklar.
 - TEKNOFEST ve TÜBİTAK gibi kurumların güncel koşulları kendi sitelerinden kontrol edilmelidir.
-- "Yapay zekâ asistanı" hazır öneriler gösterir, canlı bir yapay zekâya bağlı değildir.
 
 ## Yerelde çalıştırma
 

@@ -42,7 +42,7 @@ Google sağlayıcısı Supabase'de açılınca giriş sayfasında düğme kendil
 
 Yazma işlemlerinde üye başına saatlik sınır vardır. Yeni mesajlar açık sayfada yaklaşık yarım dakikada bir gelir.
 
-Şifre sıfırlama, hesap silme düğmesi ve canlı yapay zekâ henüz yok.
+Şifre sıfırlama ve hesap silme düğmesi henüz yok.
 
 ## Üyelik testi
 

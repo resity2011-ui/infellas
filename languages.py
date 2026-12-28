@@ -17,7 +17,7 @@ with sync_playwright() as api:
  def audit():
   for x in t.evaluate("""()=>[...document.querySelectorAll('main *,header *,footer *,dialog *')].flatMap(e=>[...Array.from(e.childNodes).filter(n=>n.nodeType===3).map(n=>n.data.trim()), e.getAttribute('alt'),e.getAttribute('aria-label'),e.getAttribute('placeholder')]).filter(Boolean)"""):
    if re.search('[çöüğışİŞÇĞÜÖ]',re.sub('Nabız|Türkçe|Aydın|Yılmaz|Şen|Tunç|TÜBİTAK|İstanbul|İTÜ Çekirdek|ODTÜ TEKNOKENT','',x)):seen.add(x)
- routes='home projects project/0 team job/0 create profile forum topic/0 offers events alerts work ai join login'.split()+['record/'+str(i) for i in range(14)]
+ routes='home projects project/0 team job/0 create profile forum topic/0 offers events alerts work join login'.split()+['record/'+str(i) for i in range(14)]
  for r in routes:
   go(r)
   audit()
