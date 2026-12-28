@@ -43,6 +43,9 @@ const english = new Map(
       "Your startup is live",
     "Projelerine henüz başvuru gelmedi.":
       "No applications to your startups yet.",
+    "Google ile devam et": "Continue with Google",
+    "Google ile giriş tamamlanamadı. Tekrar dene.":
+      "Google sign-in didn’t finish. Try again.",
     Belirtilmedi: "Not specified",
     "Demo ilan":
       "Demo listing",
