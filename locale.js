@@ -1,64 +1,21 @@
-// Turkish labels are stable keys. Options keep their original values in storage.
+// Türkçe metin aynı zamanda çeviri anahtarıdır; burada olmayan metin olduğu gibi kalır.
 const english = new Map(
   Object.entries({
-    "E-posta veya şifre hatalı.":
-      "Incorrect email or password.",
-    "Bu e-postayla bir hesap var. Giriş yapmayı dene.":
-      "An account with this email exists. Try logging in.",
-    "Daha güçlü bir şifre seç.":
-      "Choose a stronger password.",
-    "Önce e-postana gelen bağlantıyla hesabını doğrula.":
-      "Confirm your account with the link we emailed you first.",
-    "Çok fazla deneme yapıldı. Biraz sonra tekrar dene.":
-      "Too many attempts. Try again shortly.",
-    "Bu projeye zaten başvurdun.":
-      "You’ve already applied to this startup.",
-    "Bu işlem için yetkin yok.":
-      "You don’t have permission to do this.",
+    "Çok fazla deneme yapıldı. Biraz sonra tekrar dene.": "Too many attempts. Try again shortly.",
+    "Bu işlem için yetkin yok.": "You don’t have permission to do this.",
     "İşlem tamamlanamadı. Bağlantını kontrol edip tekrar dene.":
       "That didn’t work. Check your connection and try again.",
-    "Bu başvuru artık değerlendirilemiyor.":
-      "This application can no longer be reviewed.",
-    "Ortak verilere ulaşılamadı. Bağlantını kontrol et.":
-      "Couldn’t load shared data. Check your connection.",
-    "Şifre en az 8 karakter olmalı.":
-      "Your password must be at least 8 characters.",
-    "Şifre (en az 8 karakter)":
-      "Password (at least 8 characters)",
-    "E-posta":
-      "Email",
-    "Hesabınla giriş yap.":
-      "Log in to your account.",
-    "Projeni paylaşmak ve ekiplere başvurmak için hesap oluştur.":
-      "Create an account to share your startup and apply to teams.",
-    "Hesabın var mı? Giriş yap":
-      "Have an account? Log in",
-    "Hesabın yok mu? Ücretsiz katıl":
-      "No account? Join for free",
-    "E-postana gelen bağlantıyla hesabını doğrula, ardından giriş yap.":
-      "Confirm your account with the link we emailed you, then log in.",
-    "Oturum açıldı":
-      "You’re logged in",
-    "Projen yayımlandı":
-      "Your startup is live",
-    "Projelerine henüz başvuru gelmedi.":
-      "No applications to your startups yet.",
+    "Bu başvuru artık değerlendirilemiyor.": "This application can no longer be reviewed.",
+    "E-posta": "Email",
     "Gizlilik politikası": "Privacy policy",
-    "Google ile devam et": "Continue with Google",
     "Önce giriş yaptığın hizmette e-posta adresini doğrula.":
       "Verify your email address with the service you’re signing in with first.",
-    "GitHub ile devam et": "Continue with GitHub",
-    "Giriş tamamlanamadı. Tekrar dene.":
-      "Sign-in didn’t finish. Try again.",
-    Belirtilmedi: "Not specified",
+    "Giriş tamamlanamadı. Tekrar dene.": "Sign-in didn’t finish. Try again.",
     "Yükleniyor…": "Loading…",
     "Devam etmek için giriş yap.": "Log in to continue.",
     "Sil": "Delete",
     "Silmek için tekrar bas": "Press again to delete",
     "Silindi": "Deleted",
-    "Yeni projeler": "New startups",
-    "Henüz proje yok. İlk projeyi sen paylaş.": "No startups yet. Share the first one.",
-    "Henüz açık pozisyon yok.": "No open roles yet.",
     "Henüz güncelleme yok.": "No updates yet.",
     "Henüz yorum yok.": "No comments yet.",
     "Henüz mesaj yok.": "No messages yet.",
@@ -69,733 +26,445 @@ const english = new Map(
     "Takvim boş.": "The calendar is empty.",
     "Yorum yapmak için giriş yap": "Log in to comment",
     "Yanıtlamak için giriş yap": "Log in to reply",
-    "Başvurular ve mesajlar": "Applications and messages",
-    "Projeyi düzenle": "Edit startup",
-    "Projeyi sil": "Delete startup",
-    "Yalnızca kendi projeni düzenleyebilirsin.": "You can only edit your own startup.",
-    "Başvurular, mesajlar, yorumlar ve çalışma alanı da kalıcı olarak silinir.": "Its applications, messages, comments and workspace are also deleted permanently.",
-    "Proje silindi": "Startup deleted",
-    "Proje güncellendi": "Startup updated",
+    "Başvurular, mesajlar, yorumlar ve çalışma alanı da kalıcı olarak silinir.":
+      "Its applications, messages, comments and workspace are also deleted permanently.",
     "Gönderildi": "Sent",
     "Konu silindi": "Topic deleted",
-    "Henüz konu açılmadı. İlk soruyu sen sor.": "No topics yet. Ask the first question.",
     "Başvurun kabul edildi.": "Your application was accepted.",
     "Başvurun reddedildi.": "Your application was declined.",
     "Yeni mesajın var.": "You have a new message.",
     "Ekibinden yeni mesaj var.": "Your team sent a new message.",
-    "Projene yorum yapıldı.": "Someone commented on your startup.",
-    "Takip ettiğin projede güncelleme var.": "A startup you follow posted an update.",
     "Konuna yanıt geldi.": "Your topic has a new reply.",
-    "Yeni": "New",
-    "Çalışma alanı bir projeyle açılır. Proje oluştur veya bir ekibe katıl.": "A workspace comes with a startup. Create one or join a team.",
     "Etkinlik ekle": "Add an event",
     "Etkinlik adı": "Event name",
     "Yer veya çevrim içi": "Location or online",
-    "Bağlantı (isteğe bağlı)": "Link (optional)",
     "Etkinlik eklendi": "Event added",
     "Etkinlik silindi": "Event deleted",
     "Etkinlik sayfası": "Event page",
     "Etkinliğe katıl": "Join event",
     "Katılımın iptal edildi": "You left the event",
     "Etkinlik takvimine eklendi": "Added to your workspace calendar",
-    "Yaklaşan etkinlik yok. İlk etkinliği sen ekle.": "No upcoming events. Add the first one.",
-    "Bu kayıt artık yok veya değiştirme yetkin yok.": "This item no longer exists, or you can’t change it.",
-    "Bu kayıt artık yok veya silme yetkin yok.": "This item no longer exists, or you can’t delete it.",
+    "Bu kayıt artık yok veya değiştirme yetkin yok.":
+      "This item no longer exists, or you can’t change it.",
+    "Bu kayıt artık yok veya silme yetkin yok.":
+      "This item no longer exists, or you can’t delete it.",
     "Sayfa bulunamadı": "Page not found",
-    "Bu bağlantı hatalı olabilir veya içerik kaldırılmış olabilir.":
-      "The link may be wrong, or the content may have been removed.",
     "Giriş yöntemleri yüklenemedi. Bağlantını kontrol edip sayfayı yenile.":
       "Sign-in options couldn’t be loaded. Check your connection and refresh the page.",
-    "En fazla 10 proje açabilirsin.": "You can create up to 10 startups.",
-    İletişim: "Contact",
+    "İletişim": "Contact",
     "Bu üye henüz GitHub veya LinkedIn bağlantısı eklemedi.":
       "This member hasn’t added a GitHub or LinkedIn link yet.",
-    "Demo ilan":
-      "Demo listing",
-    "Başvuru alınmıyor.":
-      "Not accepting applications.",
-    "Başvurmak için giriş yap":
-      "Log in to apply",
-    "Bunlardan birini mi aradın?": "Did you mean one of these?",
-    "Floopy ile oyna": "Play with Floopy",
-    "Floopy ile keşfet": "Explore with Floopy",
-    "Floopy’nin seçkisi": "Floopy’s picks",
-    "Demo içerikler · Fırsat bilgileri örnektir.": "Demo content · Opportunity details are illustrative.",
-    "Başka öneriler göster": "Show more picks",
     "İçeriğe geç": "Skip to content",
     "Infellas ana sayfası": "Infellas home",
     "Ana menü": "Main navigation",
     "Menüyü aç": "Open menu",
     "Menüyü kapat": "Close menu",
-    Kapat: "Close",
-    Keşfet: "Discover",
-    Projeler: "Startups",
+    "Kapat": "Close",
     "Ekip bul": "Find a team",
-    Fırsatlar: "Opportunities",
-    Topluluk: "Community",
+    "Fırsatlar": "Opportunities",
     "Giriş yap": "Log in",
-    "Ücretsiz katıl": "Join for free",
-    "Girişimcilik topluluğu": "Founder community",
-    "Fikrini projeye,": "Launch your startup.",
-    projeni: "Build",
-    "ekibe dönüştür.": "your team.",
-    "Infellas’ta projeni paylaş, ekibini kur ve fikrini büyütecek yarışmaları, destekleri ve etkinlikleri keşfet.":
-      "Share your startup on Infellas, meet teammates and discover competitions, funding and events to help you grow.",
-    "Infellas maskotuyla etkileşime geç": "Interact with the Infellas mascot",
-    "Lacivert halkalı Infellas maskotu": "Infellas mascot with a navy ring",
-    "Projeleri keşfet": "Explore startups",
-    "Proje oluştur": "Create a startup",
-    "+ Proje oluştur": "+ Create a startup",
-    "Öne çıkan projeler": "Featured startups",
     "Tümünü gör": "View all",
-    "Demo projeler ve örnek ekipler": "Demo startups and sample teams",
     "Ekip arkadaşı arayanlar": "Teams looking for talent",
-    "Topluluk etkinlikleri": "Community events",
-    "Demo takvimi": "Demo calendar",
-    "Tarihler örnektir.": "Dates are illustrative.",
-    "Bir sonraki adımı birlikte atalım.": "Let’s take the next step together.",
-    Araçlar: "Tools",
     "Çalışma alanı": "Workspace",
-    Bildirimler: "Notifications",
-    Etkinlikler: "Events",
-    Profil: "Profile",
-    Profilim: "My profile",
-    "Veriler bu tarayıcıda saklanır": "Data stays in this browser",
-    "Alanına ve deneyimine uygun bir proje bul.":
-      "Find a startup that fits your interests and experience.",
-    "Açık pozisyonları incele ve ekiplerle tanış.":
-      "Browse open roles and meet the teams behind them.",
-    "Sorularını paylaş, diğer kurucuların deneyimlerinden öğren.":
-      "Ask questions and learn from other founders.",
-    "Ekibinin görevlerini, notlarını ve takvimini birlikte yönet.":
-      "Keep your team’s tasks, notes and calendar in sync.",
-    "Fikrini anlat ve ekibinde kimlere ihtiyaç duyduğunu belirt.":
-      "Describe your idea and the teammates you need.",
-    "Topluluğun seni nasıl göreceğini ve tema rengini düzenle.":
-      "Customize your profile and pick an accent color.",
-    "Projelerindeki gelişmeleri ve yaklaşan tarihleri izle.":
-      "Follow startup updates and upcoming deadlines.",
-    "Bu filtreye uygun sonuç yok. Başka bir filtre deneyebilirsin.":
-      "No matches. Try a different filter.",
-    "Sonuç bulunamadı. Arama metnini kısalt veya filtreleri temizle.":
-      "No matches. Try fewer keywords or clear your filters.",
-    "Proje veya beceri": "Startup or skill",
+    "Bildirimler": "Notifications",
+    "Etkinlikler": "Events",
+    "Profil": "Profile",
     "Ara…": "Search…",
-    Kategori: "Category",
-    Aşama: "Stage",
-    Tümü: "All",
-    Kaydedilenler: "Saved",
+    "Kategori": "Category",
+    "Aşama": "Stage",
+    "Tümü": "All",
     "Filtreleri temizle": "Clear filters",
-    Tarım: "Agriculture",
-    Eğitim: "Education",
-    Sağlık: "Health",
-    Enerji: "Energy",
+    "Tarım": "Agriculture",
+    "Eğitim": "Education",
+    "Sağlık": "Health",
+    "Enerji": "Energy",
     "İş dünyası": "Business",
-    Turizm: "Travel",
-    Fikir: "Idea",
-    Prototip: "Prototype",
-    Yayında: "Live",
-    "Toprak nemini izleyerek çiftçilere doğru sulama zamanını öneriyoruz.":
-      "We track soil moisture to help farmers decide when to irrigate.",
-    "Öğrencileri ortak hedeflere göre çalışma gruplarında buluşturuyoruz.":
-      "We connect students with shared goals in study groups.",
-    "Kalp sağlığı verilerini tek ekranda takip etmeyi kolaylaştırıyoruz.":
-      "We bring heart health data together in one dashboard.",
-    "Ofislerde enerji tüketimini ölçüyor ve tasarruf fırsatlarını gösteriyoruz.":
-      "We track office energy use and spot ways to save.",
-    "Bağımsız çalışanlar için paylaşımlı ofisleri bir araya getiriyoruz.":
-      "We help freelancers find coworking spaces.",
-    "Yerel rehberlerle doğa rotaları planlamayı kolaylaştırıyoruz.":
-      "We help people plan hikes with local guides.",
-    "IoT geliştiricisi": "IoT developer",
-    "Ürün tasarımcısı": "Product designer",
-    "Veri analisti": "Data analyst",
-    "Web geliştiricisi": "Web developer",
+    "Turizm": "Travel",
+    "Fikir": "Idea",
+    "Prototip": "Prototype",
+    "Yayında": "Live",
     "Kurucu ortak": "Co-founder",
-    Pazarlama: "Marketing",
-    Satış: "Sales",
-    Uzaktan: "Remote",
-    Hibrit: "Hybrid",
-    Ofiste: "On-site",
+    "Uzaktan": "Remote",
+    "Hibrit": "Hybrid",
+    "Ofiste": "On-site",
     "Takip et": "Follow",
-    Takiptesin: "Following",
-    Sen: "You",
-    "Pozisyonu incele": "View role",
-    Kaydet: "Save",
-    Kaydedildi: "Saved",
-    "Proje adı": "Startup name",
-    "Hangi sorunu çözüyorsun?": "What problem are you solving?",
-    Alan: "Industry",
-    "Kapak görseli bağlantısı (isteğe bağlı)": "Cover image URL (optional)",
-    "Video veya demo bağlantısı (isteğe bağlı)": "Video or demo URL (optional)",
+    "Takiptesin": "Following",
+    "Kaydet": "Save",
+    "Kaydedildi": "Saved",
+    "Alan": "Industry",
     "Çalışma biçimi": "Work arrangement",
-    "Açık pozisyon (isteğe bağlı)": "Open role (optional)",
-    "Aranan beceri (isteğe bağlı)": "Required skill (optional)",
-    "Projeyi paylaş": "Publish startup",
-    "Videoyu veya demoyu aç": "Watch video or open demo",
-    "Proje günlüğü": "Startup journal",
-    "İlk kullanıcı görüşmelerini tamamladık. Sırada prototip testleri var.":
-      "We’ve finished our first user interviews. Next up is prototype testing.",
-    "Güncelleme ekle": "Post an update",
-    "Yorumlar ve geri bildirim": "Comments and feedback",
-    "Pilot çalışmaya nasıl katılabilirim?": "How can I join the pilot?",
-    "Tanıtım videosuna bir kullanım örneği ekleyebilirsiniz.":
-      "Consider showing a real use case in your demo video.",
     "Yorum yap": "Comment",
-    "Geri bildirim ver": "Give feedback",
-    Güncelleme: "Update",
-    Yorum: "Comment",
-    "Geri bildirim": "Feedback",
-    Mesaj: "Message",
-    Yanıt: "Reply",
-    Paylaş: "Post",
-    "Ekip çalışma alanı": "Team workspace",
-    "Önerilen fırsatlar": "Recommended opportunities",
-    "Becerilerimi düzenle": "Edit my skills",
+    "Güncelleme": "Update",
+    "Yorum": "Comment",
+    "Yanıt": "Reply",
     "Ekip üyesi": "Team member",
     "Becerilerime uygun": "Skill matches",
-    Başvurularım: "My applications",
+    "Başvurularım": "My applications",
     "Gelen başvurular": "Received applications",
-    "Proje sahibi görünümü": "Founder view",
-    "Demo başvurularını burada değerlendirebilirsin.":
-      "Review demo applications here.",
-    "Ürün araştırması ve prototip geliştirme deneyimimle katkı sağlayabilirim.":
-      "I can contribute my experience in product research and prototyping.",
     "Kabul et": "Accept",
-    Reddet: "Decline",
+    "Reddet": "Decline",
     "Kabul edildi": "Accepted",
-    Reddedildi: "Declined",
-    Mesajlar: "Messages",
-    "Genel başvuru": "General application",
-    Başvuru: "Application",
-    İncelemede: "Under review",
+    "Reddedildi": "Declined",
+    "Mesajlar": "Messages",
+    "İncelemede": "Under review",
     "Başvuruyu geri çek": "Withdraw application",
     "Ekibe nasıl katkı sağlarsın?": "How can you contribute to the team?",
     "Başvuru gönder": "Apply",
     "Ekip mesajları": "Team messages",
-    "Demo sohbet": "Demo chat",
-    "Mesajlar yalnızca bu tarayıcıda görünür.":
-      "Messages are only visible in this browser.",
-    "Merhaba! Proje hakkında ne öğrenmek istersin?":
-      "Hi! What would you like to know about the startup?",
-    Mesajın: "Your message",
-    Gönder: "Send",
-    Büyüme: "Growth",
-    Tasarım: "Design",
-    Teknoloji: "Technology",
-    Finans: "Finance",
-    "Topluluk forumu": "Community forum",
-    "Tartışma başlat": "Start a discussion",
-    Soru: "Question",
-    Tartışma: "Discussion",
-    Çözüldü: "Solved",
-    Açık: "Open",
-    "Konu türü": "Topic type",
-    Başlık: "Title",
-    Açıklama: "Description",
-    Etiketler: "Tags",
-    "Oyu geri al": "Remove vote",
-    "Oy ver": "Upvote",
-    "Çözüldü ✓": "Solved ✓",
+    "Mesajın": "Your message",
+    "Gönder": "Send",
+    "Büyüme": "Growth",
+    "Tasarım": "Design",
+    "Teknoloji": "Technology",
+    "Finans": "Finance",
+    "Soru": "Question",
+    "Tartışma": "Discussion",
+    "Çözüldü": "Solved",
+    "Başlık": "Title",
+    "Açıklama": "Description",
+    "Etiketler": "Tags",
     "Çözüldü olarak işaretle": "Mark as solved",
-    Yanıtın: "Your reply",
-    Yanıtla: "Reply",
-    "İlk kullanıcılarınıza nasıl ulaştınız?":
-      "How did you find your first users?",
-    "Pilot uygulama için ilk 20 kişiyi arıyoruz.":
-      "We’re looking for our first 20 pilot users.",
-    "MVP, kullanıcı araştırması": "MVP, user research",
-    "Prototip için hangi araçları önerirsiniz?":
-      "Which prototyping tools do you recommend?",
-    "Etkileşimli bir akış hazırlamak istiyorum.":
-      "I want to build an interactive flow.",
-    "Demo hesabını bu tarayıcıda kullan. Şifre gerekmez, e-posta gönderilmez.":
-      "Use a demo account in this browser. No password is required and no email will be sent.",
+    "Yanıtın": "Your reply",
+    "Yanıtla": "Reply",
     "Ad soyad": "Full name",
-    "Örnek e-posta": "Sample email",
-    Katıl: "Join",
-    "Profil fotoğrafı": "Profile photo",
     "Profili düzenle": "Edit profile",
-    "Eğitim teknolojileri üzerine çalışıyorum.":
-      "I work in education technology.",
-    "İki hackathona katıldım.": "I’ve taken part in two hackathons.",
-    "10 saat": "10 hours",
-    Deneyim: "Experience",
-    Alanlar: "Interests",
-    Beceriler: "Skills",
+    "Deneyim": "Experience",
+    "Alanlar": "Interests",
+    "Beceriler": "Skills",
     "Çıkış yap": "Log out",
-    "Vurgu rengi": "Accent color",
-    Petrol: "Petrol blue",
-    Kobalt: "Cobalt",
-    Mor: "Purple",
-    Projelerim: "My startups",
-    Kaydettiklerim: "Saved items",
     "Takip ettiklerim": "Following",
-    "Henüz proje oluşturmadın.": "You haven’t created a startup yet.",
-    "Henüz bir projeyi takip etmiyorsun.":
-      "You aren’t following any startups yet.",
-    "Henüz proje kaydetmedin.": "You haven’t saved a startup yet.",
-    Biyografi: "Bio",
     "Çalışma alanları": "Areas of interest",
-    "Girişimcilik deneyimi": "Founder experience",
     "Haftalık uygunluk": "Weekly availability",
     "Fotoğraf bağlantısı": "Photo URL",
-    Görevler: "Tasks",
+    "Görevler": "Tasks",
     "Görev ilerlemesi": "Task progress",
-    "Kullanıcı görüşmelerini planla": "Plan user interviews",
-    "Prototipi hazırla": "Build the prototype",
     "Yeni görev": "New task",
-    "Ekip notları": "Team notes",
     "Yeni not": "New note",
-    Takvim: "Calendar",
-    Etkinlik: "Event",
-    Dosyalar: "Files",
+    "Takvim": "Calendar",
+    "Etkinlik": "Event",
+    "Dosyalar": "Files",
     "Dosya bağlantısı": "File URL",
-    Tarih: "Date",
-    Ekle: "Add",
-    "Proje seç": "Choose a startup",
-    Yarışmalar: "Competitions",
-    Ekip: "Team",
-    "Kullanıcı araştırması": "User research",
+    "Tarih": "Date",
+    "Ekle": "Add",
+    "Yarışmalar": "Competitions",
     "Tümünü okundu işaretle": "Mark all as read",
-    "Tüm bildirimler okundu": "All caught up",
-    "Okundu işaretle": "Mark as read",
-    Okundu: "Read",
-    "DersMate günlüğüne yeni bir not eklendi.":
-      "DersMate posted a journal update.",
-    "Ece projene yorum yaptı.": "Ece commented on your startup.",
-    "Mert sana mesaj gönderdi.": "Mert sent you a message.",
     "Yeni ekip başvurusu aldın.": "You received a new team application.",
-    "Demo Day için son iki gün.": "Two days left until Demo Day.",
-    "Örnek son başvuru 10 Mayıs.": "Sample deadline May 10.",
-    "Takvim hatırlatması": "Calendar reminder",
-    "Henüz bildirimin yok.": "No notifications yet.",
     "Teknoloji yarışmalarını ve güncel kategorileri resmî sitede incele.":
       "Check the official site for technology competitions and current categories.",
-    "Projene uygun destek çağrılarını kurumun duyurularından kontrol et.":
-      "Check the agency’s announcements for funding calls that fit your startup.",
-    "Sürdürülebilir tarım için çalışan bir prototip geliştir. Örnek koşul olarak 2–4 kişilik bir ekip ve kısa bir proje özeti gerekiyor.":
-      "Build a working prototype for sustainable farming. Sample requirements include a team of 2–4 and a short startup overview.",
-    "Beş dakikalık sunumla ürününü tanıt, katılımcılardan geri bildirim al.":
-      "Pitch your product in five minutes and get feedback from attendees.",
-    "Bir mentorla çevrim içi görüşerek iş modelini gözden geçir.":
-      "Meet a mentor online to review your business model.",
-    "İlk müşterisini arayan kurucularla deneyimlerini paylaş.":
-      "Share experiences with founders looking for their first customers.",
     "Program, mentorluk, ofis desteği ve başvuru koşullarını merkezin resmî sitesinden kontrol et.":
       "Check the center’s website for programs, mentoring, office space and eligibility.",
     "Güncel kuluçka programlarını, altyapı desteklerini ve başvuru koşullarını resmî siteden incele.":
       "Check the official site for current incubation programs, infrastructure support and eligibility.",
-    "Hedef kitleni tanımla ve ilk satış görüşmeni planla.":
-      "Define your audience and plan your first sales call.",
-    "Altı haftalık örnek programda mentorlarla ürününü test et. Başvuru için bir prototip ve ekip tanıtımı hazırla.":
-      "Test your product with mentors in this six-week sample program. Prepare a prototype and a team introduction to apply.",
-    "Beş ekip, geliştirdikleri ürünleri yerel işletmelerle denemek için pilot çalışmalara başladı.":
-      "Five teams have launched pilots with local businesses to test their products.",
-    "Sağlık teknolojileri ekipleri ilk kullanım sonuçlarını yatırımcılarla paylaştı.":
-      "Health tech teams shared early usage data with investors.",
-    "Bir öğrenci ekibi, sulama zamanını belirlemek için geliştirdiği sensörleri çiftçilerle denedi.":
-      "A student team tested irrigation sensors with farmers.",
-    "İki yeni ekip, öğretmenler için geliştirdikleri sınıf planlama araçlarını tanıttı.":
-      "Two new teams showcased lesson planning tools for teachers.",
-    Yarışma: "Competition",
-    Hibe: "Grant",
-    "Yeşil Fikirler Hackathonu": "Green Ideas Hackathon",
-    "Proje sunumu": "Startup pitch",
-    "Mentorla tanış": "Meet a mentor",
-    Mentorluk: "Mentoring",
-    "Kurucular buluşması": "Founders meetup",
-    "Çevrim içi": "Online",
-    Merkez: "Hub",
-    "İlk müşteriye ulaşmak": "Finding your first customer",
-    "Fikirden pazara": "From idea to market",
-    Hızlandırma: "Accelerator",
-    "Girişimler pilot müşterilerle buluştu":
-      "Startups meet their first pilot customers",
-    Girişimcilik: "Entrepreneurship",
-    "Yatırımcı buluşmasında sağlık projeleri öne çıktı":
-      "Health startups take the spotlight at investor meetup",
-    Yatırım: "Investment",
-    "Akıllı sensörler tarlada test edildi":
-      "Smart sensors put to the test on farms",
-    "Resmî takvime bak": "Check official calendar",
-    İncele: "View details",
-    "Yeni girişimler ilk ürünlerini tanıttı":
-      "New startups unveil their first products",
-    "Yeni girişimler": "New startups",
-    "Hibe ve hızlandırma": "Grants and accelerators",
-    "Eğitim ve mentorluk": "Training and mentoring",
-    Merkezler: "Hubs",
-    Haberler: "News",
-    Önerilenler: "Recommended",
-    "Demo bilgi": "Sample information",
-    "Tarihler ve koşullar örnektir. Güncel bilgiler için resmî kaynakları kontrol et.":
-      "Dates and requirements are examples. Check official sources for current information.",
-    "Merkez adı veya şehir": "Hub name or city",
-    "Başlık, kategori veya alan": "Title, category or industry",
-    "Örnek merkez profili": "Sample hub profile",
-    "Erken aşama kuluçka": "Early-stage incubation",
-    "Teknoloji girişimleri için hızlandırma": "Tech startup accelerator",
-    Destek: "Support",
-    "Mentor görüşmeleri ve ortak çalışma alanı":
-      "Mentoring sessions and coworking space",
-    "Örnek başvuru belgeleri": "Sample application materials",
-    "Proje özeti ve ekip tanıtımı": "Startup overview and team introduction",
-    "Bu örnekler merkezin güncel hizmetlerini veya şartlarını göstermez.":
-      "These examples do not represent the hub’s current services or requirements.",
+    "Yarışma": "Competition",
+    "Hibe": "Grant",
+    "Merkez": "Hub",
+    "Merkezler": "Hubs",
     "Katılımı iptal et": "Cancel registration",
-    "Etkinliğe katıl (demo)": "Join event (demo)",
-    "Başvuru şartları ve güncel bilgiler":
-      "Eligibility and current information",
-    "Örnek son başvuru tarihi": "Sample application deadline",
-    "Örnek etkinlik tarihi": "Sample event date",
-    "Takvimden çıkar": "Remove from calendar",
-    "Takvime ekle": "Add to calendar",
-    "Takvimimi aç": "Open my calendar",
-    "Demo katılımın iptal edildi.": "Your demo registration was canceled.",
-    "Tarayıcı depolama alanı dolu. Değişiklik kaydedilemedi.":
-      "Browser storage is full. Your changes could not be saved.",
-    "Kaydedilenlerden çıkarıldı": "Removed from saved items",
-    "Proje kaydedildi": "Startup saved",
     "Kayıt kaldırıldı": "Removed from saved items",
-    "Beğeni kaldırıldı": "Like removed",
-    "Projeyi beğendin": "You liked this startup",
     "Takipten çıktın": "Unfollowed",
-    "Projeyi takip ediyorsun": "You’re following this startup",
-    "Demo oturumu açıldı": "Signed in to the demo",
-    "Projen demoda yayımlandı": "Your startup is live in the demo",
-    Paylaşıldı: "Posted",
-    "Tartışma açıldı": "Discussion started",
-    "Tema güncellendi": "Theme updated",
-    "Tema yalnızca bu oturumda uygulanabildi.":
-      "Theme applied for this session only.",
+    "Paylaşıldı": "Posted",
     "Profil güncellendi": "Profile updated",
-    Eklendi: "Added",
+    "Eklendi": "Added",
     "Bildirimler okundu": "Notifications marked as read",
     "Zorunlu alanları doldur.": "Complete the required fields.",
-    "Lütfen zorunlu alanları doldur.": "Please complete the required fields.",
-    "Geçerli bir e-posta adresi gir.": "Enter a valid email address.",
-    "Bağlantı http:// veya https:// ile başlamalı.":
-      "The URL must start with http:// or https://.",
-    "Girdiğin değeri kontrol et.": "Check your entry.",
-    "Formlar, filtreler ve kayıt işlemleri için JavaScript gerekir.":
-      "Enable JavaScript to use forms, filters and saved items.",
-    "Toprak nemine göre sulama zamanını belirle.":
-      "Plan irrigation based on soil moisture.",
-    "Ortak hedefleri olan öğrencilerle çalışma grubu kur.":
-      "Form a study group with students who share your goals.",
-    "Kalp sağlığı verilerini tek ekranda izle.":
-      "Track heart health data in one place.",
-    "Güncel başvuru koşullarını resmî kaynaklardan incele.":
-      "Check official sources for current application requirements.",
-    "Başa dön": "Back to top",
-    "Infellas’ta girişim projelerini keşfet, ekibini kur, yarışmaları ve kuluçka merkezlerini incele. Türkçe topluluk platformu.":
-      "Discover startups, build your team and explore competitions and incubators on Infellas. Founder community.",
     "Dil seç": "Choose language",
-    İngilizce: "English",
-    Türkçe: "Turkish",
-    "Dil tercihi yalnızca bu oturumda geçerli.":
-      "Language saved for this session only.",
+    "İngilizce": "English",
+    "Türkçe": "Turkish",
     "Yönetim paneli": "Admin panel",
-    Özet: "Overview",
-    Üyeler: "Members",
-    Yorumlar: "Comments",
-    Başvurular: "Applications",
+    "Özet": "Overview",
+    "Üyeler": "Members",
+    "Yorumlar": "Comments",
+    "Başvurular": "Applications",
     "Son eklenenler": "Latest activity",
-    Dönem: "Period",
+    "Dönem": "Period",
     "Son 7 gün": "Last 7 days",
     "Son 30 gün": "Last 30 days",
     "Son 12 hafta": "Last 12 weeks",
     "Yeni üyeler": "New members",
-    "Yeni projeler": "New startups",
     "Yeni başvurular": "New applications",
     "Topluluk paylaşımları": "Community posts",
-    "Yorumlar, proje günlüğü, forum ve etkinlikler": "Comments, startup updates, forum and events",
     "Bu dönemde kayıt yok.": "Nothing in this period.",
     "Tablo olarak göster": "Show as a table",
-    Gün: "Day",
-    Hafta: "Week",
-    Sayı: "Count",
-    "Proje alanları": "Startup industries",
-    "Proje aşamaları": "Startup stages",
+    "Gün": "Day",
+    "Hafta": "Week",
+    "Sayı": "Count",
     "Başvuru sonuçları": "Application outcomes",
-    "Günler arasında gezinmek için sol ve sağ ok tuşlarını kullan.": "Use the left and right arrow keys to move between days.",
-    "Grafikler için veritabanı güncellemesi bekleniyor.": "Charts are waiting for a database update.",
-    "Henüz içerik yok.": "Nothing here yet.",
-    "Kayıt bulunamadı.": "No matching records.",
+    "Günler arasında gezinmek için sol ve sağ ok tuşlarını kullan.":
+      "Use the left and right arrow keys to move between days.",
+    "Grafikler için veritabanı güncellemesi bekleniyor.":
+      "Charts are waiting for a database update.",
     "Listede ara": "Search this list",
     "Sayfada aç": "Open on the site",
-    Katılım: "Joined",
-    Yönetici: "Admin",
-    Engelli: "Blocked",
-    Engelle: "Block",
+    "Katılım": "Joined",
+    "Yönetici": "Admin",
+    "Engelli": "Blocked",
+    "Engelle": "Block",
     "Engeli kaldır": "Unblock",
     "Üye engellendi": "Member blocked",
     "Engel kaldırıldı": "Member unblocked",
     "Engellenen üye siteyi okuyabilir ama yeni bir şey yazamaz. Eski içeriği kalır, onu ayrıca silebilirsin.":
       "A blocked member can read the site but can’t post anything new. Their existing content stays; you can delete it separately.",
-    "Proje silinince başvuruları, mesajları, yorumları ve çalışma alanı da kalıcı olarak silinir.":
+    "Yarışma ve destekleri takip et, startup’ını tanıt, ekibini kur ve diğer kuruculara soru sor.":
+      "Track competitions and funding, present your startup, build your team and ask other founders.",
+    "Startup’lar": "Startups",
+    "Startup’ın için fırsat, ekip ve geri bildirim bul":
+      "Find opportunities, teammates and feedback for your startup",
+    "Startup’ın için fırsat, ekip ve geri bildirim.":
+      "Opportunities, teammates and feedback for your startup.",
+    "Startup’ın için fırsat, ekip ve geri bildirim":
+      "Opportunities, teammates and feedback for your startup",
+    "Alt menü": "Footer",
+    "Sayfa yolu": "Breadcrumb",
+    "Veriler yüklenemedi": "Couldn’t load the data",
+    "Bağlantını kontrol edip tekrar dene.": "Check your connection and try again.",
+    "Tekrar dene": "Try again",
+    "(isteğe bağlı)": "(optional)",
+    "Sonuç bulunamadı": "No matches",
+    "Aramayı kısalt veya filtreleri temizle.": "Try fewer keywords or clear the filters.",
+    "Startup’ına uygun destek çağrılarını kurumun duyurularından kontrol et.":
+      "Check the agency’s announcements for funding calls that fit your startup.",
+    "İstanbul": "Istanbul",
+    "Hibe ve destekler": "Grants and funding",
+    "Startup’ını tanıt": "Present your startup",
+    "Ne çözdüğünü anlat, güncelleme paylaş, geri bildirim al.":
+      "Say what you solve, post updates and get feedback.",
+    "Ekibini kur": "Build your team",
+    "Açık rol yayımla veya sana uyan bir ekibe başvur.":
+      "Post an open role or apply to a team that suits you.",
+    "Kuruculara sor": "Ask founders",
+    "Takıldığın konuyu sor, benzer yoldan geçenlerden yanıt al.":
+      "Ask about what’s blocking you and hear from people who’ve been there.",
+    "Fırsatlara bak": "Browse opportunities",
+    "Startup’ını ekle": "Add your startup",
+    "Başvuru kaynakları": "Where to apply",
+    "Infellas’ta neler yapabilirsin?": "What can you do on Infellas?",
+    "Yeni startup’lar": "New startups",
+    "Forumda son konular": "Latest forum topics",
+    "Yaklaşan etkinlikler": "Upcoming events",
+    "Yarışma, destek ve merkezlerin resmî kaynakları. Koşullar ve tarihler için kurumun kendi sitesine bak.":
+      "Official sources for competitions, funding and hubs. Check each organisation’s own site for dates and requirements.",
+    "Fırsat türü": "Opportunity type",
+    "Kurum, tür veya şehir": "Organisation, type or city",
+    "Başvuru tarihi ve koşulları bu sayfada yer almıyor. Güncel bilgi resmî sitededir.":
+      "This page doesn’t list deadlines or requirements. The official site has current information.",
+    "Resmî siteye git": "Go to the official site",
+    "Üyelerin eklediği yaklaşan etkinlikler.": "Upcoming events added by members.",
+    "Yaklaşan etkinlik yok": "No upcoming events",
+    "Bildiğin bir etkinlik varsa ekleyebilirsin.": "If you know of one, you can add it.",
+    "Bağlantı": "Link",
+    "Etkinliği yayımla": "Publish event",
+    "Üyelerin üzerinde çalıştığı startup’lar.": "Startups our members are working on.",
+    "Ad, konu veya beceri": "Name, topic or skill",
+    "Açık rolü olanlar": "With an open role",
+    "Henüz startup eklenmedi": "No startups yet",
+    "İlk startup’ı sen tanıtabilirsin.": "You can be the first to present yours.",
+    "Güncellemeleri bildirim olarak alacaksın": "You’ll be notified about updates",
+    "Tanıtım veya demo": "Presentation or demo",
+    "Güncellemeler": "Updates",
+    "Güncelleme paylaş": "Post an update",
+    "Kurucu": "Founder",
+    "Açık rol": "Open role",
+    "Başvuruları gör": "View applications",
+    "Rolü incele": "View role",
+    "Yönet": "Manage",
+    "Startup’ı düzenle": "Edit startup",
+    "Çalışma alanını aç": "Open workspace",
+    "Startup’ın adı": "Startup name",
+    "Hangi sorunu, kimin için çözüyorsun?": "What problem do you solve, and for whom?",
+    "Aradığın rol": "Role you’re looking for",
+    "Örneğin kurucu ortak veya tasarımcı. Boş bırakırsan başvuru alınmaz.":
+      "For example co-founder or designer. Leave empty to take no applications.",
+    "Aradığın beceri": "Skill you’re looking for",
+    "Bağlantılar": "Links",
+    "Logo veya kapak görseli bağlantısı": "Logo or cover image URL",
+    "Tanıtım veya demo bağlantısı": "Presentation or demo URL",
+    "Herkes görebilir. Bilgileri sonra değiştirebilirsin.":
+      "Anyone can see it. You can change the details later.",
+    "Startup’ı yayımla": "Publish startup",
+    "Startup’ın yayında": "Your startup is live",
+    "Startup güncellendi": "Startup updated",
+    "Startup’ı sil": "Delete startup",
+    "Startup silindi": "Startup deleted",
+    "Açık roller": "Open roles",
+    "Henüz bir role başvurmadın": "You haven’t applied for a role yet",
+    "Açık rolleri inceleyip sana uyan bir ekibe başvurabilirsin.":
+      "Browse the open roles and apply to a team that suits you.",
+    "Açık rollere bak": "Browse open roles",
+    "Henüz başvuru gelmedi": "No applications yet",
+    "Startup’ına açık rol eklediğinde başvurular burada görünür.":
+      "Applications appear here once your startup has an open role.",
+    "Şu an açık rol yok": "No open roles right now",
+    "Ekip arkadaşı arıyorsan startup’ını ekleyip açık rol yayımlayabilirsin.":
+      "Looking for teammates? Add your startup and post an open role.",
+    "Açık rol yayımla": "Post an open role",
+    "Rol, beceri veya startup": "Role, skill or startup",
+    "Rol türü": "Role type",
+    "Açık rolleri incele veya startup’ın için ekip arkadaşı ara.":
+      "Browse open roles or look for teammates for your startup.",
+    "Tanıtım": "About",
+    "Açık rol yok": "No open role",
+    "Beceri": "Skill",
+    "Startup hakkında": "About the startup",
+    "Başvur": "Apply",
+    "Başvurmak ve ekiple yazışmak için giriş yap.": "Log in to apply and message the team.",
+    "Başvurun": "Your application",
+    "Profilin başvurunla birlikte startup’ın kurucusuna gösterilir.":
+      "The founder sees your profile along with your application.",
+    "Bu startup şu an başvuru almıyor.": "This startup isn’t taking applications right now.",
+    "Başvurunu geri çektin": "You withdrew your application",
+    "Başvurun gönderildi": "Application sent",
+    "Sorunu sor, diğer kurucuların deneyimlerinden öğren.":
+      "Ask questions and learn from other founders.",
+    "Forum kategorileri": "Forum categories",
+    "Başlık, içerik veya etiket": "Title, content or tag",
+    "Sırala": "Sort by",
+    "En çok oy alan": "Most votes",
+    "Yanıtsız": "Unanswered",
+    "En yeni": "Newest",
+    "Henüz konu açılmadı": "No topics yet",
+    "İlk soruyu sen sorabilirsin.": "You can ask the first question.",
+    "Konu aç": "New topic",
+    "Tür": "Type",
+    "Virgülle ayır.": "Separate with commas.",
+    "Konuyu yayımla": "Publish topic",
+    "Konun yayında": "Your topic is live",
+    "Yararlı": "Helpful",
+    "Çözüldü işaretini kaldır": "Mark as unsolved",
+    "Yanıtlar": "Replies",
+    "Startup’ına yorum yapıldı.": "Someone commented on your startup.",
+    "Takip ettiğin startup’ta güncelleme var.": "A startup you follow posted an update.",
+    "Okunmadı": "Unread",
+    "Henüz bildirimin yok": "No notifications yet",
+    "Başvuru, mesaj ve yanıtlar burada görünür.": "Applications, messages and replies appear here.",
+    "Henüz bir ekibin yok": "You don’t have a team yet",
+    "Startup’ını eklediğinde veya bir ekibe kabul edildiğinde görev, not ve mesajlar burada açılır.":
+      "Tasks, notes and messages open here once you add a startup or a team accepts you.",
+    "Startup sayfası": "Startup page",
+    "Startup seç": "Choose a startup",
+    "Notlar": "Notes",
+    "Startup’larım": "My startups",
+    "Kaydettiğim fırsatlar": "Saved opportunities",
+    "Kaydettiğin fırsat yok": "No saved opportunities",
+    "Takip ettiğin startup yok": "You aren’t following any startups",
+    "Startup’lara bak": "Browse startups",
+    "Henüz startup eklemedin": "You haven’t added a startup yet",
+    "Henüz kendini tanıtmadın.": "You haven’t introduced yourself yet.",
+    "Profil bölümleri": "Profile sections",
+    "Kısa tanıtım": "Short bio",
+    "Ayarlar": "Settings",
+    "Hesap bilgileri": "Account details",
+    "Giriş yöntemi": "Sign-in method",
+    "E-posta adresini diğer üyeler göremez.": "Other members can’t see your email address.",
+    "Profili görüntüle ve düzenle": "View and edit profile",
+    "Dil": "Language",
+    "Güvenlik": "Security",
+    "Ortak bir bilgisayarda oturumun açık kaldıysa diğer bütün cihazlardaki oturumları kapatabilirsin.":
+      "If you stayed logged in on a shared computer, you can end your sessions on every other device.",
+    "Diğer cihazlardan çıkış yap": "Log out of other devices",
+    "Diğer cihazlardaki oturumlar kapatıldı": "Logged out of your other devices",
+    "Gizlilik": "Privacy",
+    "Hangi verileri sakladığımızı ve hesabını nasıl sildirebileceğini gizlilik politikasında bulabilirsin.":
+      "The privacy policy explains what we store and how to have your account deleted.",
+    "Infellas’a giriş yap": "Log in to Infellas",
+    "Hesabın yoksa ilk girişte oluşturulur.":
+      "If you don’t have an account, one is created when you first log in.",
+    "Bağlantı hatalı olabilir veya içerik kaldırılmış olabilir.":
+      "The link may be wrong, or the content may have been removed.",
+    "Ana sayfaya dön": "Back to home",
+    "Bütün bildirimler": "All notifications",
+    "Hesap menüsü": "Account menu",
+    "Verilere ulaşılamadı. Bağlantını kontrol et.": "Couldn’t load the data. Check your connection.",
+    "Giriş yaptın": "You’re logged in",
+    "Çıkış yaptın": "You’re logged out",
+    "Yorumlar, güncellemeler, forum ve etkinlikler": "Comments, updates, forum and events",
+    "Startup alanları": "Startup industries",
+    "Startup aşamaları": "Startup stages",
+    "Henüz içerik yok": "Nothing here yet",
+    "Startup silinince başvuruları, mesajları, yorumları ve çalışma alanı da kalıcı olarak silinir.":
       "Deleting a startup permanently deletes its applications, messages, comments and workspace too.",
-    "Başvuru metni ve mesajlar yalnızca başvuran ile proje sahibine açıktır, burada gösterilmez.":
+    "Başvuru metni ve mesajlar yalnızca başvuran ile startup sahibine açıktır, burada gösterilmez.":
       "Application text and messages are only open to the applicant and the startup’s owner, so they aren’t shown here.",
+    "Yönetim bölümleri": "Admin sections",
+    "Bu startup’a zaten başvurdun.": "You’ve already applied to this startup.",
+    "En fazla 10 startup ekleyebilirsin.": "You can add up to 10 startups.",
   }),
 );
-const originalLabels = new Map([...english].map(([k, v]) => [v, k]));
 
 let language = "en";
 try {
   const saved = localStorage.getItem("infounder-locale");
   if ((saved || navigator.language).startsWith("tr")) language = "tr";
 } catch {}
-document.documentElement.lang = language;
-const trKey = (s) => originalLabels.get(s) || s;
 const enKey = (s) => english.get(s) || s;
+const plural = (one, many) => (n) => n + " " + (n === "1" ? one : many);
+const formats = [
+  [/^(\d+) sonuç$/, plural("result", "results")],
+  [/^(\d+) yanıt$/, plural("reply", "replies")],
+  [/^(\d+) katılımcı$/, plural("attendee", "attendees")],
+  [/^(\d+) startup$/, plural("startup", "startups")],
+  [/^(\d+) konu$/, plural("topic", "topics")],
+  [/^(\d+) engelli$/, (n) => n + " blocked"],
+  [/^(\d+) incelemede$/, (n) => n + " pending"],
+  [/^(\d+) yaklaşan$/, (n) => n + " upcoming"],
+  [/^(\d+\/\d+) tamamlandı$/, (n) => n + " done"],
+  [/^Önceki dönem (\d+)$/, (n) => "Previous period " + n],
+  [/^Bildirimler, (\d+) okunmamış$/, (n) => "Notifications, " + n + " unread"],
+];
 function translate(s) {
-  const date = s.match(/^(\d{4}-\d{2}-\d{2})(?: · (.*))?$/s);
-  if (date && !isNaN(Date.parse(date[1])))
-    return (
-      new Intl.DateTimeFormat(language, {
-        dateStyle: "medium",
-        timeZone: "UTC",
-      }).format(new Date(date[1])) +
-      (date[2] ? " · " + date[2] : "")
-    );
+  if (/^\d{4}-\d{2}-\d{2}$/.test(s) && !isNaN(Date.parse(s)))
+    return new Intl.DateTimeFormat(language, { dateStyle: "medium", timeZone: "UTC" }).format(new Date(s));
   if (language === "tr") return s;
   if (english.has(s)) return english.get(s);
-  if (s.endsWith(" ·")) return translate(s.slice(0, -2)) + " ·";
-  if (s.startsWith("· ")) return "· " + translate(s.slice(2));
-  const formats = [
-    [/^(\d+) sonuç$/, (n) => n + (n === "1" ? " result" : " results")],
-    [/^(\d+) Mayıs$/, (n) => "May " + n],
-    [
-      /^(\d+) yanıt · (\d+) oy$/,
-      (n, v) =>
-        n +
-        (n === "1" ? " reply" : " replies") +
-        " · " +
-        v +
-        (v === "1" ? " vote" : " votes"),
-    ],
-    [/^(Son \d+ (?:gün|hafta)) · \+(\d+)$/, (range, n) => enKey(range) + " · +" + n],
-    [/^Önceki dönem (\d+)$/, (n) => "Previous period " + n],
-    [/^(\d+) engelli$/, (n) => n + " blocked"],
-    [/^(\d+) incelemede$/, (n) => n + " pending"],
-    [/^(\d+) konu · (\d+) yanıt$/, (n, a) => n + (n === "1" ? " topic" : " topics") + " · " + a + (a === "1" ? " reply" : " replies")],
-    [/^(\d+) yaklaşan$/, (n) => n + " upcoming"],
-    [/^(\d+) proje$/, (n) => n + (n === "1" ? " startup" : " startups")],
-    [/^(\d+) katılımcı$/, (n) => n + (n === "1" ? " attendee" : " attendees")],
-    [/^(\d+) yanıt$/, (n) => n + (n === "1" ? " reply" : " replies")],
-    [/^İlerleme · %(\d+)$/, (n) => "Progress · " + n + "%"],
-    [/^Haftada (.+)$/, (v) => enKey(v) + " per week"],
-    [/^(.+) proje kapağı$/, (v) => v + " startup cover"],
-    [/^(.+) projesini kaydet$/, (v) => "Save " + v],
-    [/^(.+) kaydet$/, (v) => "Save " + enKey(v)],
-    [/^Projeyi beğen, (\d+) beğeni$/, (n) => "Like startup, " + n + " likes"],
-    [
-      /^Bildirimler, (\d+) okunmamış$/,
-      (n) => "Notifications, " + n + " unread",
-    ],
-    [/^(.+) aranıyor$/, (v) => "Hiring: " + enKey(v)],
-    [
-      /^(.+) güncellemelerini takip ediyorsun\.$/,
-      (v) => "You’re following updates from " + v + ".",
-    ],
-    [/^(.+) başvurun gönderildi\.$/, (v) => "You applied to " + v + "."],
-    [
-      /^(.+) başvurunu geri çektin\.$/,
-      (v) => "You withdrew your application to " + v + ".",
-    ],
-    [
-      /^Demo katılımın takvimde, (.+)$/,
-      (v) => "Demo registration added for " + translate(v),
-    ],
-    [
-      /^(.+) · (Mesaj|Yanıt|Yorum|Güncelleme): ([^]*)$/,
-      (v, k, msg) =>
-        (v === "Alan" ? v : enKey(v)) + " · " + enKey(k) + ": " + msg,
-    ],
-  ];
   for (const [pattern, format] of formats) {
-    const m = s.match(pattern);
-    if (m) return format(...m.slice(1));
+    const found = s.match(pattern);
+    if (found) return format(...found.slice(1));
   }
-  if (s.includes(" · "))
-    return s
-      .split(" · ")
-      .map((v, i) => (!i && v === "Alan" ? v : translate(v)))
-      .join(" · ");
-  return s;
+  // "Yarışma · Ankara" gibi birleşik satırlarda her parçayı ayrı çevir.
+  if (!/(^|\s)·(\s|$)/.test(s)) return s;
+  return s.replace(/[^·]+/g, (part) => part.replace(part.trim(), translate));
 }
-// Cache the source text on each live node. Switching languages never rebuilds a form.
+// Her düğümün Türkçe aslını sakla; dil değişince sayfa ve yazılmakta olan formlar yeniden kurulmaz.
 const sourceLabels = new WeakMap();
-function localize(root, staticEnglish = false) {
-  const nodes = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+function localize(root) {
   function apply(node, key, raw, write) {
     if (!raw?.trim()) return;
     const cache = sourceLabels.get(node) || {};
     let entry = cache[key];
     if (!entry || entry.last !== raw) {
-      const value = raw.trim();
-      entry = cache[key] = {
-        key: staticEnglish ? value.split(" · ").map(trKey).join(" · ") : value,
-      };
+      entry = cache[key] = { key: raw.trim() };
       sourceLabels.set(node, cache);
     }
     const next = raw.replace(raw.trim(), () => translate(entry.key));
     entry.last = next;
     if (raw !== next) write(next);
   }
+  const nodes = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
   while (nodes.nextNode()) {
     const n = nodes.currentNode;
-    if (!n.parentElement.closest("textarea,script,style,svg,[translate=no]"))
-      apply(n, "text", n.data, (v) => (n.data = v));
+    if (!n.parentElement.closest("textarea,script,style,svg,noscript,[translate=no]")) apply(n, "text", n.data, (v) => (n.data = v));
   }
-  for (const el of root.querySelectorAll(
-    "[aria-label],[alt],[placeholder],meta[name=description]",
-  )) {
-    for (const k of ["aria-label", "alt", "placeholder", "content"])
-      if (el.hasAttribute(k))
-        apply(el, k, el.getAttribute(k), (v) => el.setAttribute(k, v));
-  }
-  for (const field of root.querySelectorAll("[data-demo-value]")) {
-    const initial = field.dataset.demoValue;
-    if (field.value === initial || field.value === enKey(initial))
-      field.value = translate(initial);
-  }
+  for (const el of [root, ...root.querySelectorAll("[aria-label],[alt],[placeholder]")])
+    for (const k of ["aria-label", "alt", "placeholder"])
+      if (el.hasAttribute?.(k)) apply(el, k, el.getAttribute(k), (v) => el.setAttribute(k, v));
 }
 function syncLanguage() {
   document.documentElement.lang = language;
-  document.querySelectorAll(".language[role=group]").forEach((group) => {
+  for (const group of document.querySelectorAll(".language")) {
     group.hidden = false;
-    group.setAttribute("aria-label", translate("Dil seç"));
-    for (const button of group.querySelectorAll("[data-lang]")) {
-      button.setAttribute(
-        "aria-pressed",
-        String(button.dataset.lang === language),
-      );
-      button.setAttribute(
-        "aria-label",
-        translate(button.dataset.lang === "en" ? "İngilizce" : "Türkçe"),
-      );
-    }
-  });
+    for (const button of group.querySelectorAll("[data-lang]"))
+      button.setAttribute("aria-pressed", String(button.dataset.lang === language));
+  }
 }
-function applyLanguage(next) {
-  const y = scrollY,
-    dialogY = modal.scrollTop;
-  language = next;
+document.addEventListener("click", (event) => {
+  const button = event.target.closest(".language [data-lang]");
+  if (!button || button.dataset.lang === language) return;
+  language = button.dataset.lang;
   localize(document.body);
-  localize(document.head);
   syncLanguage();
   updateTitle();
-  positionMarker();
-  scrollTo({ top: y, behavior: "instant" });
-  modal.scrollTop = dialogY;
   try {
     localStorage.setItem("infounder-locale", language);
   } catch {
     tell("Dil tercihi yalnızca bu oturumda geçerli.");
   }
-}
-// Measure both translations before paint. Only the landing content and footer
-// participate, so open forms, focus and the navigation stay untouched.
-function reserveLandingSpace() {
-  const foot = document.querySelector(".foot");
-  foot.style.removeProperty("min-height");
-  if (!main.querySelector(".landing")) return;
-  const current = language;
-  const heights = [...main.querySelectorAll(
-    ".pitch h1, .pitch p, .discover-picks, .pitch .flex, .pitch .btn, .heading, .demo, .project .stack > *, " +
-    ".byline, .vacancy, .highlight, .night > small, .cta, .cta .btn"
-  ), foot];
-  const widths = [...main.querySelectorAll(".pitch .btn, .cta .btn, .vacancy .link")];
-  heights.forEach(el => el.style.removeProperty("min-height"));
-  widths.forEach(el => el.style.removeProperty("width"));
-  function measure(lang) {
-    language = lang;
-    document.documentElement.lang = lang;
-    localize(main);
-    localize(foot);
-    return {
-      h: heights.map(el => el.offsetHeight),
-      w: widths.map(el => el.getBoundingClientRect().width),
-    };
-  }
-  const other = measure(current === "en" ? "tr" : "en");
-  const active = measure(current);
-  widths.forEach((el, i) => {
-    el.style.width = Math.max(active.w[i], other.w[i]) + "px";
-  });
-  heights.forEach((el, i) => {
-    el.style.minHeight = Math.max(active.h[i], other.h[i]) + 1 + "px";
-  });
-}
-let landingWidth;
-new ResizeObserver(([entry]) => {
-  if (landingWidth === entry.contentRect.width) return;
-  landingWidth = entry.contentRect.width;
-  reserveLandingSpace();
-}).observe(document.body);
-document.fonts.addEventListener("loadingdone", reserveLandingSpace);
-
-// A rippled expanding circle starts at the actual language control.
-const waveStyle = document.head.appendChild(document.createElement("style"));
-function prepareWave(button) {
-  const rect = button.getBoundingClientRect();
-  const x = rect.left + rect.width / 2, y = rect.top + rect.height / 2;
-  const radius = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
-  const frames = Array.from({ length: 9 }, (_, step) => {
-    const t = step / 8;
-    const points = Array.from({ length: 100 }, (_, i) => {
-      const a = i * Math.PI / 50;
-      const r = radius * t * 1.02 + Math.sin(t * Math.PI) * 18 * Math.sin(9 * a + t * 7);
-      return Math.round(x + r * Math.cos(a)) + "px " + Math.round(y + r * Math.sin(a)) + "px";
-    });
-    return step * 12.5 + "%{clip-path:polygon(" + points.join(",") + ")}";
-  });
-  waveStyle.textContent = "@keyframes language-reveal{" + frames.join("") + "}";
-}
-let localeTransition, languageRequest = 0;
-function changeLanguage(next, button = document.querySelector('header [data-lang="' + next + '"]')) {
-  const request = ++languageRequest;
-  localeTransition?.skipTransition();
-  localeTransition = null;
-  if (next === language) return;
-  const update = () => {
-    if (request === languageRequest) applyLanguage(next);
-  };
-  if (motion.matches || document.querySelector(".arrival")) {
-    update();
-    return;
-  }
-  prepareWave(button);
-  if (document.startViewTransition) {
-    const transition = localeTransition = document.startViewTransition(update);
-    transition.ready.catch(() => {}); // Interrupted by a newer selection.
-    transition.finished.then(() => {
-      if (localeTransition === transition) localeTransition = null;
-    });
-    return;
-  }
-  const veil = document.createElement("div");
-  veil.className = "language-veil";
-  (modal.open ? modal : document.body).append(veil);
-  const swap = setTimeout(update, 430);
-  const cleanup = setTimeout(remove, 700);
-  function remove() {
-    clearTimeout(swap);
-    clearTimeout(cleanup);
-    veil.remove();
-    localeTransition = null;
-  }
-  localeTransition = { skipTransition: remove };
-}
-document.addEventListener("click", (event) => {
-  const button = event.target.closest(".language button[data-lang]");
-  if (button) changeLanguage(button.dataset.lang, button);
 });
-localize(document.querySelector("header"), true);
-localize(document.querySelector("footer"), true);
-localize(document.querySelector(".skip"), true);
-localize(document.head, true);
-syncLanguage();

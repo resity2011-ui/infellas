@@ -1,26 +1,16 @@
 // Ortak veri katmanı. Yetki kuralları burada değil, supabase/migrations içindeki veritabanı kurallarındadır.
-const db =
-  config.url && config.key && location.protocol !== "file:"
-    ? // Google ve GitHub'dan ?code= ile dönülür; adresin # kısmı sayfa yönlendirmesine kalır.
-      supabase.createClient(config.url, config.key, { auth: { flowType: "pkce" } })
-    : null;
-const sharedOffset = 1000; // Örnek projelerin sıra numaralarıyla çakışmayan adresler
+// Google ve GitHub'dan ?code= ile dönülür.
+const db = supabase.createClient(config.url, config.key, { auth: { flowType: "pkce" } });
 const profileKeys = ["name", "bio", "skill", "area", "hours", "exp", "github", "linkedin", "img"];
 // Başvuruda iki tarafın birbirine gösterilen profil alanları
 const contactKeys = "name, bio, skill, area, exp, hours, github, linkedin";
 const decisions = { accepted: "Kabul edildi", rejected: "Reddedildi" };
 const failures = {
-  invalid_credentials: "E-posta veya şifre hatalı.",
-  user_already_exists: "Bu e-postayla bir hesap var. Giriş yapmayı dene.",
-  email_exists: "Bu e-postayla bir hesap var. Giriş yapmayı dene.",
-  weak_password: "Daha güçlü bir şifre seç.",
-  email_not_confirmed: "Önce e-postana gelen bağlantıyla hesabını doğrula.",
-  over_email_send_rate_limit: "Çok fazla deneme yapıldı. Biraz sonra tekrar dene.",
   over_request_rate_limit: "Çok fazla deneme yapıldı. Biraz sonra tekrar dene.",
-  23505: "Bu projeye zaten başvurdun.",
+  23505: "Bu startup’a zaten başvurdun.",
   42501: "Bu işlem için yetkin yok.",
   IF429: "Çok fazla deneme yapıldı. Biraz sonra tekrar dene.",
-  PT429: "En fazla 10 proje açabilirsin.",
+  PT429: "En fazla 10 startup ekleyebilirsin.",
 };
 function unwrap({ data, error }) {
   if (error)
@@ -49,8 +39,7 @@ const store = {
   async load(view) {
     const { session } = unwrap(await db.auth.getSession());
     const user = session?.user.id;
-    const mine = (table, columns) =>
-      user ? db.from(table).select(columns).then(optional) : [];
+    const mine = (table, columns) => (user ? db.from(table).select(columns).then(optional) : []);
     const [rows, applications, profile, topics, events, notifications, marks, offers, going, admin] = await Promise.all([
       db
         .from("projects")
@@ -114,7 +103,8 @@ const store = {
     }
     for (const event of events) event.going = going.some((g) => g.event_id === event.id);
     return {
-      user: profile && user,
+      user: (profile && user) || null,
+      account: session && { email: session.user.email, providers: session.user.app_metadata.providers || [] },
       profile,
       projects,
       topics,
@@ -185,7 +175,7 @@ const store = {
     if (!unwrap(await db.from(table).delete().eq("id", id).select("id")).length)
       throw new Error("Bu kayıt artık yok veya silme yetkin yok.");
   },
-  // Beğeni, kaydetme, takip, oy ve katılım: satır varsa açık, yoksa kapalı.
+  // Takip, kaydetme, oy ve katılım: satır varsa açık, yoksa kapalı.
   async toggle(table, row, on) {
     unwrap(
       on
@@ -197,30 +187,26 @@ const store = {
     const query = db.from("notifications").update({ read: true }).eq("read", false);
     unwrap(await (id ? query.eq("id", id) : query));
   },
-  async signUp({ name, email, password }) {
-    const data = unwrap(await db.auth.signUp({ email, password, options: { data: { name } } }));
-    return !!data.session;
-  },
-  async signIn({ email, password }) {
-    unwrap(await db.auth.signInWithPassword({ email, password }));
-  },
   // Supabase'de açık olan giriş yöntemleri; kapalı olanlar sayfada gösterilmez.
   async methods() {
     const response = await fetch(config.url + "/auth/v1/settings", { headers: { apikey: config.key } });
     if (!response.ok) throw new Error(response.status);
-    const { google, github, email } = (await response.json()).external;
-    return { google, github, email };
+    const { google, github } = (await response.json()).external;
+    return { google, github };
   },
   async oauth(provider) {
     unwrap(
       await db.auth.signInWithOAuth({
         provider,
-        options: { redirectTo: new URL("./", location.href.split(/[?#]/)[0]).href },
+        options: { redirectTo: location.origin + root },
       }),
     );
   },
   async signOut() {
     unwrap(await db.auth.signOut({ scope: "local" }));
+  },
+  async signOutOthers() {
+    unwrap(await db.auth.signOut({ scope: "others" }));
   },
   async publish(d) {
     return unwrap(await db.from("projects").insert(d).select("id").single()).id;

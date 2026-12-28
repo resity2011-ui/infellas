@@ -1,29 +1,26 @@
 # Infellas
 
-Infellas, girişimcilerin projelerini paylaşabildiği, ekip arkadaşı arayabildiği, yarışma, destek ve etkinlikleri keşfedebildiği bir topluluk sitesidir. Arayüz Türkçe ve İngilizcedir. Site: <https://resity2011-ui.github.io/infellas/>
+Infellas, startup kurmak isteyenlerin fırsatları takip ettiği, startup’ını tanıttığı, ekip arkadaşı bulduğu ve diğer kuruculara soru sorduğu bir platformdur. Arayüz Türkçe ve İngilizcedir. Site: <https://resity2011-ui.github.io/infellas/>
 
 ## Nasıl çalışır
 
-- Yayındaki sitede üyelik, projeler, başvurular, mesajlar, forum, etkinlikler, bildirimler ve çalışma alanı gerçektir ve Supabase'de saklanır. Ayrıntılar: [UYELIK.md](UYELIK.md).
-- `index.html` dosyası doğrudan açılırsa site üyeliksiz bir demo olarak çalışır: örnek projeler gösterir ve eklenenleri yalnızca o tarayıcıda (`localStorage`) saklar.
+- Üyelik, startup'lar, başvurular, mesajlar, forum, etkinlikler, bildirimler ve çalışma alanı Supabase'de saklanır. Ayrıntılar: [UYELIK.md](UYELIK.md).
+- Her bölümün kendi adresi vardır (`/firsatlar/`, `/startuplar/`, `/ekip/`, `/forum/`). Eski `#` bağlantıları yeni adrese yönlenir.
 - TEKNOFEST ve TÜBİTAK gibi kurumların güncel koşulları kendi sitelerinden kontrol edilmelidir.
 
 ## Yerelde çalıştırma
 
-Site düz HTML, CSS ve JavaScript'ten oluşur. Kurulum veya derleme gerekmez.
+Site düz HTML, CSS ve JavaScript'ten oluşur. Python 3 dışında kurulum gerekmez.
 
 ```sh
 git clone https://github.com/resity2011-ui/infellas.git
 cd infellas
+python3 build.py --serve
 ```
 
-En kolay yol `index.html` dosyasını tarayıcıda açmaktır. Yerel sunucu kullanmak istersen Python 3 ile:
+Ardından <http://localhost:8000> adresini aç. Durdurmak için `Ctrl+C` tuşlarına bas. Windows'ta `python3` yerine `py` yaz. Dosyaları değiştirince komutu yeniden çalıştır.
 
-```sh
-python3 -m http.server 8000
-```
-
-Ardından <http://localhost:8000> adresini aç. Durdurmak için `Ctrl+C` tuşlarına bas. Windows'ta `python3` yerine `py` yaz.
+**Dikkat:** Yerelde açılan site de canlı veritabanını kullanır. `index.html` dosyasını doğrudan açmak çalışmaz.
 
 ## Testler
 
@@ -51,25 +48,13 @@ python -m pip install playwright
 python -m playwright install chromium
 ```
 
-Testleri depo klasöründe tek tek çalıştır:
+Testi depo klasöründe çalıştır:
 
 ```sh
-python brand-test.py
 python check.py
-python floopy-test.py
-python languages.py
-python layout-test.py
 ```
 
-Başarılı test sonunda `OK` yazar. Bazı testler klasöre ekran görüntüsü kaydeder, bunlar `.gitignore` içindedir.
-
-| Test | Kapsam |
-| --- | --- |
-| `brand-test.py` | Logo ve dil geçişi |
-| `check.py` | Sayfalar, formlar, filtreler ve temalar |
-| `floopy-test.py` | Floopy önerileri ve yakın arama sonuçları |
-| `languages.py` | Çeviriler ve maskot etkileşimi |
-| `layout-test.py` | Ana sayfanın farklı genişliklerdeki yerleşimi |
+`check.py` veritabanı olmadan sayfaları, adresleri, menüyü, filtreleri, iki dili, okunurluğu ve hata durumlarını dener. Üyelik gerektiren testler [UYELIK.md](UYELIK.md#üyelik-testi) içindedir. Hepsi her pull request'te kendiliğinden çalışır.
 
 ## Yayınlama
 
@@ -82,19 +67,22 @@ Site GitHub Pages için hazırlandı. Depo herkese açık olduğundan ücretsizd
 3. [**Actions → GitHub Pages yayını**](https://github.com/resity2011-ui/infellas/actions/workflows/pages.yml) sayfasında **Run workflow** düğmesine bas ve `main` dalıyla çalıştır.
 4. İş bitince siteyi <https://resity2011-ui.github.io/infellas/> adresinde kontrol et.
 
-Pages açıldıktan sonra `main` dalına gelen her değişiklik otomatik yayınlanır. Pages kapalıyken bu iş atlanır. Test dosyaları ve README siteye kopyalanmaz.
+Pages açıldıktan sonra `main` dalına gelen her değişiklik otomatik yayınlanır. Pages kapalıyken bu iş atlanır. `build.py` her bölüm için kendi başlığı ve paylaşım bilgisi olan bir sayfa üretir; test dosyaları ve README siteye kopyalanmaz.
 
 ## Dosyalar
 
 | Dosya | Görev |
 | --- | --- |
-| `index.html` | Ana giriş sayfası |
-| `tr.html` | JavaScript kapalıyken gösterilen Türkçe sayfa |
-| `app.js` | Sayfalar, örnek veriler ve etkileşimler |
-| `config.js`, `store.js` | Supabase bağlantısı ve ortak veri |
-| `live.js`, `admin.js` | Ortak verili sayfalar ve yönetim paneli |
+| `index.html` | Bütün sayfaların ortak iskeleti |
+| `build.py` | Yayınlanacak klasörü hazırlar, yerelde açar |
+| `router.js` | Sayfa adresleri ve eski bağlantılar |
+| `ui.js` | Düğme, form, filtre, boş ve hata durumu gibi ortak parçalar |
+| `pages.js`, `admin.js` | Sayfalar ve yönetim paneli |
+| `app.js` | Ortak veri, sayfa çizimi, üst menü ve giriş |
+| `config.js`, `store.js` | Supabase bağlantısı ve veri işlemleri |
 | `supabase/` | Veritabanı şeması ve erişim kuralları |
 | `locale.js` | Türkçe ve İngilizce geçişi |
-| `floopy.js` | Maskot Floopy |
 | `style.css` | Görünüm |
-| `lucide.js`, `font.ttf` | Simgeler ve yazı tipi (lisanslar: `lucide-license.txt`, `OFL.txt`) |
+| `privacy.html` | Gizlilik politikası |
+| `tr.html` | Eski bağlantıları ana siteye yönlendirir |
+| `icons.js`, `font.ttf` | Simgeler (Lucide) ve yazı tipi (lisanslar: `lucide-license.txt`, `OFL.txt`) |
