@@ -220,8 +220,8 @@ document.addEventListener(
   true,
 );
 
-// Ortak projeler örneklerden sonra gelir ve tarayıcıya kaydedilmez.
-const P = db ? [...S.projects] : S.projects,
+// Üyelik açıkken yalnızca üyelerin projeleri gösterilir ve bunlar tarayıcıya kaydedilmez.
+const P = db ? [] : S.projects,
   me = S.profile,
   menu = {
     home: "Keşfet",
@@ -232,9 +232,7 @@ const P = db ? [...S.projects] : S.projects,
   };
 const keyOf = (q) => (q.id ? sharedOffset + q.id : P.indexOf(q));
 const byKey = (n) =>
-  n > sharedOffset ? P.find((q) => q.id === n - sharedOffset) : S.projects[n];
-const listed = () =>
-  db ? [...P.filter((q) => q.id), ...P.filter((q) => !q.id)] : P;
+  db ? P.find((q) => q.id === n - sharedOffset) : P[n];
 let pendingSearch,
   page,
   id,
@@ -307,13 +305,14 @@ function save(t) {
   render();
 }
 function flip(k) {
+  if (db && needsMember()) return;
   const source = document.activeElement?.getAttribute("onclick");
   S[k] = !S[k];
   if (k.startsWith("event") && S[k])
     S.alerts.unshift(
       "Takvim hatırlatması · " + records[id][0] + " · " + dates[id],
     );
-  if (k.startsWith("follow") && S[k])
+  if (!db && k.startsWith("follow") && S[k])
     S.alerts.unshift(
       byKey(Number(k.slice(6))).name + " güncellemelerini takip ediyorsun.",
     );
@@ -324,6 +323,7 @@ function flip(k) {
     follow: ["Takipten çıktın", "Projeyi takip ediyorsun"],
   };
   save(messages[k.replace(/\d+$/, "")]?.[Number(S[k])]);
+  if (db) syncMark(k);
   const control = [...main.querySelectorAll("button")].find(
     (b) => b.getAttribute("onclick") === source,
   );
@@ -348,18 +348,18 @@ function card(q, i = keyOf(q)) {
   return `<article class="card project">
  <a href="#project/${i}"><div class="crop"><img class="cover" src="${esc(q.img || "4.jpg")}" alt="${esc(q.name)} proje kapağı"></div>
  <span class="badge">${esc(q.stage)}</span>
- <div class="pad stack"><div class="row"><h3 translate="no">${esc(q.name)}</h3><small class="end">${esc(q.cat)}${db && !q.id ? " · Demo" : ""}</small></div>
+ <div class="pad stack"><div class="row"><h3 translate="no">${esc(q.name)}</h3><small class="end">${esc(q.cat)}</small></div>
  <p>${content(q, "desc")}</p>
  <div class="flex">${q.skill ? ' <span class="tag">' + content(q, "skill") + "</span>" : ""}${q.role ? '<small class="need">' + icon("user-plus") + " " + content(q, "role") + "</small>" : ""}</div></div></a>
  <div class="row byline">${face(q)} ${q.mine ? "Sen" : q.id ? literal(q.owner.name) : people[i % 5]}
- ${q.id ? "" : `<span class="row muted">${icon("heart")} ${likes(i)} ${icon("message-circle")} ${(q.comments || []).length + (q.mine ? 0 : 2)}</span>`}
+ ${q.id ? `<span class="row muted">${icon("heart")} ${q.likes || 0}</span>` : `<span class="row muted">${icon("heart")} ${likes(i)} ${icon("message-circle")} ${(q.comments || []).length + (q.mine ? 0 : 2)}</span>`}
  <button class="link end" aria-pressed="${following}" onclick="flip('follow${i}')">${following ? "Takiptesin" : "Takip et"}</button></div>
  <button aria-label="${esc(q.name)} projesini kaydet" aria-pressed="${saved}" class="save" onclick="flip('star${i}')">${icon("bookmark")}</button></article>`;
 }
 const likes = (i) => (P[i].mine ? 0 : 128 - i * 13) + Number(!!S["like" + i]);
 function job(q) {
   let i = keyOf(q);
-  return `<a class="card pad stack vacancy" href="#job/${i}"><div class="row">${q.id ? face(q) : avatar(i)}${literal(q.name)}${db && !q.id ? '<small class="end">Demo</small>' : ""}</div><h3>${content(q, "role")}</h3><p>${q.skill ? content(q, "skill") : "Genel başvuru"} · ${esc(q.mode || "Uzaktan")}</p><span class="link">Pozisyonu incele ${icon("arrow-right")}</span></a>`;
+  return `<a class="card pad stack vacancy" href="#job/${i}"><div class="row">${q.id ? face(q) : avatar(i)}${literal(q.name)}</div><h3>${content(q, "role")}</h3><p>${q.skill ? content(q, "skill") : "Genel başvuru"} · ${esc(q.mode || "Uzaktan")}</p><span class="link">Pozisyonu incele ${icon("arrow-right")}</span></a>`;
 }
 function highlights(ids, events = false) {
   return ids
@@ -545,13 +545,13 @@ function floopyPicks() {
   const jobs = P.filter(q => q.role);
   const project = P[pickIndex % P.length];
   const job = jobs[(pickIndex + 1) % jobs.length];
-  const record = pickIndex % 10;
+  const record = db ? realOffers[pickIndex % realOffers.length] : pickIndex % 10;
   const [title, kind] = records[record];
   const pick = (url, symbol, label, name, detail) => link(url,
     icon(symbol) + "<span><small>" + label + "</small><strong>" + name +
     "</strong><span>" + detail + "</span></span>" + icon("arrow-up-right"), "pick");
-  return pick("project/" + keyOf(project), "layers", "Projeleri keşfet",
-      literal(project.name), esc(project.cat)) +
+  return (project ? pick("project/" + keyOf(project), "layers", "Projeleri keşfet",
+      literal(project.name), esc(project.cat)) : "") +
     (job ? pick("job/" + keyOf(job), "users", "Ekip bul",
       content(job, "role"), literal(job.name)) : "") +
     pick("record/" + record, "compass", "Fırsatlar", esc(title), esc(kind));
@@ -565,11 +565,15 @@ function nextPicks() {
   lucide.createIcons();
 }
 function openPicks() {
-  pop("Floopy’nin seçkisi", '<div class="pick-intro"><span class="scout" aria-hidden="true"></span><small>Demo içerikler · Fırsat bilgileri örnektir.</small></div>' +
+  pop("Floopy’nin seçkisi", '<div class="pick-intro"><span class="scout" aria-hidden="true"></span>' + (db ? "" : "<small>Demo içerikler · Fırsat bilgileri örnektir.</small>") + "</div>" +
     '<div class="picks" aria-live="polite">' + floopyPicks() + '</div>' +
     btn(icon("shuffle") + " Başka öneriler göster", "nextPicks()", "more-picks"));
 }
+// Üyelik açıkken henüz içerik yoksa boş bölüm yerine ne yapılacağını söyle.
+const latestCards = (cards, text) =>
+  cards.length || !db ? grid(cards) : ready ? empty(text) : loading;
 function home() {
+  const jobs = P.filter((q) => q.role).slice(0, 3);
   return `<div class="hero"><div class="wrap intro">
  <div class="pitch"><span class="pill">${icon("users-round")} Girişimcilik topluluğu</span>
  <h1><span>Fikrini projeye,</span><span>projeni <em>ekibe dönüştür.</em></span></h1>
@@ -578,11 +582,11 @@ function home() {
  ${btn(icon("shuffle") + " Floopy ile keşfet", "openPicks()", "link discover-picks")}
  </div><div class="art"><button type="button" class="mascot" aria-label="Floopy ile oyna"><span><i class="character"><img src="floopy-rest.svg" width="540" height="540" draggable="false" alt=""></i></span></button></div></div></div>
  <div class="wrap landing">
- <section>${head("Öne çıkan projeler", more("projects"))}${listed().slice(0, 3).every((q) => q.id) ? "" : '<small class="demo">Demo projeler ve örnek ekipler</small>'}${grid(listed().slice(0, 3).map((q) => card(q)))}</section>
- ${section("Ekip arkadaşı arayanlar", "team", grid(listed().filter((q) => q.role).slice(0, 3).map(job)))}
- <div class="duo"><section>${head("Fırsatlar", more("offers"))}${highlights([0, 1, 2])}</section>
- <section class="night">${head("Topluluk etkinlikleri", more("events"))}${highlights([3, 4, 5], true)}<small>Demo takvimi · Tarihler örnektir.</small></section></div>
- <div class="cta flex"><div class="faces">${people.map((_, i) => avatar(i)).join("")}</div><h2>Bir sonraki adımı birlikte atalım.</h2>
+ <section>${head(db ? "Yeni projeler" : "Öne çıkan projeler", more("projects"))}${db ? "" : '<small class="demo">Demo projeler ve örnek ekipler</small>'}${latestCards(P.slice(0, 3).map((q) => card(q)), "Henüz proje yok. İlk projeyi sen paylaş.")}</section>
+ ${section("Ekip arkadaşı arayanlar", "team", latestCards(jobs.map(job), "Henüz açık pozisyon yok."))}
+ <div class="duo"><section>${head("Fırsatlar", more("offers"))}${highlights(db ? [0, 1, 6] : [0, 1, 2])}</section>
+ <section class="night">${head("Topluluk etkinlikleri", more("events"))}${db ? eventHighlights() : highlights([3, 4, 5], true) + "<small>Demo takvimi · Tarihler örnektir.</small>"}</section></div>
+ <div class="cta flex">${db ? "" : `<div class="faces">${people.map((_, i) => avatar(i)).join("")}</div>`}<h2>Bir sonraki adımı birlikte atalım.</h2>
  ${link(S.user ? "create" : "join", (S.user ? "Proje oluştur" : "Ücretsiz katıl") + " " + icon("arrow-right"), "btn primary")}</div></div>`;
 }
 // Form bileşenleri ve doğrulama
@@ -750,10 +754,20 @@ function logout() {
   save();
   location.hash = "home";
 }
+const projectFields = (q = {}) =>
+  field("name", "Proje adı", q.name) +
+  field("desc", "Hangi sorunu çözüyorsun?", q.desc, "area") +
+  field("cat", "Alan", q.cat, categories) +
+  field("stage", "Aşama", q.stage, stages) +
+  field("img", "Kapak görseli bağlantısı (isteğe bağlı)", q.img, "url", false) +
+  field("url", "Video veya demo bağlantısı (isteğe bağlı)", q.url, "url", false) +
+  field("mode", "Çalışma biçimi", q.mode, ["Uzaktan", "Hibrit", "Ofiste"]) +
+  field("role", "Açık pozisyon (isteğe bağlı)", q.role, "text", false) +
+  field("skill", "Aranan beceri (isteğe bağlı)", q.skill, "text", false);
 function create() {
   return (
     head("Proje oluştur") +
-    `<div class="panel">${form(field("name", "Proje adı") + field("desc", "Hangi sorunu çözüyorsun?", "", "area") + field("cat", "Alan", "", categories) + field("stage", "Aşama", "", ["Fikir", "Prototip", "MVP", "Yayında"]) + field("img", "Kapak görseli bağlantısı (isteğe bağlı)", "", "url", false) + field("url", "Video veya demo bağlantısı (isteğe bağlı)", "", "url", false) + field("mode", "Çalışma biçimi", "", ["Uzaktan", "Hibrit", "Ofiste"]) + field("role", "Açık pozisyon (isteğe bağlı)", "", "text", false) + field("skill", "Aranan beceri (isteğe bağlı)", "", "text", false), "Projeyi paylaş", "publish")}</div>`
+    `<div class="panel">${form(projectFields(), "Projeyi paylaş", "publish")}</div>`
   );
 }
 function publish(d) {
@@ -800,9 +814,8 @@ function lines(a = [], raw = true) {
     .join("");
 }
 function project() {
-  return `<div class="split"><div class="panel stack"><img class="cover detail" src="${esc(p.img || "4.jpg")}" alt="${esc(p.name)} proje kapağı">${head(literal(p.name), '<span class="tag">' + esc(p.stage) + "</span>")}<p>${content(p, "desc")}</p>${ext(p.url, "Videoyu veya demoyu aç")}<div class="flex">${p.id ? "" : toggle("like" + id, "heart", likes(id))}${toggle("star" + id, "bookmark", S["star" + id] ? "Kaydedildi" : "Kaydet")}${toggle("follow" + id, "bell", S["follow" + id] ? "Takiptesin" : "Takip et")}</div>${p.id ? "" : discussion()}</div><div class="panel stack"><h3>${esc(p.cat)}</h3>${p.id ? `<div class="row">${face(p)} ${literal(p.owner.name)}</div>` : ""}${p.role ? link("job/" + id, esc(p.role) + " aranıyor", "btn primary") : ""}${link("ai/" + id, "Projeyi değerlendir")}${link("work", "Ekip çalışma alanı")}${link("offers/" + id, "Önerilen fırsatlar")}</div></div>`;
+  return `<div class="split"><div class="panel stack"><img class="cover detail" src="${esc(p.img || "4.jpg")}" alt="${esc(p.name)} proje kapağı">${head(literal(p.name), '<span class="tag">' + esc(p.stage) + "</span>")}<p>${content(p, "desc")}</p>${ext(p.url, "Videoyu veya demoyu aç")}<div class="flex">${toggle("like" + id, "heart", likes(id))}${toggle("star" + id, "bookmark", S["star" + id] ? "Kaydedildi" : "Kaydet")}${toggle("follow" + id, "bell", S["follow" + id] ? "Takiptesin" : "Takip et")}</div>${discussion()}</div><div class="panel stack"><h3>${esc(p.cat)}</h3>${p.role ? link("job/" + id, esc(p.role) + " aranıyor", "btn primary") : ""}${link("work", "Ekip çalışma alanı")}${link("offers/" + id, "Önerilen fırsatlar")}</div></div>`;
 }
-// Günlük ve yorumlar henüz ortak değil; yalnızca örnek projelerde gösterilir.
 function discussion() {
   return `<h3>Proje günlüğü</h3>${p.mine ? "" : "<p>İlk kullanıcı görüşmelerini tamamladık. Sırada prototip testleri var.</p>"}${lines(p.logs)}${btn("Güncelleme ekle", "entry('logs','Güncelleme')")}<h3>Yorumlar ve geri bildirim</h3>${p.mine ? "" : lines(["Elif · Pilot çalışmaya nasıl katılabilirim?", "Can · Tanıtım videosuna bir kullanım örneği ekleyebilirsiniz."], false)}${lines(p.comments)}<div class="flex">${btn("Yorum yap", "entry('comments','Yorum')")}${btn("Geri bildirim ver", "entry('comments','Geri bildirim')")}</div>`;
 }
@@ -850,6 +863,7 @@ const descriptions = [
   "Bir öğrenci ekibi, sulama zamanını belirlemek için geliştirdiği sensörleri çiftçilerle denedi.",
 ];
 function listing(ids) {
+  if (db) return liveListing(ids);
   return grid(
     ids.map((i) => {
       let [t, k, c] = records[i];
@@ -874,6 +888,7 @@ const groups = {
   Haberler: [10, 11, 12, 13],
 };
 function offerIds() {
+  if (db) return (groups[filter] || realOffers).filter((i) => realOffers.includes(i));
   if (filter === "Önerilenler")
     return records.flatMap((r, i) => (i < 10 && r[2] === p.cat ? [i] : []));
   return groups[filter] || [0, 1, 2, 8, 9, 3, 4, 5, 6, 7, 10, 11, 12, 13];
@@ -918,7 +933,7 @@ function record() {
   return `<div class="panel stack">${head(t)}<div>${k} · ${c} · Demo</div><p>${descriptions[id]}</p>${k === "Merkez" ? centerInfo() : ""}${[3, 4, 5].includes(id) ? btn(S["join" + id] ? "Katılımı iptal et" : "Etkinliğe katıl (demo)", "participation()", "primary") : ""}${u ? ext(u, "Başvuru şartları ve güncel bilgiler") : dates[id] ? `<b>Örnek ${[2, 9].includes(id) ? "son başvuru tarihi" : "etkinlik tarihi"} · ${dates[id]}</b>${btn(S["event" + id] ? "Takvimden çıkar" : "Takvime ekle", `flip('event${id}')`, "primary")}${link("work", "Takvimimi aç")}` : ""}${toggle("rec" + id, "bookmark", S["rec" + id] ? "Kaydedildi" : "Kaydet")}</div>`;
 }
 function team() {
-  let jobs = listed().filter(
+  let jobs = P.filter(
     (q) =>
       q.role &&
       (filter === "Tümü" ||
@@ -948,7 +963,7 @@ function incoming() {
   if (db) {
     if (!S.user) return auth(false);
     const cards = P.flatMap(applicationCards);
-    return cards.length ? reachable() + grid(cards) : empty("Projelerine henüz başvuru gelmedi.");
+    return cards.length ? grid(cards) : empty("Projelerine henüz başvuru gelmedi.");
   }
   const cards = P.flatMap((q, i) => {
     if (!q.role || (!q.mine && !q.status && i !== 2)) return [];
@@ -981,14 +996,10 @@ function contact(q, links) {
       : "")
   );
 }
-const reachable = () =>
-  me.github || me.linkedin
-    ? ""
-    : `<p class="notice">Kabulden sonra sana ulaşılabilmesi için profiline GitHub veya LinkedIn ekle. ${link("profile", "Profilimi aç", "link")}</p>`;
 function applicationCards(q) {
   return (q.applications || []).map(
     (a) =>
-      `<div class="panel stack"><small><span translate="no">${esc(q.name)}</span> · ${literal(q.role)}</small><h3>${literal(a.applicant.name)}</h3><p>${literal(a.text)}</p>${contact(a.applicant, a.status === "accepted")}<div class="flex">${decisions[a.status] ? '<span class="tag">' + decisions[a.status] + "</span>" : btn("Kabul et", `answer(this,${a.id},true)`, "primary") + btn("Reddet", `answer(this,${a.id},false)`)}</div></div>`,
+      `<div class="panel stack"><small><span translate="no">${esc(q.name)}</span> · ${literal(q.role)}</small><h3>${literal(a.applicant.name)}</h3><p>${literal(a.text)}</p>${contact(a.applicant, a.status === "accepted")}<div class="flex">${decisions[a.status] ? '<span class="tag">' + decisions[a.status] + "</span>" : btn("Kabul et", `answer(this,${a.id},true)`, "primary") + btn("Reddet", `answer(this,${a.id},false)`)}${page === "job" ? "" : link("job/" + keyOf(q), "Mesajlar", "link")}</div>${page === "job" ? conversation(a.id) : ""}</div>`,
   );
 }
 function answer(button, application, yes) {
@@ -1009,13 +1020,12 @@ function jobDetail() {
   return `<div class="panel stack">${head(content(p, "role"), link("project/" + id, literal(p.name), "link"))}<p>${content(p, "desc")}</p><b>${p.skill ? content(p, "skill") : "Genel başvuru"} · ${esc(p.mode || "Uzaktan")}</b>${applicationPanel()}${db ? "" : teamChat()}</div>`;
 }
 function applicationPanel() {
-  if (db && !p.id) return '<p class="notice">Demo ilan · Başvuru alınmıyor.</p>';
   if (db && p.mine)
-    return "<h3>Gelen başvurular</h3>" + (applicationCards(p).length ? reachable() + applicationCards(p).join("") : empty("Projelerine henüz başvuru gelmedi."));
+    return "<h3>Gelen başvurular</h3>" + (applicationCards(p).length ? applicationCards(p).join("") : empty("Projelerine henüz başvuru gelmedi."));
   if (db && !S.user) return link("login", "Başvurmak için giriş yap", "btn primary");
   if (p.status)
-    return "<p>Başvuru · " + esc(p.decision || "İncelemede") + " · " + literal(p.status) + "</p>" + (p.contact ? `<h3>${literal(p.contact.name)}</h3>` + contact(p.contact, true) : "") + (db && p.decision !== "Reddedildi" ? reachable() : "") + btn("Başvuruyu geri çek", db ? "withdraw(this)" : "applyJob({text:''})");
-  return p.role || !db ? (db ? reachable() : "") + form(field("text", "Ekibe nasıl katkı sağlarsın?", "", "area"), "Başvuru gönder", "applyJob") : "";
+    return "<p>Başvuru · " + esc(p.decision || "İncelemede") + " · " + literal(p.status) + "</p>" + (p.contact ? `<h3>${literal(p.contact.name)}</h3>` + contact(p.contact, true) : "") + btn("Başvuruyu geri çek", db ? "withdraw(this)" : "applyJob({text:''})") + (db ? conversation(p.application, p.decision !== decisions.rejected) : "");
+  return p.role || !db ? form(field("text", "Ekibe nasıl katkı sağlarsın?", "", "area"), "Başvuru gönder", "applyJob") : "";
 }
 function teamChat() {
   return `<h3>Ekip mesajları</h3><small>Demo sohbet · Mesajlar yalnızca bu tarayıcıda görünür.</small>${lines(p.chat || ["Merhaba! Proje hakkında ne öğrenmek istersin?"], !!p.chat)}${form(field("text", "Mesajın"), "Gönder", "d=>addEntry('chat',d.text)")}`;
@@ -1077,6 +1087,7 @@ function newTopic() {
   );
 }
 function postTopic(d) {
+  if (db) return liveTopicAdd(d);
   S.topics.push(d);
   save("Tartışma açıldı");
   location.hash = "topic/" + (S.topics.length - 1);
@@ -1124,7 +1135,7 @@ function profile() {
   if (filter === "Tümü") filter = "Projelerim";
   return (
     head("Profilim", btn("Profili düzenle", "edit()")) +
-    `<div class="panel stack"><img class="avatar" alt="Profil fotoğrafı" src="${esc(me.img || "floopy-rest.svg")}"><h3 translate="no">${esc(me.name)}</h3><p>${me.bio === originalProfile.bio ? esc(me.bio) : literal(me.bio)}</p>Deneyim · ${told("exp")}<p>Alanlar · ${told("area")}<br>Beceriler · ${me.skill ? literal(me.skill) : "Belirtilmedi"}<br>Haftalık uygunluk · ${told("hours")}</p><div class="flex">${ext(me.github, "GitHub")}${ext(me.linkedin, "LinkedIn")}${link("alerts", "Bildirimler")}${link("work", "Çalışma alanı")}${link("ai", "Yapay zekâ asistanı")}${S.user ? btn("Çıkış yap", "logout()") : ""}</div></div>` +
+    `<div class="panel stack"><img class="avatar" alt="Profil fotoğrafı" src="${esc(me.img || "floopy-rest.svg")}"><h3 translate="no">${esc(me.name)}</h3><p>${me.bio === originalProfile.bio ? esc(me.bio) : literal(me.bio)}</p>Deneyim · ${told("exp")}<p>Alanlar · ${told("area")}<br>Beceriler · ${me.skill ? literal(me.skill) : "Belirtilmedi"}<br>Haftalık uygunluk · ${told("hours")}</p><div class="flex">${ext(me.github, "GitHub")}${ext(me.linkedin, "LinkedIn")}${link("alerts", "Bildirimler")}${link("work", "Çalışma alanı")}${S.user ? btn("Çıkış yap", "logout()") : ""}</div></div>` +
     themePicker() +
     tabs(["Projelerim", "Kaydettiklerim", "Takip ettiklerim"]) +
     grid(
@@ -1207,12 +1218,6 @@ function workAdd(k, d) {
 function picker(route) {
   return `<label>Proje seç<select onchange="location.hash='${route}/'+this.value">${P.map((q) => `<option translate="no" value="${keyOf(q)}" ${q === p ? "selected" : ""}>${esc(q.name)}</option>`).join("")}</select></label><br>`;
 }
-function ai() {
-  return (
-    head("Yapay zekâ asistanı") +
-    `<div class="panel stack"><p>Demo · Seçtiğin projeye göre hazır öneriler sunulur. Canlı yapay zekâ bağlantısı yoktur.</p>${picker("ai")}${tabs(["Değerlendirme", "Yarışmalar", "Ekip", "İş modeli", "Başvuru"])}<h3 translate="no">${esc(p.name)}</h3><p>${{ Yarışmalar: p.cat === "Tarım" ? "Yeşil Fikirler Hackathonu (demo) için sulama verimliliğini ölç." : "TEKNOFEST kategorilerinde " + p.cat + " alanına uygun çağrıları kontrol et.", Ekip: esc(p.skill || "Kullanıcı araştırması") + " becerisi ekipte yoksa bu alanda bir çalışma arkadaşı ara.", "İş modeli": p.cat + " alanında üç potansiyel müşteriyle görüş. Aylık abonelik ve kullanım başına ücret seçeneklerini karşılaştır.", Başvuru: "Sorunu, hedef kullanıcıyı ve çözümü birer cümlede özetle. " + p.stage + " aşamasında elde ettiğin kanıtları ve bütçeni ekle." }[filter] || (p.stage === "Fikir" ? "Çözümü geliştirmeden önce beş kişiyle sorun görüşmesi yap." : "İlk sürümü beş kullanıcıyla test et. Görevi yardımsız tamamlayanların oranını ölç.")}</p>${link("offers/" + keyOf(p), "Fırsatları incele")}</div>`
-  );
-}
 function alerts() {
   const unread = Math.max(0, S.alerts.length - (Number(S.read) || 0));
   return (
@@ -1260,7 +1265,7 @@ function refreshResults() {
   const val = (k) => main.querySelector('[name="' + k + '"]').value;
   const query = norm(val("query").trim());
   const projects = page === "projects";
-  const candidates = projects ? listed().filter((q) =>
+  const candidates = projects ? P.filter((q) =>
     (val("category") === "Tümü" || val("category") === q.cat) &&
     (val("stage") === "Tümü" || val("stage") === q.stage) &&
     (!main.querySelector("[name=saved]").checked || S["star" + keyOf(q)])
@@ -1315,7 +1320,6 @@ const routes = {
   profile,
   work,
   alerts,
-  ai,
   join: () => auth(true),
   login: () => auth(false),
   missing: () =>
@@ -1326,9 +1330,11 @@ const routes = {
 const found = {
   project: byKey,
   job: byKey,
-  topic: (n) => S.topics[n],
-  record: (n) => records[n],
+  topic: (n) => (db ? topicOf(n) : S.topics[n]),
+  record: (n) => (db ? realOffers.includes(n) : records[n]),
+  edit: (n) => byKey(n)?.mine,
 };
+if (db) Object.assign(routes, liveRoutes);
 let initialCategory;
 const intros = {
   projects: "Alanına ve deneyimine uygun bir proje bul.",
@@ -1521,6 +1527,7 @@ function updateNavigation() {
   const parent =
     {
       project: "projects",
+      edit: "projects",
       create: "projects",
       job: "team",
       record: "offers",
@@ -1538,6 +1545,7 @@ function updateNavigation() {
 }
 new ResizeObserver(positionMarker).observe(nav);
 function unreadCount() {
+  if (db) return unread();
   return S.alerts.filter(
     (_, i) =>
       i < S.alerts.length - (Number(S.read) || 0) &&
@@ -1548,16 +1556,16 @@ function updateTitle() {
   const key =
     menu[page] ||
     {
-      project: p.name,
-      job: p.role,
+      project: p?.name,
+      job: p?.role,
+      edit: "Projeyi düzenle",
       record: records[id]?.[0],
-      topic: S.topics[id]?.name,
+      topic: (db ? topicOf(id) : S.topics[id])?.name,
       work: "Çalışma alanı",
       profile: "Profil",
       create: "Proje oluştur",
       events: "Etkinlikler",
       alerts: "Bildirimler",
-      ai: "Yapay zekâ asistanı",
       join: "Ücretsiz katıl",
       login: "Giriş yap",
       missing: "Sayfa bulunamadı",
@@ -1565,8 +1573,8 @@ function updateTitle() {
     "Keşfet";
   const literal =
     page === "project" ||
-    (page === "job" && p.mine) ||
-    (page === "topic" && id >= 2);
+    (page === "job" && (db || p.mine)) ||
+    (page === "topic" && (db || id >= 2));
   document.title = (literal ? key : translate(key)) + " · Infellas";
 }
 // Ortak veri ve oturum gelene kadar ana sayfa örneklerle, diğer sayfalar bekleme yazısıyla açılır.
@@ -1594,15 +1602,14 @@ function render() {
     : link("login", "Giriş yap", "btn plain") +
       link("join", "Ücretsiz katıl", "btn primary");
 
-  const membersOnly = db && !S.user && ["create", "profile"].includes(page);
+  const membersOnly = db && !S.user && ["create", "profile", "work", "alerts"].includes(page);
   const html = !ready && page !== "home" ? loading : membersOnly ? auth(false) : routes[page]();
-  const local = !db || ["forum", "topic", "work", "alerts", "ai", "offers", "events", "record"].includes(page) || (page === "project" && !p.id);
   updateTitle();
   main.dataset.page = page;
   main.innerHTML =
     page === "home"
       ? html
-      : `<section class="wrap"><div class="row heading">${link("home", icon("arrow-left") + " Keşfet", "link")}${local ? "<small>Demo · Veriler bu tarayıcıda saklanır</small>" : ""}</div>${html}</section>`;
+      : `<section class="wrap"><div class="row heading">${link("home", icon("arrow-left") + " Keşfet", "link")}${!db ? "<small>Demo · Veriler bu tarayıcıda saklanır</small>" : ""}</div>${html}</section>`;
   const title = main.querySelector("section.wrap h2");
   if (title) {
     title.setAttribute("role", "heading");
@@ -1658,7 +1665,7 @@ function route() {
   )
     id = 0;
   p = byKey(id) || P[0];
-  filter = page === "offers" && n !== undefined ? "Önerilenler" : "Tümü";
+  filter = !db && page === "offers" && n !== undefined ? "Önerilenler" : "Tümü";
   initialCategory =
     page === "projects" && n !== undefined ? categories[id] : null;
   render();
@@ -1679,7 +1686,7 @@ document.addEventListener(
 let latest, snapshot;
 function refresh() {
   const request = (latest = store
-    .load()
+    .load(currentView())
     .then((data) => (request === latest ? applyShared(data) : latest)));
   return request;
 }
@@ -1690,11 +1697,14 @@ function applyShared(data) {
   switchAccount(data.user);
   S.user = data.user || false;
   for (const key of profileKeys) me[key] = data.profile?.[key] || "";
-  P.splice(0, Infinity, ...S.projects, ...data.projects);
+  P.splice(0, Infinity, ...data.projects);
+  applyLive(data);
   // Adresteki proje bu yenilemeyle gelmiş olabilir.
   const wanted = Number(location.hash.split("/")[1]);
   if (wanted > sharedOffset && byKey(wanted)) id = wanted;
   p = byKey(id) || P[0];
+  // Açık olan içerik silinmiş olabilir.
+  if (found[page] && !found[page](wanted)) page = "missing";
   return true;
 }
 // Yazılmakta olan bir formu veya aramayı arka plandaki yenileme silmesin.
@@ -1707,7 +1717,9 @@ function editing() {
 }
 async function sync() {
   try {
-    if ((await refresh()) && page && !editing()) {
+    if (!(await refresh()) || !page) return;
+    if (editing()) patchLive();
+    else {
       keepSearch();
       // Az önce bulunamayan içerik bu yenilemeyle gelmiş olabilir.
       if (ready && page === "missing") route();
@@ -1738,5 +1750,11 @@ if (db) {
     document.addEventListener("visibilitychange", () => {
       if (!document.hidden) sync();
     });
+    // Yazışılan sayfalar yarım dakikada, diğerleri iki dakikada bir yenilenir.
+    let turn = 0;
+    setInterval(() => {
+      const chatting = ["job", "work"].includes(page);
+      if (!document.hidden && (chatting || ++turn % 4 === 0)) sync();
+    }, 30000);
   });
 } else route();

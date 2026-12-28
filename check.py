@@ -19,7 +19,7 @@ with sync_playwright() as a:
  t.click('header [data-lang=tr]'); t.wait_for_timeout(700)
  for w in [320,360,768,1280,1600]:
   t.set_viewport_size(dict(width=w,height=850))
-  for r in 'home projects project/1 team job/2 forum topic/1 offers record/2 events create profile ai work alerts join login'.split():
+  for r in 'home projects project/1 team job/2 forum topic/1 offers record/2 events create profile work alerts join login'.split():
    t.evaluate("r=>{location.hash=r;route()}",r)
    if t.evaluate("document.body.scrollWidth>innerWidth"):raise AssertionError((w,r))
  t.evaluate("location.hash='create'")

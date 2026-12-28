@@ -2,63 +2,12 @@
 
 Önce: supabase start   (yalnızca yerel veritabanına karşı çalıştır; üye ve proje oluşturur)
 """
-import os
-import threading
-import uuid
-from functools import partial
-from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
-from pathlib import Path
 from urllib.parse import parse_qs, urlparse
 
 from playwright.sync_api import expect, sync_playwright
 
+from members import CONFIG, api, errors, go, join, run, site, visitor
 from test_browser import launch
-
-API = os.environ.get("SUPABASE_URL", "http://127.0.0.1:54321")
-KEY = os.environ["SUPABASE_KEY"]
-CONFIG = f'const config = {{ url: "{API}", key: "{KEY}" }};'
-
-
-class Quiet(SimpleHTTPRequestHandler):
-    def log_message(self, *args):
-        pass
-
-
-server = ThreadingHTTPServer(("127.0.0.1", 0), partial(Quiet, directory=Path(__file__).parent))
-threading.Thread(target=server.serve_forever, daemon=True).start()
-site = f"http://127.0.0.1:{server.server_port}/index.html"
-run = uuid.uuid4().hex[:8]
-errors = []
-
-
-def visitor(browser):
-    page = browser.new_context(reduced_motion="reduce").new_page()
-    page.set_default_timeout(8000)
-    page.on("pageerror", lambda e: errors.append(str(e)))
-    page.route("**/config.js", lambda r: r.fulfill(content_type="text/javascript", body=CONFIG))
-    page.goto(site)
-    page.click("header [data-lang=tr]")
-    return page
-
-
-def go(page, hash):
-    page.evaluate("h => { location.hash = h }", hash)
-
-
-def join(page, name, email):
-    go(page, "join")
-    page.fill("[name=name]", name)
-    page.fill("[name=email]", f"{email}-{run}@example.com")
-    page.fill("[name=password]", "  dogru-sifre  ")
-    page.click("form button.primary")
-    page.wait_for_url("**#profile")
-    expect(page.locator("main h3").first).to_have_text(name)
-
-
-def api(page, script, arg=None):
-    """Arayüzü atlayıp üyenin kendi oturumuyla veritabanına doğrudan istek gönder."""
-    return page.evaluate("async (arg) => { const { data, error } = await (" + script + "); return { data, code: error?.code } }", arg)
-
 
 with sync_playwright() as play:
     browser = launch(play)
@@ -194,31 +143,12 @@ with sync_playwright() as play:
     expect(guest.locator("form .error")).to_have_text("En fazla 10 proje açabilirsin.")
     print("Bulunamadı sayfası ve proje sınırı OK")
 
-    # Tarayıcıdaki notlar hesaba göre ayrılır; eski ortak kayıt son oturumun hesabına taşınır.
-    note = member.locator("form", has_text="Yeni not")
-    go(member, "work")
-    note.locator("[name=text]").fill("Burak'ın notu")
-    note.locator("button").click()
-    expect(member.locator("main")).to_contain_text("Burak'ın notu")
-    member.evaluate("""() => {
-      localStorage.setItem("infellas-shared-v1", localStorage.getItem(storageKey));
-      localStorage.removeItem(storageKey);
-      localStorage.removeItem("infellas-account");
-    }""")
-    member.reload()
-    expect(member.locator("main")).to_contain_text("Burak'ın notu")
-    assert member.evaluate("localStorage.getItem('infellas-shared-v1')") is None
-    go(member, f"job/{number}")
-
     # Oturum yenilemede korunur; çıkış ve yeniden giriş çalışır.
     member.reload()
     expect(member.locator("main")).to_contain_text("Kabul edildi")
     go(member, "profile")
     member.get_by_text("Çıkış yap").click()
     member.wait_for_url("**#home")
-    go(member, "work")
-    expect(member.locator("main h2")).to_have_text("Ekip çalışma alanı")
-    assert "Burak'ın notu" not in member.inner_text("main")
     go(member, "login")
     member.fill("[name=email]", f"burak-{run}@example.com")
     member.fill("[name=password]", "yanlis-sifre")
@@ -240,14 +170,12 @@ with sync_playwright() as play:
     member.locator("dialog button.primary").click()
     expect(member.locator("main")).to_contain_text("bio bilgisi")
     expect(member.locator("dialog")).to_be_hidden()
-    go(member, "work")
-    expect(member.locator("main")).to_contain_text("Burak'ın notu")
 
     go(member, f"job/{number}")
     member.get_by_text("Başvuruyu geri çek").click()
-    expect(member.locator("main form")).to_be_visible()
+    expect(member.get_by_role("button", name="Başvuru gönder")).to_be_visible()
     assert api(owner, 'db.from("applications").select().eq("project_id", arg)', project)["data"] == []
-    print("Oturum, profil, yerel veri ve geri çekme OK")
+    print("Oturum, profil ve geri çekme OK")
 
     # İlk dil tarayıcıdan gelir; Supabase yavaşken ana sayfa beklemeden açılır.
     slow = browser.new_context(locale="tr-TR", reduced_motion="reduce").new_page()
@@ -258,6 +186,7 @@ with sync_playwright() as play:
     expect(slow.locator("h1")).to_contain_text("Fikrini projeye", timeout=2000)
     go(slow, f"project/{number}")
     expect(slow.locator("main")).to_contain_text("Yükleniyor…", timeout=2000)
+    slow.unroute_all(behavior="ignoreErrors")
     print("Açılış OK")
 
     assert not errors, errors

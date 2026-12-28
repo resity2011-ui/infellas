@@ -1,6 +1,6 @@
 # Üyelik ve ortak veri
 
-Site statiktir; üyelik, ortak projeler ve başvurular Supabase üzerinde durur.
+Site statiktir; üyelik ve ortak veriler Supabase üzerinde durur.
 
 `config.js` boşken veya `index.html` doğrudan dosyadan açılınca site yalnızca tarayıcıda çalışan bir demodur. Yerel sunucuyla (`http://localhost`) açılan site ise canlı veritabanını kullanır.
 
@@ -29,9 +29,20 @@ Google sağlayıcısı Supabase'de açılınca giriş sayfasında düğme kendil
 1. GitHub'da Settings > Developer settings > OAuth Apps altında bir uygulama oluştur. Homepage URL: `https://resity2011-ui.github.io/infellas/`. Authorization callback URL: `https://ksqtptagqccdjbtbypco.supabase.co/auth/v1/callback`.
 2. Client ID ve Client Secret'ı yalnızca Supabase'de GitHub sağlayıcısına gir. Düğme sitede kendiliğinden görünür.
 
-## Şu an ortak olan ve olmayan veriler
+## Ortak veriler
 
-Profiller, projeler ve başvurular ortaktır. Forum, bildirimler, çalışma alanı, kaydedilenler ve takip listesi hâlâ yalnızca kullanıcının tarayıcısındadır. Şifre sıfırlama, proje düzenleme ve silme henüz yok.
+| Veri | Kim görür | Kim yazar |
+| --- | --- | --- |
+| Projeler | Herkes | Sahibi ekler, düzenler, siler |
+| Yorumlar, forum, etkinlikler | Herkes | Üyeler; yazan siler, projedeki yorumu proje sahibi de siler |
+| Proje günlüğü | Herkes | Proje sahibi ve kabul edilmiş ekip |
+| Başvuru ve mesajları | Başvuran ve proje sahibi | İkisi; reddedilen başvuran yeni mesaj yazamaz |
+| Çalışma alanı ve ekip mesajları | Proje sahibi ve kabul edilmiş ekip | Aynı kişiler |
+| Beğeni, kaydetme, takip, oy, katılım, bildirim | Yalnızca kendisi; sayılar herkese açık | Kendisi; bildirimleri veritabanı oluşturur |
+
+Yazma işlemlerinde üye başına saatlik sınır vardır. Yeni mesajlar açık sayfada yaklaşık yarım dakikada bir gelir.
+
+Şifre sıfırlama ve hesap silme düğmesi henüz yok.
 
 ## Üyelik testi
 
@@ -40,4 +51,5 @@ Docker, [Supabase CLI](https://supabase.com/docs/guides/local-development) ve Py
 ```sh
 supabase start
 SUPABASE_KEY=<PUBLISHABLE_KEY> python membership-test.py
+SUPABASE_KEY=<PUBLISHABLE_KEY> python community-test.py
 ```

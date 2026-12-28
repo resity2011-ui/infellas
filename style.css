@@ -1772,3 +1772,13 @@ footer {
   28% { translate: -6% 2%; rotate: -12deg; }
   68% { translate: 6% -2%; rotate: 9deg; }
 }
+.author .avatar {
+  width: 32px;
+  height: 32px;
+  flex: none;
+}
+.author .end,
+.author .link {
+  flex: none;
+  white-space: nowrap;
+}

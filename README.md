@@ -1,14 +1,12 @@
 # Infellas
 
-Infellas, girişimcilerin projelerini paylaşabildiği, ekip arkadaşı arayabildiği, yarışma, destek ve etkinlikleri keşfedebildiği bir topluluk sitesinin web demosudur. Arayüz Türkçe ve İngilizcedir.
+Infellas, girişimcilerin projelerini paylaşabildiği, ekip arkadaşı arayabildiği, yarışma, destek ve etkinlikleri keşfedebildiği bir topluluk sitesidir. Arayüz Türkçe ve İngilizcedir. Site: <https://resity2011-ui.github.io/infellas/>
 
-## Bu bir demodur
+## Nasıl çalışır
 
-- Projeler, kişiler, yorumlar ve etkinlik tarihleri örnek veridir. TEKNOFEST ve TÜBİTAK gibi gerçek kurumların güncel koşulları kendi sitelerinden kontrol edilmelidir.
-- Yayındaki sitede üyelik, projeler ve başvurular gerçektir ve Supabase'de saklanır. Ayrıntılar: [UYELIK.md](UYELIK.md).
-- `index.html` dosyası doğrudan açılırsa site üyeliksiz demo olarak çalışır. Giriş şifre istemez, e-posta gönderilmez.
-- Demoda eklediğin her şey yalnızca kullandığın tarayıcıda (`localStorage`) saklanır. Başka kullanıcılar göremez, tarayıcı verilerini silersen kaybolur.
-- "Yapay zekâ asistanı" hazır öneriler gösterir, canlı bir yapay zekâya bağlı değildir.
+- Yayındaki sitede üyelik, projeler, başvurular, mesajlar, forum, etkinlikler, bildirimler ve çalışma alanı gerçektir ve Supabase'de saklanır. Ayrıntılar: [UYELIK.md](UYELIK.md).
+- `index.html` dosyası doğrudan açılırsa site üyeliksiz bir demo olarak çalışır: örnek projeler gösterir ve eklenenleri yalnızca o tarayıcıda (`localStorage`) saklar.
+- TEKNOFEST ve TÜBİTAK gibi kurumların güncel koşulları kendi sitelerinden kontrol edilmelidir.
 
 ## Yerelde çalıştırma
 
