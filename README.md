@@ -5,8 +5,9 @@ Infellas, girişimcilerin projelerini paylaşabildiği, ekip arkadaşı arayabil
 ## Bu bir demodur
 
 - Projeler, kişiler, yorumlar ve etkinlik tarihleri örnek veridir. TEKNOFEST ve TÜBİTAK gibi gerçek kurumların güncel koşulları kendi sitelerinden kontrol edilmelidir.
-- `config.js` boşken sunucu, veritabanı ve gerçek üyelik yoktur. Giriş şifre istemez, e-posta gönderilmez. Gerçek üyeliği açmak için [UYELIK.md](UYELIK.md) adımlarını izle.
-- Eklediğin her şey yalnızca kullandığın tarayıcıda (`localStorage`) saklanır. Başka kullanıcılar göremez, tarayıcı verilerini silersen kaybolur.
+- Yayındaki sitede üyelik, projeler ve başvurular gerçektir ve Supabase'de saklanır. Ayrıntılar: [UYELIK.md](UYELIK.md).
+- `index.html` dosyası doğrudan açılırsa site üyeliksiz demo olarak çalışır. Giriş şifre istemez, e-posta gönderilmez.
+- Demoda eklediğin her şey yalnızca kullandığın tarayıcıda (`localStorage`) saklanır. Başka kullanıcılar göremez, tarayıcı verilerini silersen kaybolur.
 - "Yapay zekâ asistanı" hazır öneriler gösterir, canlı bir yapay zekâya bağlı değildir.
 
 ## Yerelde çalıştırma
