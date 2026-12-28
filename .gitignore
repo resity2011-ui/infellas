@@ -1,0 +1,13 @@
+.venv/
+__pycache__/
+_site/
+
+# Testlerin ürettiği ekran görüntüleri
+blink.png
+infellas-intro.png
+infellas-tr.png
+infellas-wipe.png
+mobile-en.png
+phone.png
+preview-en.png
+preview.png
