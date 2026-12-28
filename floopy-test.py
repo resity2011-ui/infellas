@@ -1,7 +1,8 @@
 from pathlib import Path
 from playwright.sync_api import sync_playwright
+from test_browser import launch
 with sync_playwright() as api:
-    browser = api.chromium.launch(channel="msedge")
+    browser = launch(api)
     t = browser.new_page(viewport=dict(width=360, height=760), reduced_motion="reduce")
     errors = []
     t.on("pageerror", lambda error: errors.append(str(error)))
@@ -21,7 +22,8 @@ with sync_playwright() as api:
             assert t.eval_on_selector("dialog","e=>e.scrollWidth<=e.clientWidth")
     t.locator(".pick").nth(1).click()
     t.wait_for_url("**#job/*")
-    assert not t.locator("dialog").is_visible()
+    # The URL changes before the hashchange handler closes the dialog.
+    t.locator("dialog").wait_for(state="hidden")
     t.evaluate("location.hash='home'")
     t.wait_for_selector(".mascot")
     t.emulate_media(reduced_motion="no-preference")
