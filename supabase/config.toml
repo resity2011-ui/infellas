@@ -1,0 +1,9 @@
+# Yerel geliştirme ve test ayarları (supabase start).
+project_id = "infellas"
+
+[auth]
+site_url = "http://127.0.0.1:4173"
+minimum_password_length = 8
+
+[auth.email]
+enable_confirmations = false

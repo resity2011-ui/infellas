@@ -1,0 +1,166 @@
+"""İki farklı üyeyle gerçek bir Supabase'e karşı uçtan uca test.
+
+Önce: supabase start   (yalnızca yerel veritabanına karşı çalıştır; üye ve proje oluşturur)
+"""
+import os
+import threading
+import uuid
+from functools import partial
+from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
+
+from playwright.sync_api import expect, sync_playwright
+
+API = os.environ.get("SUPABASE_URL", "http://127.0.0.1:54321")
+KEY = os.environ["SUPABASE_KEY"]
+CONFIG = f'const config = {{ url: "{API}", key: "{KEY}" }};'
+
+
+class Quiet(SimpleHTTPRequestHandler):
+    def log_message(self, *args):
+        pass
+
+
+server = ThreadingHTTPServer(("127.0.0.1", 0), partial(Quiet, directory=Path(__file__).parent))
+threading.Thread(target=server.serve_forever, daemon=True).start()
+site = f"http://127.0.0.1:{server.server_port}/index.html"
+run = uuid.uuid4().hex[:8]
+errors = []
+
+
+def visitor(browser):
+    page = browser.new_context(reduced_motion="reduce").new_page()
+    page.set_default_timeout(8000)
+    page.on("pageerror", lambda e: errors.append(str(e)))
+    page.route("**/config.js", lambda r: r.fulfill(content_type="text/javascript", body=CONFIG))
+    page.goto(site)
+    page.click("header [data-lang=tr]")
+    return page
+
+
+def go(page, hash):
+    page.evaluate("h => { location.hash = h }", hash)
+
+
+def join(page, name, email):
+    go(page, "join")
+    page.fill("[name=name]", name)
+    page.fill("[name=email]", f"{email}-{run}@example.com")
+    page.fill("[name=password]", "  dogru-sifre  ")
+    page.click("form button.primary")
+    page.wait_for_url("**#profile")
+    expect(page.locator("main h3").first).to_have_text(name)
+
+
+def api(page, script, arg=None):
+    """Arayüzü atlayıp üyenin kendi oturumuyla veritabanına doğrudan istek gönder."""
+    return page.evaluate("async (arg) => { const { data, error } = await (" + script + "); return { data, code: error?.code } }", arg)
+
+
+with sync_playwright() as play:
+    browser = play.chromium.launch(channel=os.environ.get("BROWSER_CHANNEL"))
+    owner, member, guest = (visitor(browser) for _ in range(3))
+    title = f"Ortak {run}"
+
+    # Üye olmadan proje açılamaz.
+    go(guest, "create")
+    expect(guest.locator("[name=password]")).to_be_visible()
+
+    join(owner, "Ayşe Kurucu", "ayse")
+    go(owner, "create")
+    owner.fill("[name=name]", title)
+    owner.fill("[name=desc]", "<b>Aynı</b> projeyi iki üye görür.")
+    owner.fill("[name=role]", "Web geliştiricisi")
+    owner.click("form button.primary")
+    owner.wait_for_url("**#project/1*")
+    number = int(owner.url.split("/")[-1])
+    project = number - owner.evaluate("sharedOffset")
+
+    # Başka tarayıcıdaki üye ve üye olmayan ziyaretçi aynı projeyi görür.
+    join(member, "Burak Aday", "burak")
+    for page in (member, guest):
+        go(page, f"project/{number}")
+        expect(page.locator("main")).to_contain_text(title)
+        expect(page.locator("main")).to_contain_text("<b>Aynı</b> projeyi")
+        expect(page.locator("main")).to_contain_text("Ayşe Kurucu")
+        go(page, "projects")
+        expect(page.locator(".project").first).to_contain_text(title)
+    print("Ortak proje OK")
+
+    go(guest, f"job/{number}")
+    expect(guest.get_by_text("Başvurmak için giriş yap")).to_be_visible()
+    assert guest.locator("main form").count() == 0
+    go(owner, f"job/{number}")
+    expect(owner.get_by_text("Projelerine henüz başvuru gelmedi.")).to_be_visible()
+    assert owner.locator("main form").count() == 0
+
+    go(member, f"job/{number}")
+    member.fill("[name=text]", "React ile katkı sunarım")
+    member.click("form button.primary")
+    expect(member.locator("main")).to_contain_text("İncelemede · React ile katkı sunarım")
+    assert member.get_by_text("Kabul et", exact=True).count() == 0
+    go(member, "team")
+    member.get_by_text("Gelen başvurular", exact=True).click()
+    expect(member.locator("main")).to_contain_text("Projelerine henüz başvuru gelmedi.")
+
+    # Arayüz atlansa bile başvuran kendi başvurusunu kabul edemez, sahiplik uydurulamaz.
+    accept = 'db.from("applications").update({ status: "accepted" }).eq("project_id", arg).select()'
+    assert api(member, accept, project) == {"data": [], "code": None}
+    assert api(guest, accept, project)["code"] == "42501"
+    assert api(member, 'db.from("applications").upsert({ project_id: arg, text: "x", status: "accepted" })', project)["code"] == "42501"
+    assert api(owner, 'db.from("applications").insert({ project_id: arg, text: "Kendime" })', project)["code"] == "42501"
+    assert api(member, 'db.from("projects").update({ owner_id: S.user }).eq("id", arg).select()', project)["code"] == "42501"
+    forged = '''db.from("projects").insert({ name: "Sahte", desc: "x", cat: "Tarım", stage: "Fikir", mode: "Uzaktan",
+      owner_id: P.find((q) => q.id === arg).owner_id })'''
+    assert api(member, forged, project)["code"] == "42501"
+    assert api(guest, 'db.from("applications").select()')["code"] == "42501"
+    assert api(owner, 'db.from("applications").select("status").eq("project_id", arg)', project)["data"] == [{"status": "pending"}]
+
+    # Üçüncü bir üye başkasının başvurusunu göremez.
+    join(guest, "Ceren Üye", "ceren")
+    assert api(guest, 'db.from("applications").select()')["data"] == []
+    assert api(guest, accept, project)["data"] == []
+    assert api(guest, 'db.from("applications").delete().eq("project_id", arg).select()', project)["data"] == []
+    print("Yetki kuralları OK")
+
+    # Yalnızca sahip kabul eder; sonuç başvurana yansır.
+    go(owner, "team")
+    owner.get_by_text("Gelen başvurular", exact=True).click()
+    card = owner.locator("main .panel", has_text="React ile katkı sunarım")
+    expect(card).to_contain_text("Burak Aday")
+    card.get_by_text("Kabul et", exact=True).click()
+    expect(card).to_contain_text("Kabul edildi")
+    go(member, "projects")
+    go(member, f"job/{number}")
+    expect(member.locator("main")).to_contain_text("Kabul edildi · React ile katkı sunarım")
+    print("Sahip kabulü OK")
+
+    # Oturum yenilemede korunur; çıkış ve yeniden giriş çalışır.
+    member.reload()
+    expect(member.locator("main")).to_contain_text("Kabul edildi")
+    go(member, "profile")
+    member.get_by_text("Çıkış yap").click()
+    member.wait_for_url("**#home")
+    go(member, "login")
+    member.fill("[name=email]", f"burak-{run}@example.com")
+    member.fill("[name=password]", "yanlis-sifre")
+    member.click("form button.primary")
+    expect(member.locator("form .error")).to_have_text("E-posta veya şifre hatalı.")
+    member.fill("[name=password]", "  dogru-sifre  ")
+    member.click("form button.primary")
+    member.wait_for_url("**#profile")
+
+    member.get_by_text("Profili düzenle").click()
+    for key in ("bio", "skill", "area", "exp", "hours"):
+        member.fill(f"dialog [name={key}]", f"{key} bilgisi")
+    member.locator("dialog button.primary").click()
+    expect(member.locator("main")).to_contain_text("bio bilgisi")
+
+    go(member, f"job/{number}")
+    member.get_by_text("Başvuruyu geri çek").click()
+    expect(member.locator("main form")).to_be_visible()
+    assert api(owner, 'db.from("applications").select().eq("project_id", arg)', project)["data"] == []
+    print("Oturum, profil ve geri çekme OK")
+
+    assert not errors, errors
+    browser.close()
